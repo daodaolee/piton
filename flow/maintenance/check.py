@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
-RULE_FILES = tuple(f"flow/{name}.md" for name in ("tiers", "lifecycle", "record", "gates"))
+RULE_FILES = tuple(f"flow/{name}.md" for name in ("tiers", "lifecycle", "record", "gates", "discovery"))
 TRACE = "flow/maintenance/trace.md"
 SCENARIOS = "flow/maintenance/scenarios.md"
 CONSTITUTION = "constitution/constitution.md"
@@ -18,7 +18,9 @@ SCENE_ID = r"[0-9]+"
 RULE_START = re.compile(rf"^\*\*({RULE_ID})")
 RULE_HEADING = re.compile(rf"^\*\*{RULE_ID} [^*\s][^*]*。\*\*")
 CHECK_MARKER = re.compile(r"\[(?:脚本|评审|人)\]")
-TOPICS = set("档位判断 升降档 小改动 紧急修复 新功能 新项目 留痕 确认点 评审".split())
+TOPICS = set(
+    "档位判断 升降档 小改动 紧急修复 新功能 新项目 留痕 确认点 评审 经验识别 需求沉淀 项目总览 选型 小闭环".split()
+)
 TRACE_HEADER = ("规则", "文件", "支撑场景", "为什么这些场景支撑这条规则")
 SCENE_HEADER = ("#", "场景", "常见错误", "应该怎么做", "主题", "宪法已覆盖")
 
@@ -141,7 +143,7 @@ def check_scenarios(text, constitution_ids):
         _, scene, _, _, topic, coverage = cells
         scenarios[number] = (where, scene)
         if topic not in TOPICS:
-            errors.append(f"{where} 主题 {topic!r} 不在九个允许主题内")
+            errors.append(f"{where} 主题 {topic!r} 不在允许主题内")
         if coverage == "无":
             uncovered += 1
         for ref in coverage.split() if coverage != "无" else ():
@@ -285,7 +287,7 @@ def main():
         report("规则中的相对链接", check_links(documents), "均指向文件"),
         report("规则中的决策编号", decision_errors, "无决策编号引用"),
         report("规则篇幅", length_errors, lengths),
-        report("规则开头的 M1 说明", intro_errors, "四个规则文件的前 6 行均含 M1"),
+        report("规则开头的 M1 说明", intro_errors, f"{len(RULE_FILES)} 个规则文件的前 6 行均含 M1"),
     ]
     if scenarios:
         percentage = f"{uncovered}/{len(scenarios)}（{uncovered / len(scenarios):.1%}）"
