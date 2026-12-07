@@ -16,14 +16,14 @@
 | 档位与理由 | 按[档位理由与重判](tier-rationale-and-reassessment.md)填写。 | F1、F9 |
 | 主线目标与当前小目标 | 新功能和新项目档按[小闭环与主线契约](small-loop-contract.md)填写。 | F21 |
 | 做了什么 | 写实际改动及影响的入口，指出尚未处理的部分。 | F9、C9 |
-| 验证结果 | 按[验证记录与交付说明](verification-and-delivery.md)填写，或写成指向验证记录的链接，脚本读所指文件里的同名栏目。 | F9 |
+| 验证结果 | 按[验证记录与交付说明](verification-and-delivery.md)填写，或写成指向验证记录的链接，脚本读所指文件里的已验证、未验证、已知问题三栏。 | F9 |
 | 例外登记 | 按[例外登记](exception-register.md)填写，有登记时写条目，或写成指向登记的链接，脚本读所指文件里的条目。 | F9 |
 | 待办 | 写非确认类的等待、未做的工作、范围外发现或拟议事项及定位。临时代码引用的条目写「待办编号 = `<待办编号>`」，与代码一致。做完标「已完成」，撤销标「作废」，保留位置。 | F9、F10、C9 |
 | 补记时间 | 事后补记时写实际补写时间。 | F10 |
 | 可核对的来源 | 补记附可核对的来源链接。来源缺失时如实注明。 | F10 |
 | 缺失的证据 | 补记时注明缺失的具体证据。 | F10 |
 
-- 小改动附[完成标准](behavior-scenarios.md)（F4）。
+- 小改动另写「完成标准」栏，写法见[行为场景](behavior-scenarios.md)（F4）。
 - 紧急修复附[恢复报告与事故跟踪](recovery-report-and-incident-tracking.md)及原事故证据（F5、F6）。
 - 新项目附各确认点的材料和答复链接，功能任务附项目确认和验证证据链接（F8）。
 - 按情形链接[确认与变更条目](confirmation-request-and-response.md)、[送审请求](review-request.md)、[评审结论](review-outcome-and-disposition.md)（F12 至 F16）。

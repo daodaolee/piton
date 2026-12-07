@@ -115,6 +115,10 @@ decisions.md               各层共用的决策日志（维护者用）
 - 24 小时的事故追补期限、风险信号路径、档位判据松紧都是暂定值。
 - L1 待处理的问题见 `decisions.md`，包括同一任务同时处于「待补」和「待确认」时的记录写法。
 
+## 在项目里检查小改动
+
+把 `templates/small-change/` 的模板复制到项目的 `harness/`：总览为 `harness/status.md`，每个任务一份 `harness/tasks/<编号>.md`。然后运行 `python3 tooling/check_small_change.py <项目目录>`。栏目名读套件自带的 `locales/zh.json`；项目里放 `harness/locales/zh.json` 可覆盖，缺的键用套件自带的值补上。
+
 ## 校验
 
 校验只用 Python 标准库，在仓库根目录运行。
