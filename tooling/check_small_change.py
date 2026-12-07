@@ -14,13 +14,14 @@ import re
 import sys
 from collections import defaultdict
 from datetime import date
+from itertools import chain
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 KIT_ROOT = Path(__file__).resolve().parents[1]
 FIELD = re.compile(r'^(\S[^=]*?)\s*=\s*(.*)$')
 SUB = re.compile(r'^\s+(\S[^=]*?)\s*=\s*(.*)$')
-# 模板占位都含中文说明；只认含中文的尖括号，避免把输出里的 <Response [404]> 当成占位。
+# 模板占位使用含中文的尖括号。
 PLACEHOLDER = re.compile(r'<[^<>\n]*[一-鿿][^<>\n]*>')
 LINK = re.compile(r'\[[^\]]*\]\(\s*(?:<([^<>]*)>|([^\s()]+))\s*\)')
 STAMP = re.compile(r'^(\d{4}-\d{2}-\d{2})(?: ([01]\d|2[0-3]):[0-5]\d)?$')
@@ -36,10 +37,11 @@ LABELS = (
 )
 
 
-def parse_record(text, names):
-    '''把记录拆成顶层「栏目 = 值」和以栏目名为标题的条目列表。'''
+def parse_record(text, names, log_fields):
+    '''拆出顶层栏目、条目列表和占位，命令和输出只检查整栏值。'''
     fields, sections = {}, {}
-    current, last = None, None
+    placeholders = []
+    current, last, list_field = None, None, None
     for raw in text.splitlines():
         if not raw.strip():
             continue
@@ -50,33 +52,46 @@ def parse_record(text, names):
         if raw[0] not in ' \t-':
             match = FIELD.match(raw)
             if match:
-                fields[match.group(1)] = match.group(2).strip()
-                current, last = None, (fields, match.group(1))
+                key, value = match.group(1), match.group(2).strip()
+                fields[key] = value
+                current, last = None, (fields, key)
+                list_field = key if not value else None
             else:
-                current, last = raw.strip(), None
+                current, last, list_field = raw.strip(), None, None
                 sections.setdefault(current, [])
-            continue
-        if raw[0] == '-':
-            if current is None:
-                continue
-            rest = raw[1:].strip()
-            match = FIELD.match(rest)
-            if match and match.group(1) in names:
-                entry = {'head': '', 'fields': {match.group(1): match.group(2).strip()}}
-                last = (entry['fields'], match.group(1))
+        elif raw[0] == '-':
+            if current is not None:
+                rest = raw[1:].strip()
+                match = FIELD.match(rest)
+                if match and match.group(1) in names:
+                    entry = {'head': '', 'fields': {match.group(1): match.group(2).strip()}}
+                    last = (entry['fields'], match.group(1))
+                else:
+                    entry, last = {'head': rest, 'fields': {}}, None
+                sections[current].append(entry)
+            elif list_field and raw.startswith('- '):
+                fields[list_field] = '\n'.join(filter(None, (fields[list_field], raw[2:].strip())))
             else:
-                entry, last = {'head': rest, 'fields': {}}, None
-            sections[current].append(entry)
-            continue
-        body = sections.get(current) if current else None
-        match = SUB.match(raw)
-        if match and body:
-            body[-1]['fields'][match.group(1)] = match.group(2).strip()
-            last = (body[-1]['fields'], match.group(1))
-        elif last:
-            target, key = last
-            target[key] = (target[key] + ' ' + raw.strip()).strip()
-    return {'fields': fields, 'sections': sections}
+                placeholders.extend(PLACEHOLDER.findall(raw))
+                continue
+        else:
+            list_field = None
+            body = sections.get(current)
+            match = SUB.match(raw)
+            if match and body and match.group(1) in names:
+                body[-1]['fields'][match.group(1)] = match.group(2).strip()
+                last = (body[-1]['fields'], match.group(1))
+            elif last:
+                target, key = last
+                target[key] = (target[key] + ' ' + raw.strip()).strip()
+        if not last or last[1] not in log_fields:
+            placeholders.extend(PLACEHOLDER.findall(raw))
+    entry_fields = (entry['fields'] for section in sections.values() for entry in section)
+    for values in chain((fields,), entry_fields):
+        for key, value in values.items():
+            if key in log_fields and PLACEHOLDER.fullmatch(value.strip()):
+                placeholders.append(value.strip())
+    return {'fields': fields, 'sections': sections, 'placeholders': placeholders}
 
 
 def parse_table(text):
@@ -135,6 +150,7 @@ def check(root, loc, today):
         '''空，或只写了「无」（允许带句号）。'''
         return value.strip(' 。.') in ('', E)
     names = set(F.values())
+    log_fields = {F['command'], F['output']}
     tiers = loc['tier']
     small = tiers['small_change']
     tier_names = '、'.join(tiers.values())
@@ -176,6 +192,18 @@ def check(root, loc, today):
     def phase_of(head):
         return next((label for label in phase.values() if head.startswith(label)), None)
 
+    def check_repro_position(tid, rec, path):
+        mark = F['repro']
+        if mark in rec['fields'] or mark in rec['sections'] or any(
+            mark in entry['fields']
+            and (title != F['verified'] or phase_of(entry['head']) not in (phase['before'], phase['after']))
+            for title, section in rec['sections'].items()
+            for entry in section
+        ):
+            err('F4', f'任务 {tid} 的 {path.name}：「{mark}」只能写在「{F["verified"]}」的{phase["before"]}或{phase["after"]}条目下')
+
+    references = defaultdict(set)
+
     # 「验证结果」「例外登记」写成链接时，读所指文件里的同名栏目；条目里的链接按所指文件的位置解析。
     def follow(tid, rec):
         for key, wanted, rule in (
@@ -189,20 +217,39 @@ def check(root, loc, today):
             targets, problems = link_targets(value, rec['path'].parent, root)
             for problem in problems:
                 err(rule, f'任务 {tid} 的「{name}」：{problem}')
-            for target in targets:
-                if target == rec['path'] or not target.is_file() or (root != target and root not in target.parents):
+            for target in dict.fromkeys(targets):
+                if not target.is_file() or (root != target and root not in target.parents):
                     continue
+                references[key, target].add(tid)
                 text = load(target)
                 if text is None:
                     continue
-                if PLACEHOLDER.search(text):
+                linked = parse_record(text, names, log_fields)
+                if target != rec['path'] and linked['placeholders']:
                     err('F9', f'任务 {tid} 的「{name}」所指的 {target.name} 仍有未填写的占位')
-                linked = parse_record(text, names)
+                if target != rec['path'] and tier_of(rec) == small:
+                    check_repro_position(tid, linked, target)
+                if key == 'exceptions':
+                    linked_entries = entries(linked, name)
+                    where = f'任务 {tid} 的「{name}」所指的 {target.relative_to(root)}'
+                    section = rec['sections'].setdefault(name, [])
+                    if linked_entries is None:
+                        err('M5', f'{where} 缺「{name}」')
+                    elif not linked_entries or (name not in linked['sections'] and LINK.search(linked['fields'][name])):
+                        err('M5', f'{where} 没有可读条目，确无例外请写成「{name} = {E}」')
+                    elif target != rec['path']:
+                        section.extend(dict(e, base=target.parent, rule_default=linked['fields'].get(F['rule']))
+                                       for e in linked_entries)
+                    continue
                 for item in wanted:
                     title = F[item]
+                    if entries(linked, title) is None:
+                        err('F9', f'任务 {tid} 的「{name}」所指的 {target.relative_to(root)} 缺验证结果栏「{title}」')
+                    if target == rec['path']:
+                        continue
                     if title in linked['sections']:
                         rec['sections'].setdefault(title, []).extend(dict(e, base=target.parent) for e in linked['sections'][title])
-                    elif title in linked['fields'] and (title == name or title not in rec['fields']):
+                    elif title in linked['fields'] and title not in rec['fields']:
                         rec['fields'][title] = linked['fields'][title]
 
     recs = {}
@@ -210,9 +257,15 @@ def check(root, loc, today):
     for path in sorted(p for p in tasks.glob('*.md') if p.stem.isdigit()) if tasks.is_dir() else []:
         text = load(path)
         if text is not None:
-            recs[path.stem] = dict(path=path.resolve(), text=text, **parse_record(text, names))
+            recs[path.stem] = dict(path=path.resolve(), **parse_record(text, names, log_fields))
     for tid, rec in recs.items():
+        if tier_of(rec) == small:
+            check_repro_position(tid, rec, rec['path'])
         follow(tid, rec)
+    for (key, target), tids in references.items():
+        if len(tids) > 1:
+            rule = 'F9' if key == 'verification' else 'M5'
+            err(rule, f'任务 {"、".join(sorted(tids))} 的「{F[key]}」共用入口文件 {target.relative_to(root)}，每个任务须各用一个文件')
 
     id_col, tier_col, state_col, link_col = F['task_id'], F['overview_tier'], F['status'], F['overview_link']
     status_file = root / 'harness' / 'status.md'
@@ -262,7 +315,7 @@ def check(root, loc, today):
         for key in ('tier_rationale', 'status', 'done', 'verification', 'exceptions', 'todo'):
             if not filled(rec, key):
                 err('F9', f'任务 {tid} 缺必填栏目「{F[key]}」')
-        found = PLACEHOLDER.findall(rec['text'])
+        found = rec['placeholders']
         if found:
             err('F9', f'任务 {tid} 仍有未填写的占位：{found[0]}' + (f' 等 {len(found)} 处' if len(found) > 1 else ''))
 
@@ -295,9 +348,12 @@ def check(root, loc, today):
                 err('F10', f'任务 {tid} 总览状态「{row.get(state_col, "")}」与记录「{status}」不一致')
             if tier and row.get(tier_col, '') != tier:
                 err('F10', f'任务 {tid} 总览档位「{row.get(tier_col, "")}」与记录「{tier}」不一致')
-        if F['supplement_time'] in f:
-            if not valid_stamp(f[F['supplement_time']]):
-                err('F10', f'任务 {tid} 的「{F["supplement_time"]}」应写成 YYYY-MM-DD 或 YYYY-MM-DD HH:MM')
+        stamp = F['supplement_time']
+        if any(F[key] in f or F[key] in rec['sections'] for key in ('supplement_time', 'source', 'missing_evidence')):
+            if stamp not in f:
+                err('F10', f'任务 {tid} 的补记缺「{stamp}」')
+            elif not valid_stamp(f[stamp]):
+                err('F10', f'任务 {tid} 的「{stamp}」应写成 YYYY-MM-DD 或 YYYY-MM-DD HH:MM')
             source, missing_text = f.get(F['source'], ''), f.get(F['missing_evidence'], '')
             has_link = bool(LINK.search(source))
             if not has_link and blank(missing_text):
@@ -318,13 +374,15 @@ def check(root, loc, today):
         verified = entries(rec, F['verified'])
         if not verified:
             err('F4', f'任务 {tid} 的「{F["verified"]}」没有条目')
-        # 只对登记了「最小复现」的条目要求改前改后成对；其余验证只要有命令和输出（F11）。
+        # 脚本只核对登记最小复现的改前、改后数量，是否为同一个问题由人工事后审计核对。
         mark, before, after = F['repro'], phase['before'], phase['after']
-        repro = [e for e in verified or [] if e['fields'].get(mark) == loc['yes']]
-        phases = {phase_of(e['head']) for e in repro}
-        if repro and not {before, after} <= phases:
-            have = [x for x in (before, after) if x in phases]
-            err('F4', f'任务 {tid} 登记了「{mark}」，{before}、{after}结果须成对，' + (f'现在只有「{have[0]}」' if have else f'现在没有标明{before}或{after}的条目'))
+        repro_phases = [
+            phase_of(e['head']) for e in verified or []
+            if re.sub(r'^[\s。.]+|[\s。.]+$', '', e['fields'].get(mark, '')) == loc['yes']
+        ]
+        before_count, after_count = repro_phases.count(before), repro_phases.count(after)
+        if before_count != after_count:
+            err('F4', f'任务 {tid} 登记了「{mark}」，{before}、{after}结果须成对，现有{before} {before_count} 条、{after} {after_count} 条，是否为同一个问题由人工事后审计核对')
 
         for key in ('verified', 'unverified', 'known_issues'):
             if entries(rec, F[key]) is None:
@@ -335,7 +393,7 @@ def check(root, loc, today):
                 if not entry['fields'].get(F[key]):
                     err('F11', f'任务 {tid} 已验证「{label}」缺「{F[key]}」')
             full = entry['fields'].get(F['full_output'])
-            if full is not None:
+            if not blank(full or ''):
                 targets, problems = link_targets(full, entry.get('base', rec['path'].parent), root)
                 if not targets and not problems and not LINK.search(full):
                     problems = ['不是链接']
@@ -367,10 +425,11 @@ def check(root, loc, today):
         for number, entry in enumerate(entries(rec, F['exceptions']) or [], 1):
             exception_count += 1
             item = entry['fields']
-            rule = item.get(F['rule']) or f'第 {number} 条'
-            where = f'任务 {tid} 的例外「{rule}」'
-            required = ('rule', 'reason', 'scope', 'due_date', 'approver', 'reply_link', 'exception_status')
-            missing = [F[key] for key in required if not item.get(F[key])]
+            rule = item.get(F['rule']) or entry.get('rule_default', rec['fields'].get(F['rule']))
+            where = f'任务 {tid} 的例外「{rule or f"第 {number} 条"}」'
+            required = ('reason', 'scope', 'due_date', 'approver', 'reply_link', 'exception_status')
+            missing = [] if rule else [F['rule']]
+            missing.extend(F[key] for key in required if not item.get(F[key]))
             if missing:
                 err('M5', f'{where}缺「{"、".join(missing)}」')
             status = item.get(F['exception_status'], '')
@@ -400,7 +459,7 @@ def check(root, loc, today):
                     err('M5报警', f'{where}延期后仍已于 {new_due} 到期，延期批准人 {new_approver}，原批准人 {approver}')
 
     counts = {
-        'F1': len(recs), 'F4': len(small_recs), 'F9': len(recs), 'F10': len(recs), 'F11': len(small_recs),
+        'F1': len(recs) - len(absent), 'F4': len(small_recs), 'F9': len(recs), 'F10': len(recs), 'F11': len(small_recs),
         'M5': exception_count, 'M5报警': exception_count,
     }
     skipped = [(tid, tier_of(rec)) for tid, rec in recs.items() if tier_of(rec) != small]
@@ -440,7 +499,11 @@ def main(argv=None):
             for message in errs[rule]:
                 print(f'  - {message}')
         else:
+            if rule == 'F1' and absent and not counts[rule]:
+                continue
             detail = f'检查 {counts[rule]} 项' + (f'，今天按 {today}' if rule.endswith('报警') else '')
+            if rule == 'F1' and absent:
+                detail += f'，另有 {len(absent)} 个新项目任务的档位确认链接未检查'
             print(f'通过｜{shown} {label}（{detail}）')
     for tid, tier in skipped:
         print(f'跳过｜任务 {tid} 档位为「{tier or "未识别"}」，F4、F11 只检查小改动')

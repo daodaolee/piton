@@ -114,6 +114,11 @@ def c_f9_placeholder():
     return sub(base(), REC, '把侧栏图标引用改为 icons/order-v2.svg，其他页面未改', '<实际改动>')
 
 
+def c_f9_empty_log_placeholders():
+    return sub(base(), REC, '  命令 = python3 -m pytest tests/test_sidebar.py\n  输出 = 1 passed',
+               '  命令 = <可重跑的命令>\n  输出 = <能判定结果的关键输出>')
+
+
 def c_f10_status_mismatch():
     return sub(base(), STA, '| 小改动 | 已交付 |', '| 小改动 | 进行中 |')
 
@@ -297,6 +302,52 @@ def c_f11_linked_dead():
     return sub(linked_verification(), REC, '../evidence/1/verification.md', '../evidence/9/verification.md')
 
 
+def add_task(files, record, tier='小改动'):
+    files['harness/tasks/2.md'] = record.replace('任务编号 = 1', '任务编号 = 2', 1)
+    files[STA] += f'| 2 | {tier} | 已交付 | [另一任务](tasks/2.md) |\n'
+    return files
+
+
+def shared_entry(build, path):
+    files = sub(build(), REC, path, path + '#first')
+    return add_task(files, files[REC].replace('#first', '#second'))
+
+
+def c_f9_feature_missing_columns():
+    files = linked_verification(LINKED_EVIDENCE.replace('已知问题\n- 无\n', ''))
+    sub(files, REC, '档位与理由 = 小改动。', '档位与理由 = 新功能。')
+    return sub(files, STA, '| 小改动 |', '| 新功能 |')
+
+
+def c_f4_repro_counts():
+    files = sub(base(), REC, '- 改后', '- 改前：另一场景\n  最小复现 = 是\n  命令 = pytest\n  输出 = 1 failed\n- 改后')
+    return sub(files, REC, '最小复现 = 是\n', '最小复现 = 是。\n')
+
+
+def p_m5_rule_from_basis():
+    files = linked_exception()
+    path = 'harness/exceptions/1/register.md'
+    sub(files, path, '- 哪条规则 = C6\n  为什么', '- 为什么')
+    files[path] += files[path].split('\n', 1)[1] + '\n依据\n哪条规则 = C6\n'
+    return files
+
+
+def p_f9_chinese_log():
+    files = linked_verification()
+    path = 'harness/evidence/1/verification.md'
+    sub(files, path, '  输出 = 1 passed', '  输出 = 1 passed\n    <错误> != <正确>')
+    return sub(files, path, '  命令 = python3', '  命令 = <参数> python3')
+
+
+def p_f11_equal_in_output():
+    return sub(base(), REC, '  输出 = 1 passed', '  输出 =\n    expected = 1')
+
+
+def p_f4_criteria_list():
+    return sub(base(), REC, '完成标准 = 订单页侧栏显示新图标；图标文件缺失时显示占位图标',
+               '完成标准 =\n- 订单页侧栏显示新图标\n- 图标文件缺失时显示占位图标')
+
+
 PASS = [
     ('基准样例', base),
     ('补记写明缺失的证据', p_f10_backfill_missing_note),
@@ -315,6 +366,19 @@ PASS = [
     ('只写改后、没登记最小复现', p_f4_after_only_unregistered),
     ('验证结果写成链接，证据在所指文件', linked_verification),
     ('例外登记写成链接，未到期', linked_exception, '2026-12-09'),
+    ('最小复现的是允许带中文句号和空白', lambda: sub(base(), REC, '最小复现 = 是\n', '最小复现 =  是。 \n')),
+    ('最小复现的是允许带英文句号和空白', lambda: sub(base(), REC, '最小复现 = 是\n', '最小复现 = 是 .\n')),
+    ('例外条目共用依据段规则编号', p_m5_rule_from_basis),
+    ('链接文件的命令和输出续行含中文尖括号', p_f9_chinese_log),
+    ('任务文件的输出含中文尖括号',
+     lambda: sub(base(), REC, '  输出 = 1 passed', '  输出 = <错误> != <正确>')),
+    ('输出含单个中文尖括号和日志续行',
+     lambda: sub(base(), REC, '  输出 = 1 passed', '  输出 = <错误>\n    日志：expected = 1')),
+    ('缩进的未知等号行是输出续行', p_f11_equal_in_output),
+    ('完成标准以空值起头后接列表', p_f4_criteria_list),
+    ('完成标准写成小节和列表', lambda: sub(p_f4_criteria_list(), REC, '完成标准 =\n', '完成标准\n')),
+    ('完整输出为空', lambda: sub(base(), REC, ' = [改后完整输出](../logs/1.txt)', ' =')),
+    ('完整输出写无', lambda: sub(base(), REC, ' = [改后完整输出](../logs/1.txt)', ' = 无')),
 ]
 
 BLOCK = [
@@ -328,6 +392,7 @@ BLOCK = [
     ('F9', '链接打不开', c_f9_dead_link, '打不开'),
     ('F9', '缺必填栏目', c_f9_missing_section, '例外登记'),
     ('F9', '模板占位没填', c_f9_placeholder, '占位'),
+    ('F9', '改后命令和输出的模板占位没填', c_f9_empty_log_placeholders, '<可重跑的命令> 等 2 处'),
     ('F10', '记录已交付、总览仍进行中', c_f10_status_mismatch, '总览状态'),
     ('F10', '总览档位与记录不一致', c_f10_tier_mismatch, '总览档位'),
     ('F10', '状态不在状态表内', c_f10_bad_status, '不在状态表'),
@@ -353,6 +418,40 @@ BLOCK = [
     ('F11', '所指文件里的完整输出链接按所指文件解析', c_f11_linked_bad_output, '打不开'),
     ('F11', '验证结果的链接打不开', c_f11_linked_dead, '打不开'),
     ('M5报警', '所指文件里的例外已过期', linked_exception, '已于 2026-12-10 到期', '2026-12-11'),
+    ('F9', '不同锚点共享验证入口',
+     lambda: shared_entry(linked_verification, '../evidence/1/verification.md'), '任务 1、2'),
+    ('M5', '不同锚点共享例外入口',
+     lambda: shared_entry(linked_exception, '../exceptions/1/register.md'), '任务 1、2'),
+    ('M5', '例外入口只有标题',
+     lambda: sub(linked_exception(), 'harness/exceptions/1/register.md', LINKED_EXCEPTION, '例外登记\n'),
+     '确无例外请写成「例外登记 = 无」'),
+    ('M5', '例外入口只链接到自身且无条目',
+     lambda: sub(base(), REC, '例外登记 = 无', '例外登记 = [登记](1.md#例外登记)'),
+     '确无例外请写成「例外登记 = 无」'),
+    ('M5', '例外入口缺标题',
+     lambda: sub(linked_exception(), 'harness/exceptions/1/register.md', LINKED_EXCEPTION, '无\n'),
+     '缺「例外登记」'),
+    ('M5', '缺条目规则编号时不能读取引用方文件的依据',
+     lambda: sub(sub(linked_exception(), REC, '待办\n', '依据\n哪条规则 = C6\n待办\n'),
+                 'harness/exceptions/1/register.md', '- 哪条规则 = C6\n  为什么', '- 为什么'),
+     '缺「哪条规则」'),
+    ('F9', '非小改动的验证入口缺三栏之一', c_f9_feature_missing_columns, '缺验证结果栏「已知问题」'),
+    ('F4', '最小复现改前与改后数量不等', c_f4_repro_counts, '改前 2 条、改后 1 条'),
+    ('F4', '最小复现写在顶层',
+     lambda: sub(base(), REC, '验证结果\n', '最小复现 = 是\n验证结果\n'), '只能写在'),
+    ('F4', '最小复现写在未验证条目',
+     lambda: sub(base(), REC, '未验证\n- 无', '未验证\n- 尚未检查\n  最小复现 = 是'), '只能写在'),
+    ('F4', '最小复现写在已知问题条目',
+     lambda: sub(base(), REC, '已知问题\n- 无', '已知问题\n- 待处理\n  处理状态 = 待处理\n  最小复现 = 是'),
+     '只能写在'),
+    ('F4', '最小复现写在验证入口顶层',
+     lambda: linked_verification('最小复现 = 是\n' + LINKED_EVIDENCE), '只能写在'),
+    ('F4', '最小复现写在已验证的基线条目',
+     lambda: sub(base(), REC, '- 改前：', '- 基线：'), '只能写在'),
+    ('F10', '只填写补记来源',
+     lambda: sub(base(), REC, '待办\n', '可核对的来源 = [输出](../logs/1.txt)\n待办\n'), '缺「补记时间」'),
+    ('F10', '只填写缺失的补记证据',
+     lambda: sub(base(), REC, '待办\n', '缺失的证据 = 改前输出\n待办\n'), '缺「补记时间」'),
 ]
 
 
@@ -394,6 +493,14 @@ class SmallChangeChecks(unittest.TestCase):
         code, failed, out = run(files)
         self.assertEqual((code, failed), (0, set()), out)
         self.assertIn('缺席｜F1 任务 1 是新项目', out)
+        self.assertNotIn('通过｜F1 ', out)
+
+    def test_mixed_tiers_report_unchecked_project_links(self):
+        record = RECORD.replace('档位与理由 = 小改动。', '档位与理由 = 新项目。', 1)
+        code, failed, out = run(add_task(base(), record, '新项目'))
+        self.assertEqual((code, failed), (0, set()), out)
+        self.assertIn('通过｜F1 档位与理由（检查 1 项，另有 1 个新项目任务的档位确认链接未检查）', out)
+        self.assertIn('缺席｜F1 任务 2 是新项目', out)
 
     def test_project_locale_is_used(self):
         files = base()
