@@ -42,6 +42,10 @@ def parse_record(text, names):
     for raw in text.splitlines():
         if not raw.strip():
             continue
+        if raw.startswith('#'):
+            raw = raw.lstrip('#').strip()
+            if not raw:
+                continue
         if raw[0] not in ' \t-':
             match = FIELD.match(raw)
             if match:
@@ -137,6 +141,7 @@ def check(root, loc, today):
     attempts = set(loc['attempt_status'].values())
     phase = loc['phase']
     errs = defaultdict(list)
+    absent = []
 
     def err(rule, message):
         errs[rule].append(message)
@@ -234,6 +239,8 @@ def check(root, loc, today):
         name = F['tier_rationale']
         value = rec['fields'].get(name)
         tier = tier_of(rec)
+        if tier == tiers['project']:
+            absent.append(f'F1 任务 {tid} 是{tier}，档位确认链接本脚本未检查')
         if value is None:
             if name in rec['sections']:
                 err('F1', f'任务 {tid} 的「{name}」须写成单行「{name} = 档位。理由」')
@@ -362,13 +369,13 @@ def check(root, loc, today):
         'M5': exception_count, 'M5报警': exception_count,
     }
     skipped = [(tid, tier_of(rec)) for tid, rec in recs.items() if tier_of(rec) != small]
-    return errs, counts, skipped
+    return errs, counts, skipped, absent
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description='只读校验小改动档的任务记录与状态总览')
     parser.add_argument('project', nargs='?', default='.', help='用户项目目录，默认当前目录')
-    parser.add_argument('--locale', help='locale 文件；默认用项目内 locales/zh.json，没有则用套件自带的')
+    parser.add_argument('--locale', help='locale 文件；默认依次找项目内 harness/locales/zh.json、locales/zh.json，都没有则用套件自带的')
     parser.add_argument('--today', help='按这一天判断例外是否到期（YYYY-MM-DD），默认取系统日期')
     args = parser.parse_args(argv)
     try:
@@ -379,15 +386,15 @@ def main(argv=None):
     if args.locale:
         locale_path = Path(args.locale)
     else:
-        own = root / 'locales' / 'zh.json'
-        locale_path = own if own.is_file() else KIT_ROOT / 'locales' / 'zh.json'
+        candidates = (root / 'harness' / 'locales' / 'zh.json', root / 'locales' / 'zh.json')
+        locale_path = next((c for c in candidates if c.is_file()), KIT_ROOT / 'locales' / 'zh.json')
     try:
         loc = json.loads(locale_path.read_bytes().decode('utf-8-sig'))
     except (OSError, UnicodeError, ValueError) as error:
         print(f'失败｜locale {locale_path} 无法读取：{error!r}')
         return 2
     try:
-        errs, counts, skipped = check(root, loc, today)
+        errs, counts, skipped, absent = check(root, loc, today)
     except KeyError as error:
         print(f'失败｜locale {locale_path} 缺少键 {error}，请与套件自带的 locales/zh.json 对照补齐')
         return 2
@@ -402,6 +409,8 @@ def main(argv=None):
             print(f'通过｜{shown} {label}（{detail}）')
     for tid, tier in skipped:
         print(f'跳过｜任务 {tid} 档位为「{tier or "未识别"}」，F4、F11 只检查小改动')
+    for message in absent:
+        print(f'缺席｜{message}')
     return 1 if any(errs[rule] for rule, _ in LABELS) else 0
 
 

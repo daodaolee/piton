@@ -201,6 +201,10 @@ def p_non_task_file():
     return files
 
 
+def p_heading_form():
+    return sub(base(), REC, '验证结果\n已验证', '## 验证结果\n### 已验证')
+
+
 def section(out, rule):
     '''取某条规则在输出里的那一段，让期望文字只在对应规则下查找。'''
     kind = '报警' if rule.endswith('报警') else '失败'
@@ -251,6 +255,7 @@ PASS = [
     ('「无。」不当成条目', p_trailing_period_none),
     ('带 BOM 的记录与总览', p_bom),
     ('tasks 下非数字文件名不参与', p_non_task_file),
+    ('栏目用 Markdown 标题写法', p_heading_form),
 ]
 
 BLOCK = [
@@ -319,6 +324,20 @@ class SmallChangeChecks(unittest.TestCase):
 
     def test_each_rule_has_a_block_case(self):
         self.assertEqual({rule for rule, *_ in BLOCK}, {'F1', 'F4', 'F9', 'F10', 'F11', 'M5', 'M5报警'})
+
+    def test_new_project_is_reported_absent_not_passed(self):
+        files = sub(base(), REC, '档位与理由 = 小改动。', '档位与理由 = 新项目。')
+        files = sub(files, STA, '| 小改动 |', '| 新项目 |')
+        code, failed, out = run(files)
+        self.assertEqual((code, failed), (0, set()), out)
+        self.assertIn('缺席｜F1 任务 1 是新项目', out)
+
+    def test_project_locale_is_used(self):
+        files = base()
+        files['harness/locales/zh.json'] = '{"field": {}}'
+        code, _, out = run(files)
+        self.assertEqual(code, 2, out)
+        self.assertIn('缺少键', out)
 
 
 if __name__ == '__main__':

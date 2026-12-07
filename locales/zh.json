@@ -42,7 +42,9 @@
     "supplement_time": "补记时间",
     "source": "可核对的来源",
     "missing_evidence": "缺失的证据",
-    "handling": "处理状态"
+    "handling": "处理状态",
+    "effective_materials": "有效材料版本",
+    "pending_decisions": "待决定项"
   },
   "check_mark": {
     "script": "[脚本]",
