@@ -466,10 +466,33 @@ def check(root, loc, today):
     return errs, counts, skipped, absent
 
 
+def read_locale(path):
+    locale = json.loads(path.read_bytes().decode('utf-8-sig'))
+    if not isinstance(locale, dict):
+        raise ValueError('locale 顶层须为 JSON 对象')
+    return locale
+
+
+def merge_locale(defaults, project, prefix=''):
+    merged = {**defaults, **project}
+    missing = []
+    for key, value in defaults.items():
+        path = f'{prefix}{key}'
+        if key not in project:
+            missing.append(path)
+        elif isinstance(value, dict) != isinstance(project[key], dict):
+            raise ValueError(f'locale 键 {path} 的值类型与套件自带的不一致')
+        elif isinstance(value, dict):
+            merged[key], nested_missing = merge_locale(value, project[key], f'{path}.')
+            missing.extend(nested_missing)
+    return merged, missing
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description='只读校验小改动档的任务记录与状态总览')
     parser.add_argument('project', nargs='?', default='.', help='用户项目目录，默认当前目录')
-    parser.add_argument('--locale', help='locale 文件；默认依次找项目内 harness/locales/zh.json、locales/zh.json，都没有则用套件自带的')
+    parser.add_argument('--locale', help='locale 文件。默认依次找项目内 harness/locales/zh.json、locales/zh.json，'
+                        '都没有则用套件自带的。缺的键用套件自带的值补上')
     parser.add_argument('--today', help='按这一天判断例外是否到期（YYYY-MM-DD），默认取系统日期')
     args = parser.parse_args(argv)
     try:
@@ -477,16 +500,23 @@ def main(argv=None):
     except ValueError:
         parser.error('--today 应写成 YYYY-MM-DD')
     root = Path(args.project).resolve()
+    kit_locale_path = KIT_ROOT / 'locales' / 'zh.json'
     if args.locale:
         locale_path = Path(args.locale)
     else:
         candidates = (root / 'harness' / 'locales' / 'zh.json', root / 'locales' / 'zh.json')
-        locale_path = next((c for c in candidates if c.is_file()), KIT_ROOT / 'locales' / 'zh.json')
+        locale_path = next((c for c in candidates if c.is_file()), kit_locale_path)
+    missing = []
     try:
-        loc = json.loads(locale_path.read_bytes().decode('utf-8-sig'))
+        loc = read_locale(locale_path)
+        if locale_path.resolve() != kit_locale_path.resolve():
+            loc, missing = merge_locale(read_locale(kit_locale_path), loc)
     except (OSError, UnicodeError, ValueError) as error:
         print(f'失败｜locale {locale_path} 无法读取：{error!r}')
         return 2
+    if missing:
+        shown = '、'.join(missing[:5]) + (' 等' if len(missing) > 5 else '')
+        print(f'提示｜项目 locale {locale_path} 缺少 {len(missing)} 个键，已用套件自带的值补上：{shown}')
     try:
         errs, counts, skipped, absent = check(root, loc, today)
     except KeyError as error:

@@ -5,6 +5,7 @@
 每个样例在临时目录里生成一个小项目，不改仓库文件。
 '''
 
+import json
 import re
 import subprocess
 import sys
@@ -455,15 +456,16 @@ BLOCK = [
 ]
 
 
-def run(files, today=TODAY):
+def run(files, today=TODAY, *, locale=None):
     with tempfile.TemporaryDirectory() as tmp:
         for name, text in files.items():
             path = Path(tmp) / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding='utf-8')
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT), tmp, '--today', today], capture_output=True, text=True, encoding='utf-8'
-        )
+        args = [sys.executable, str(SCRIPT), tmp, '--today', today]
+        if locale is not None:
+            args.extend(['--locale', str(Path(tmp) / locale)])
+        result = subprocess.run(args, capture_output=True, text=True, encoding='utf-8')
     # 「失败」是格式或一致性问题，「报警」是到期未处理；后者在规则名后加「报警」以便区分。
     found = re.findall(r'^(失败|报警)｜([FM][0-9]+)', result.stdout, re.M)
     return result.returncode, {rule + ('报警' if kind == '报警' else '') for kind, rule in found}, result.stdout
@@ -505,9 +507,51 @@ class SmallChangeChecks(unittest.TestCase):
     def test_project_locale_is_used(self):
         files = base()
         files['harness/locales/zh.json'] = '{"field": {}}'
-        code, _, out = run(files)
-        self.assertEqual(code, 2, out)
-        self.assertIn('缺少键', out)
+        code, failed, out = run(files)
+        self.assertEqual((code, failed), (0, set()), out)
+        self.assertTrue(out.startswith('提示｜项目 locale '), out)
+        self.assertTrue(out.splitlines()[0].endswith(' 等'), out)
+
+        sub(files, REC, '档位与理由 = 小改动。使用现有图标资源，仅修改订单页侧栏的图标引用', '档位与理由 = 小改动。')
+        code, failed, out = run(files)
+        self.assertEqual((code, failed), (1, {'F1'}), out)
+        self.assertTrue(out.startswith('提示｜项目 locale '), out)
+
+    def test_project_locale_overrides_tier(self):
+        files = base()
+        locale = 'custom-locale.json'
+        files[locale] = '{"tier": {"small_change": "小修"}}'
+        sub(files, STA, '| 小改动 |', '| 小修 |')
+        sub(files, REC, '档位与理由 = 小改动。', '档位与理由 = 小修。')
+        code, failed, out = run(files, locale=locale)
+        self.assertEqual((code, failed), (0, set()), out)
+        self.assertTrue(out.startswith('提示｜项目 locale '), out)
+        self.assertNotIn('失败｜', out)
+
+        sub(files, REC, '档位与理由 = 小修。', '档位与理由 = 小改动。')
+        code, failed, out = run(files, locale=locale)
+        self.assertEqual((code, failed), (1, {'F1'}), out)
+
+    def test_invalid_project_locale(self):
+        for content in ('{"field":', '[]', '{"tier": "坏值"}', '{"field": null}', '{"status": []}'):
+            with self.subTest(content):
+                files = base()
+                files['locales/zh.json'] = content
+                code, _, out = run(files)
+                self.assertEqual(code, 2, out)
+                self.assertTrue(out.startswith('失败｜locale '), out)
+                self.assertIn('无法读取', out)
+
+    def test_old_project_locale_fills_repro_and_yes(self):
+        locale = json.loads((SCRIPT.parents[1] / 'locales' / 'zh.json').read_text(encoding='utf-8'))
+        del locale['field']['repro']
+        del locale['yes']
+        files = base()
+        files['harness/locales/zh.json'] = json.dumps(locale)
+        code, failed, out = run(files)
+        self.assertEqual((code, failed), (0, set()), out)
+        self.assertTrue(out.startswith('提示｜项目 locale '), out)
+        self.assertIn('缺少 2 个键，已用套件自带的值补上：field.repro、yes', out.splitlines()[0])
 
 
 if __name__ == '__main__':
