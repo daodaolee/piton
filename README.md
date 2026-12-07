@@ -2,7 +2,7 @@
 
 这套规则帮一个人借助 AI 把想法整理成需求，再开发和交付。没有产品或开发经验也能用，AI 会调整问法，项目决定始终由你做出。
 
-> **状态：v0.x 预发布。** L1 流程 v0.2 和 L2 范式 v0.2 已通过仓库校验并获批，其中 F17 到 F21 和 L2 尚未由真实 AI 试跑。落地层尚未开始。详见[项目状态](#项目状态)。
+> **状态：v0.x 预发布。** L1 流程 v0.2 和 L2 范式 v0.2 已通过仓库校验并获批，其中 F17 到 F21 和 L2 尚未由真实 AI 试跑。落地层已完成小改动档的 E0、E1，尚未在真实项目试跑。详见[项目状态](#项目状态)。
 
 ## 它能帮你做什么
 
@@ -88,7 +88,12 @@ paradigms/
 demo/
   balance-reminder.md      贯穿示例的事实表和时间线
 locales/
-  zh.json                  L3 脚本读取的栏目名、状态取值和检查标记（E0 初版，脚本尚未读取）
+  zh.json                  L3 脚本读取的栏目名、状态取值和检查标记
+templates/
+  small-change/            小改动档的任务记录、总览、例外登记模板
+tooling/
+  check_small_change.py    小改动档检查脚本（F1、F4、F9、F10、F11、M5 到期报警）
+  test_check_small_change.py  批量样例测试
 decisions.md               各层共用的决策日志（维护者用）
 ```
 
@@ -101,7 +106,7 @@ decisions.md               各层共用的决策日志（维护者用）
 | L0 | v0.5.1，已提交 | 130 个场景支撑 |
 | L1 | v0.2（F1 到 F21），已提交 | 99 个场景；校验脚本通过；F1 到 F16 做过 7 次最小试跑（仅小改动和新功能两档），F17 到 F21 尚未试跑 |
 | L2 | v0.2（18 页），已提交 | 83 个场景；校验脚本通过；尚未被真实 AI 使用过 |
-| L3 | 未开始 | 无 |
+| L3 | E0、E1 完成（仅小改动档） | 样例测试通过；尚未在真实项目试跑（E2） |
 
 已知局限
 
@@ -117,9 +122,10 @@ decisions.md               各层共用的决策日志（维护者用）
 ```
 python3 -B flow/maintenance/check.py
 python3 -B paradigms/maintenance/check.py
+python3 -B tooling/test_check_small_change.py
 ```
 
-L2 的脚本会多输出一条「缺席」提示（宪法 M5 的到期报警尚无检查脚本），属预期。脚本检查结构、编号、链接、篇幅和场景，独立评审另行进行。`constitution/maintenance/build.py` 会重写 `constitution.md`，只有人修订宪法时才运行。
+L2 的脚本会多输出一条「缺席」提示（宪法 M5 没有标检查标记，无法对照），属预期；M5 的到期报警由 tooling/check_small_change.py 实现。脚本检查结构、编号、链接、篇幅和场景，独立评审另行进行。`constitution/maintenance/build.py` 会重写 `constitution.md`，只有人修订宪法时才运行。
 
 ## 参与修改
 
