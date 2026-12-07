@@ -44,7 +44,8 @@
     "missing_evidence": "缺失的证据",
     "handling": "处理状态",
     "effective_materials": "有效材料版本",
-    "pending_decisions": "待决定项"
+    "pending_decisions": "待决定项",
+    "repro": "最小复现"
   },
   "check_mark": {
     "script": "[脚本]",
@@ -72,5 +73,6 @@
     "handled": "已处理",
     "deferred": "已延期"
   },
-  "empty": "无"
+  "empty": "无",
+  "yes": "是"
 }

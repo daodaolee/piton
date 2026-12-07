@@ -27,9 +27,11 @@ RECORD = '''任务编号 = 1
 验证结果
 已验证
 - 改前：侧栏仍显示旧图标
+  最小复现 = 是
   命令 = python3 -m pytest tests/test_sidebar.py
   输出 = 1 failed，断言图标路径为 order-v2.svg
 - 改后：侧栏显示新图标
+  最小复现 = 是
   命令 = python3 -m pytest tests/test_sidebar.py
   输出 = 1 passed
   完整输出 = [改后完整输出](../logs/1.txt)
@@ -241,6 +243,60 @@ def exc(old=None, new=''):
     return sub(files, REC, old, new) if old else files
 
 
+LINKED_EVIDENCE = '''已验证
+- 改后：侧栏显示新图标
+  命令 = python3 -m pytest tests/test_sidebar.py
+  输出 = 1 passed
+  完整输出 = [改后完整输出](../../logs/1.txt)
+未验证
+- 无
+已知问题
+- 无
+'''
+
+LINKED_EXCEPTION = '''例外登记
+- 哪条规则 = C6
+  为什么 = 首版文件 380 行，拆分要改测试导入
+  影响范围 = reminder.py 的文件长度检查
+  到期日 = 2026-12-10
+  谁批准 = 小林
+  答复链接 = [批准答复](../../logs/1.txt)
+  状态 = 有效
+'''
+
+
+def linked_verification(evidence=LINKED_EVIDENCE):
+    files = base()
+    start, end = RECORD.index('验证结果\n'), RECORD.index('例外登记 = 无')
+    files[REC] = RECORD[:start] + '验证结果 = [验证记录](../evidence/1/verification.md)\n' + RECORD[end:]
+    files['harness/evidence/1/verification.md'] = evidence
+    return files
+
+
+def linked_exception():
+    files = sub(base(), REC, '例外登记 = 无', '例外登记 = [例外登记](../exceptions/1/register.md)')
+    files['harness/exceptions/1/register.md'] = LINKED_EXCEPTION
+    return files
+
+
+def p_f4_after_only_unregistered():
+    files = c_f4_after_only()
+    files[REC] = files[REC].replace('  最小复现 = 是\n', '')
+    return files
+
+
+def c_f11_linked_no_command():
+    return linked_verification(LINKED_EVIDENCE.replace('  命令 = python3 -m pytest tests/test_sidebar.py\n', ''))
+
+
+def c_f11_linked_bad_output():
+    return linked_verification(LINKED_EVIDENCE.replace('../../logs/1.txt', '../../logs/none.txt'))
+
+
+def c_f11_linked_dead():
+    return sub(linked_verification(), REC, '../evidence/1/verification.md', '../evidence/9/verification.md')
+
+
 PASS = [
     ('基准样例', base),
     ('补记写明缺失的证据', p_f10_backfill_missing_note),
@@ -256,6 +312,9 @@ PASS = [
     ('带 BOM 的记录与总览', p_bom),
     ('tasks 下非数字文件名不参与', p_non_task_file),
     ('栏目用 Markdown 标题写法', p_heading_form),
+    ('只写改后、没登记最小复现', p_f4_after_only_unregistered),
+    ('验证结果写成链接，证据在所指文件', linked_verification),
+    ('例外登记写成链接，未到期', linked_exception, '2026-12-09'),
 ]
 
 BLOCK = [
@@ -290,6 +349,10 @@ BLOCK = [
     ('F10', '补记时间不是真实日期', c_f10_bad_stamp, '应写成'),
     ('F10', '来源写「无」又没有缺失说明', c_f10_source_none, '补记没有'),
     ('F11', '链接含 %00 不崩溃', c_f11_nul_link, '无法解析'),
+    ('F11', '所指文件里的验证条目缺命令', c_f11_linked_no_command, '缺「命令」'),
+    ('F11', '所指文件里的完整输出链接按所指文件解析', c_f11_linked_bad_output, '打不开'),
+    ('F11', '验证结果的链接打不开', c_f11_linked_dead, '打不开'),
+    ('M5报警', '所指文件里的例外已过期', linked_exception, '已于 2026-12-10 到期', '2026-12-11'),
 ]
 
 

@@ -5,6 +5,7 @@
 项目目录里读 harness/status.md 和 harness/tasks/*.md，栏目名与取值取自 locale。
 只查有没有、齐不齐、对不对得上，不判断理由写得好不好。
 记录格式：「栏目 = 值」；条目用「- 」开头，条目内的子栏目缩进书写。
+「验证结果」「例外登记」也可写成指向别处记录的链接，脚本读所指文件里的同名栏目，条目里的链接按所指文件的位置解析。
 '''
 
 import argparse
@@ -175,12 +176,43 @@ def check(root, loc, today):
     def phase_of(head):
         return next((label for label in phase.values() if head.startswith(label)), None)
 
+    # 「验证结果」「例外登记」写成链接时，读所指文件里的同名栏目；条目里的链接按所指文件的位置解析。
+    def follow(tid, rec):
+        for key, wanted, rule in (
+            ('verification', ('verified', 'unverified', 'known_issues'), 'F11'),
+            ('exceptions', ('exceptions',), 'M5'),
+        ):
+            name = F[key]
+            value = rec['fields'].get(name, '')
+            if not LINK.search(value):
+                continue
+            targets, problems = link_targets(value, rec['path'].parent, root)
+            for problem in problems:
+                err(rule, f'任务 {tid} 的「{name}」：{problem}')
+            for target in targets:
+                if target == rec['path'] or not target.is_file() or (root != target and root not in target.parents):
+                    continue
+                text = load(target)
+                if text is None:
+                    continue
+                if PLACEHOLDER.search(text):
+                    err('F9', f'任务 {tid} 的「{name}」所指的 {target.name} 仍有未填写的占位')
+                linked = parse_record(text, names)
+                for item in wanted:
+                    title = F[item]
+                    if title in linked['sections']:
+                        rec['sections'].setdefault(title, []).extend(dict(e, base=target.parent) for e in linked['sections'][title])
+                    elif title in linked['fields'] and (title == name or title not in rec['fields']):
+                        rec['fields'][title] = linked['fields'][title]
+
     recs = {}
     tasks = root / 'harness' / 'tasks'
     for path in sorted(p for p in tasks.glob('*.md') if p.stem.isdigit()) if tasks.is_dir() else []:
         text = load(path)
         if text is not None:
             recs[path.stem] = dict(path=path.resolve(), text=text, **parse_record(text, names))
+    for tid, rec in recs.items():
+        follow(tid, rec)
 
     id_col, tier_col, state_col, link_col = F['task_id'], F['overview_tier'], F['status'], F['overview_link']
     status_file = root / 'harness' / 'status.md'
@@ -286,10 +318,13 @@ def check(root, loc, today):
         verified = entries(rec, F['verified'])
         if not verified:
             err('F4', f'任务 {tid} 的「{F["verified"]}」没有条目')
-        phases = {phase_of(e['head']) for e in verified or []}
-        if (phase['before'] in phases) != (phase['after'] in phases):
-            only = phase['before'] if phase['before'] in phases else phase['after']
-            err('F4', f'任务 {tid} 的{phase["before"]}、{phase["after"]}结果须成对，现在只有「{only}」')
+        # 只对登记了「最小复现」的条目要求改前改后成对；其余验证只要有命令和输出（F11）。
+        mark, before, after = F['repro'], phase['before'], phase['after']
+        repro = [e for e in verified or [] if e['fields'].get(mark) == loc['yes']]
+        phases = {phase_of(e['head']) for e in repro}
+        if repro and not {before, after} <= phases:
+            have = [x for x in (before, after) if x in phases]
+            err('F4', f'任务 {tid} 登记了「{mark}」，{before}、{after}结果须成对，' + (f'现在只有「{have[0]}」' if have else f'现在没有标明{before}或{after}的条目'))
 
         for key in ('verified', 'unverified', 'known_issues'):
             if entries(rec, F[key]) is None:
@@ -301,7 +336,7 @@ def check(root, loc, today):
                     err('F11', f'任务 {tid} 已验证「{label}」缺「{F[key]}」')
             full = entry['fields'].get(F['full_output'])
             if full is not None:
-                targets, problems = link_targets(full, rec['path'].parent, root)
+                targets, problems = link_targets(full, entry.get('base', rec['path'].parent), root)
                 if not targets and not problems and not LINK.search(full):
                     problems = ['不是链接']
                 for problem in problems:
@@ -346,7 +381,7 @@ def check(root, loc, today):
                 err('M5', f'{where}的「{F["due_date"]}」应写成 YYYY-MM-DD')
             link = item.get(F['reply_link'])
             if link:
-                targets, problems = link_targets(link, rec['path'].parent, root)
+                targets, problems = link_targets(link, entry.get('base', rec['path'].parent), root)
                 if not targets and not problems and not LINK.search(link):
                     problems = ['不是链接']
                 for problem in problems:
