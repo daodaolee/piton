@@ -1,0 +1,32 @@
+{
+  "lang": "zh",
+  "status": {
+    "in_progress": "进行中",
+    "pending_confirm": "待确认",
+    "pending_review": "待评审",
+    "pending_backfill": "待补",
+    "unfinished": "未收尾",
+    "delivered": "已交付",
+    "cancelled": "已取消"
+  },
+  "item_mark": {
+    "done": "已完成",
+    "void": "作废"
+  },
+  "field": {
+    "task_id": "任务编号",
+    "status": "当前状态",
+    "tier_rationale": "档位与理由",
+    "done": "做了什么",
+    "verification": "验证结果",
+    "exceptions": "例外登记",
+    "todo": "待办",
+    "overview_tier": "当前档位",
+    "overview_link": "任务记录链接"
+  },
+  "check_mark": {
+    "script": "[脚本]",
+    "review": "[评审]",
+    "human": "[人]"
+  }
+}
