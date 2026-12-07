@@ -87,6 +87,8 @@ paradigms/
   maintenance/             校验脚本、场景库、页清单、写作标准
 demo/
   balance-reminder.md      贯穿示例的事实表和时间线
+locales/
+  zh.json                  L3 脚本读取的栏目名、状态取值和检查标记（E0 初版，脚本尚未读取）
 decisions.md               各层共用的决策日志（维护者用）
 ```
 
