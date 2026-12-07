@@ -66,7 +66,7 @@ AI 按风险定档并写一句理由。新项目的档位由你确认。
 |---|---|
 | 用户只有想法，开始沟通 | `flow/discovery.md`；`paradigms/` 下的 `user-experience-profile`、`product-requirements`、`project-overview` |
 | 定档与确认 | `flow/tiers.md`、`flow/gates.md`；`tier-rationale-and-reassessment`、`confirmation-request-and-response`；新项目加 `project-intent-and-boundaries`，新功能加 `specification-increment`、`behavior-scenarios` |
-| 选型 | `flow/discovery.md` 的 F20；新项目再加 `flow/lifecycle.md` 的 F8 和 `confirmation-request-and-response`；`decision-record` |
+| 选型 | `flow/discovery.md` 的 F20；新项目再加 `flow/lifecycle.md` 的 F8 和 `confirmation-request-and-response`；`decision-record`；`profiles/README.md` 索引里命中的条目 |
 | 实现 | `flow/lifecycle.md` 里本档的规则、`flow/discovery.md` 的 F21；`small-loop-contract`、`task-record`、`status-overview`、`behavior-scenarios` |
 | 验证、评审、交付 | `flow/record.md`、`flow/gates.md`；`verification-and-delivery`、`review-request`、`review-outcome-and-disposition` |
 | 紧急修复与事故 | `flow/lifecycle.md` 的紧急修复部分；`recovery-report-and-incident-tracking`、`confirmation-request-and-response` |
@@ -91,6 +91,10 @@ locales/
   zh.json                  L3 脚本读取的栏目名、状态取值和检查标记
 templates/
   small-change/            小改动档的任务记录、总览、例外登记模板
+profiles/
+  README.md                13 项能力条目的索引（运行环境、数据存储、界面、产品里的 AI）
+  *.md                     能力条目
+  maintenance/             条目格式校验脚本和测试
 tooling/
   check_small_change.py    小改动档检查脚本（F1、F4、F9、F10、F11、M5 到期报警）
   test_check_small_change.py  批量样例测试
@@ -106,7 +110,7 @@ decisions.md               各层共用的决策日志（维护者用）
 | L0 | v0.5.1，已提交 | 130 个场景支撑 |
 | L1 | v0.2（F1 到 F21），已提交 | 99 个场景；校验脚本通过；F1 到 F16 做过 7 次最小试跑（仅小改动和新功能两档），F17 到 F21 尚未试跑 |
 | L2 | v0.2（18 页），已提交 | 83 个场景；校验脚本通过；尚未被真实 AI 使用过 |
-| L3 | E0、E1 完成（仅小改动档） | 样例测试通过；尚未在真实项目试跑（E2） |
+| L3 | E0、E1 完成（仅小改动档）；E3 写了 13 项能力条目 | 样例测试通过；条目格式校验通过；条目经独立评审（逐页对照官方来源）并按意见修订；尚未在真实项目试跑（E2） |
 
 已知局限
 
@@ -127,6 +131,8 @@ decisions.md               各层共用的决策日志（维护者用）
 python3 -B flow/maintenance/check.py
 python3 -B paradigms/maintenance/check.py
 python3 -B tooling/test_check_small_change.py
+python3 -B profiles/maintenance/check.py
+python3 -B profiles/maintenance/test_check.py
 ```
 
 L2 的脚本会多输出一条「缺席」提示（宪法 M5 没有标检查标记，无法对照），属预期；M5 的到期报警由 tooling/check_small_change.py 实现。脚本检查结构、编号、链接、篇幅和场景，独立评审另行进行。`constitution/maintenance/build.py` 会重写 `constitution.md`，只有人修订宪法时才运行。
