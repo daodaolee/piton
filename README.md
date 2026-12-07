@@ -107,7 +107,7 @@ decisions.md               各层共用的决策日志（维护者用）
 
 | 层 | 状态 | 验证 |
 |---|---|---|
-| L0 | v0.5.1，已提交 | 130 个场景支撑 |
+| L0 | v0.6.0，已提交 | 131 个场景支撑 |
 | L1 | v0.2（F1 到 F21），已提交 | 99 个场景；校验脚本通过；F1 到 F16 做过 7 次最小试跑（仅小改动和新功能两档），F17 到 F21 尚未试跑 |
 | L2 | v0.2（18 页），已提交 | 83 个场景；校验脚本通过；尚未被真实 AI 使用过 |
 | L3 | E0、E1 完成（仅小改动档）；E3 写了 13 项能力条目 | 样例测试通过；条目格式校验通过；条目经独立评审（逐页对照官方来源）并按意见修订；尚未在真实项目试跑（E2） |
@@ -135,7 +135,7 @@ python3 -B profiles/maintenance/check.py
 python3 -B profiles/maintenance/test_check.py
 ```
 
-L2 的脚本会多输出一条「缺席」提示（宪法 M5 没有标检查标记，无法对照），属预期；M5 的到期报警由 tooling/check_small_change.py 实现。脚本检查结构、编号、链接、篇幅和场景，独立评审另行进行。`constitution/maintenance/build.py` 会重写 `constitution.md`，只有人修订宪法时才运行。
+M5 的到期报警和延期检查由 tooling/check_small_change.py 实现。脚本检查结构、编号、链接、篇幅和场景，独立评审另行进行。`constitution/maintenance/build.py` 会重写 `constitution.md`，只有人修订宪法时才运行。
 
 ## 参与修改
 
