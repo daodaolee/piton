@@ -22,11 +22,53 @@
     "exceptions": "例外登记",
     "todo": "待办",
     "overview_tier": "当前档位",
-    "overview_link": "任务记录链接"
+    "overview_link": "任务记录链接",
+    "completion_criteria": "完成标准",
+    "command": "命令",
+    "output": "输出",
+    "full_output": "完整输出",
+    "verified": "已验证",
+    "unverified": "未验证",
+    "known_issues": "已知问题",
+    "rule": "哪条规则",
+    "reason": "为什么",
+    "scope": "影响范围",
+    "due_date": "到期日",
+    "approver": "谁批准",
+    "reply_link": "答复链接",
+    "exception_status": "状态",
+    "new_due_date": "新到期日",
+    "new_approver": "延期批准人",
+    "supplement_time": "补记时间",
+    "source": "可核对的来源",
+    "missing_evidence": "缺失的证据",
+    "handling": "处理状态"
   },
   "check_mark": {
     "script": "[脚本]",
     "review": "[评审]",
     "human": "[人]"
-  }
+  },
+  "tier": {
+    "small_change": "小改动",
+    "feature": "新功能",
+    "project": "新项目",
+    "hotfix": "紧急修复"
+  },
+  "phase": {
+    "before": "改前",
+    "after": "改后",
+    "baseline": "基线"
+  },
+  "attempt_status": {
+    "withdrawn": "已撤回",
+    "still_affecting": "仍有影响",
+    "pending": "待处理"
+  },
+  "exception_status": {
+    "active": "有效",
+    "handled": "已处理",
+    "deferred": "已延期"
+  },
+  "empty": "无"
 }
