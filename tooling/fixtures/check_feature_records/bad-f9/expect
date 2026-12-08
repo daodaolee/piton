@@ -1,0 +1,3 @@
+exit=1
+contains=失败｜F9 
+contains=status.md 不存在

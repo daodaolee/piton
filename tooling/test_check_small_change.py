@@ -462,7 +462,7 @@ def run(files, today=TODAY, *, locale=None):
             path = Path(tmp) / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding='utf-8')
-        args = [sys.executable, str(SCRIPT), tmp, '--today', today]
+        args = [sys.executable, '-B', str(SCRIPT), tmp, '--today', today]
         if locale is not None:
             args.extend(['--locale', str(Path(tmp) / locale)])
         result = subprocess.run(args, capture_output=True, text=True, encoding='utf-8')

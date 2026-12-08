@@ -1,0 +1,3 @@
+exit=1
+contains=失败｜C2
+contains=的「上游编号」P1 与所指条目 P1-extra 不一致

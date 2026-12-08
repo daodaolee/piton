@@ -1,0 +1,16 @@
+exit=1
+args=--today 2026-12-07 --selection harness/tasks/1/decisions/1.md --decision 调度入口 harness/tasks/1/decisions/1.md
+contains=失败｜F17
+contains=失败｜F18
+contains=失败｜F19
+contains=失败｜F20
+contains=失败｜C1
+contains=失败｜C2
+contains=失败｜C3
+contains=失败｜C13
+contains=失败｜C4
+contains=须指向已登记的问题编号
+contains=没有指向同一确认问题
+contains=未对应 R1
+contains=重要决策缺可填写的「验证方法」
+contains=交付说明验证条目缺「输出」

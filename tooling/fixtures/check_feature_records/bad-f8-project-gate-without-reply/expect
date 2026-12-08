@@ -1,0 +1,6 @@
+exit=1
+contains=失败｜F8
+contains=项目关口在送审前须已确认
+contains=缺人工答复链接
+contains=失败｜F12
+contains=仍有待确认的关口

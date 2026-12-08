@@ -9,23 +9,22 @@
 '''
 
 import argparse
-import json
 import re
 import sys
 from collections import defaultdict
-from datetime import date
-from itertools import chain
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
 
-KIT_ROOT = Path(__file__).resolve().parents[1]
-FIELD = re.compile(r'^(\S[^=]*?)\s*=\s*(.*)$')
-SUB = re.compile(r'^\s+(\S[^=]*?)\s*=\s*(.*)$')
-# 模板占位使用含中文的尖括号。
-PLACEHOLDER = re.compile(r'<[^<>\n]*[一-鿿][^<>\n]*>')
-LINK = re.compile(r'\[[^\]]*\]\(\s*(?:<([^<>]*)>|([^\s()]+))\s*\)')
-STAMP = re.compile(r'^(\d{4}-\d{2}-\d{2})(?: ([01]\d|2[0-3]):[0-5]\d)?$')
-SEPARATOR = re.compile(r':?-{3,}:?')
+if __package__:
+    from .record_io import (
+        LINK, PLACEHOLDER, day, link_targets, load_locale,
+        parse_record, parse_table, parse_today, valid_stamp,
+    )
+else:
+    from record_io import (
+        LINK, PLACEHOLDER, day, link_targets, load_locale,
+        parse_record, parse_table, parse_today, valid_stamp,
+    )
+
 LABELS = (
     ('F1', '档位与理由'),
     ('F4', '小改动的完成标准与改前改后'),
@@ -35,112 +34,6 @@ LABELS = (
     ('M5', '例外登记的栏目与状态'),
     ('M5报警', '例外登记到期未处理'),
 )
-
-
-def parse_record(text, names, log_fields):
-    '''拆出顶层栏目、条目列表和占位，命令和输出只检查整栏值。'''
-    fields, sections = {}, {}
-    placeholders = []
-    current, last, list_field = None, None, None
-    for raw in text.splitlines():
-        if not raw.strip():
-            continue
-        if raw.startswith('#'):
-            raw = raw.lstrip('#').strip()
-            if not raw:
-                continue
-        if raw[0] not in ' \t-':
-            match = FIELD.match(raw)
-            if match:
-                key, value = match.group(1), match.group(2).strip()
-                fields[key] = value
-                current, last = None, (fields, key)
-                list_field = key if not value else None
-            else:
-                current, last, list_field = raw.strip(), None, None
-                sections.setdefault(current, [])
-        elif raw[0] == '-':
-            if current is not None:
-                rest = raw[1:].strip()
-                match = FIELD.match(rest)
-                if match and match.group(1) in names:
-                    entry = {'head': '', 'fields': {match.group(1): match.group(2).strip()}}
-                    last = (entry['fields'], match.group(1))
-                else:
-                    entry, last = {'head': rest, 'fields': {}}, None
-                sections[current].append(entry)
-            elif list_field and raw.startswith('- '):
-                fields[list_field] = '\n'.join(filter(None, (fields[list_field], raw[2:].strip())))
-            else:
-                placeholders.extend(PLACEHOLDER.findall(raw))
-                continue
-        else:
-            list_field = None
-            body = sections.get(current)
-            match = SUB.match(raw)
-            if match and body and match.group(1) in names:
-                body[-1]['fields'][match.group(1)] = match.group(2).strip()
-                last = (body[-1]['fields'], match.group(1))
-            elif last:
-                target, key = last
-                target[key] = (target[key] + ' ' + raw.strip()).strip()
-        if not last or last[1] not in log_fields:
-            placeholders.extend(PLACEHOLDER.findall(raw))
-    entry_fields = (entry['fields'] for section in sections.values() for entry in section)
-    for values in chain((fields,), entry_fields):
-        for key, value in values.items():
-            if key in log_fields and PLACEHOLDER.fullmatch(value.strip()):
-                placeholders.append(value.strip())
-    return {'fields': fields, 'sections': sections, 'placeholders': placeholders}
-
-
-def parse_table(text):
-    header, rows = None, []
-    for raw in text.splitlines():
-        line = raw.strip()
-        if not (line.startswith('|') and line.endswith('|')):
-            continue
-        cells = [cell.strip() for cell in line[1:-1].split('|')]
-        if all(SEPARATOR.fullmatch(cell) for cell in cells):
-            continue
-        if header is None:
-            header = cells
-        else:
-            rows.append(dict(zip(header, cells)))
-    return header or [], rows
-
-
-def valid_stamp(value):
-    '''YYYY-MM-DD 或 YYYY-MM-DD HH:MM，且是真实日期。'''
-    match = STAMP.match(value)
-    if not match:
-        return False
-    try:
-        date.fromisoformat(match.group(1))
-    except ValueError:
-        return False
-    return True
-
-
-def link_targets(text, base, root):
-    '''返回文本里的相对链接目标与问题；外部链接不核对。'''
-    targets, problems = [], []
-    for match in LINK.finditer(text):
-        dest = unquote((match.group(1) or match.group(2) or '').strip())
-        try:
-            parts = urlsplit(dest)
-            if parts.scheme or parts.netloc or not parts.path:
-                continue
-            target = (base / parts.path).resolve()
-        except (ValueError, OSError):
-            problems.append(f'链接 {dest!r} 无法解析')
-            continue
-        targets.append(target)
-        if root != target and root not in target.parents:
-            problems.append(f'链接 {dest} 指到项目目录之外')
-        elif not target.is_file():
-            problems.append(f'链接 {dest} 打不开')
-    return targets, problems
 
 
 def check(root, loc, today):
@@ -410,15 +303,6 @@ def check(root, loc, today):
 
     # M5：登记栏目齐全；到期仍未处理时报警，延期须写新到期日和延期批准人。
     exc_status = loc['exception_status']
-    iso = re.compile(r'\d{4}-\d{2}-\d{2}')
-
-    def day(value):
-        if not iso.fullmatch(value or ''):
-            return None
-        try:
-            return date.fromisoformat(value)
-        except ValueError:
-            return None
 
     exception_count = 0
     for tid, rec in recs.items():
@@ -466,28 +350,6 @@ def check(root, loc, today):
     return errs, counts, skipped, absent
 
 
-def read_locale(path):
-    locale = json.loads(path.read_bytes().decode('utf-8-sig'))
-    if not isinstance(locale, dict):
-        raise ValueError('locale 顶层须为 JSON 对象')
-    return locale
-
-
-def merge_locale(defaults, project, prefix=''):
-    merged = {**defaults, **project}
-    missing = []
-    for key, value in defaults.items():
-        path = f'{prefix}{key}'
-        if key not in project:
-            missing.append(path)
-        elif isinstance(value, dict) != isinstance(project[key], dict):
-            raise ValueError(f'locale 键 {path} 的值类型与套件自带的不一致')
-        elif isinstance(value, dict):
-            merged[key], nested_missing = merge_locale(value, project[key], f'{path}.')
-            missing.extend(nested_missing)
-    return merged, missing
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description='只读校验小改动档的任务记录与状态总览')
     parser.add_argument('project', nargs='?', default='.', help='用户项目目录，默认当前目录')
@@ -496,27 +358,13 @@ def main(argv=None):
     parser.add_argument('--today', help='按这一天判断例外是否到期（YYYY-MM-DD），默认取系统日期')
     args = parser.parse_args(argv)
     try:
-        today = date.fromisoformat(args.today) if args.today else date.today()
+        today = parse_today(args.today)
     except ValueError:
         parser.error('--today 应写成 YYYY-MM-DD')
     root = Path(args.project).resolve()
-    kit_locale_path = KIT_ROOT / 'locales' / 'zh.json'
-    if args.locale:
-        locale_path = Path(args.locale)
-    else:
-        candidates = (root / 'harness' / 'locales' / 'zh.json', root / 'locales' / 'zh.json')
-        locale_path = next((c for c in candidates if c.is_file()), kit_locale_path)
-    missing = []
-    try:
-        loc = read_locale(locale_path)
-        if locale_path.resolve() != kit_locale_path.resolve():
-            loc, missing = merge_locale(read_locale(kit_locale_path), loc)
-    except (OSError, UnicodeError, ValueError) as error:
-        print(f'失败｜locale {locale_path} 无法读取：{error!r}')
+    locale_path, loc = load_locale(root, args.locale)
+    if loc is None:
         return 2
-    if missing:
-        shown = '、'.join(missing[:5]) + (' 等' if len(missing) > 5 else '')
-        print(f'提示｜项目 locale {locale_path} 缺少 {len(missing)} 个键，已用套件自带的值补上：{shown}')
     try:
         errs, counts, skipped, absent = check(root, loc, today)
     except KeyError as error:

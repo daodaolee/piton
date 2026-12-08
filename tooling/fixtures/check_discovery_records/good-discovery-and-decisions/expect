@@ -1,0 +1,11 @@
+exit=0
+args=--today 2026-12-07 --selection harness/tasks/1/decisions/1.md --decision 调度入口 harness/tasks/1/decisions/1.md
+contains=通过｜F17
+contains=通过｜F18
+contains=通过｜F19
+contains=通过｜F20 选型条件（检查 1 项）
+contains=通过｜C1
+contains=通过｜C2
+contains=通过｜C3
+contains=通过｜C13
+contains=通过｜C4

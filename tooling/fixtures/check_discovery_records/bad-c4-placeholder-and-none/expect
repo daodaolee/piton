@@ -1,0 +1,4 @@
+exit=1
+contains=失败｜C4
+contains=验证条目缺「命令」
+contains=验证条目缺「输出」

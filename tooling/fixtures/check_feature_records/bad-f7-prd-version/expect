@@ -1,0 +1,5 @@
+exit=1
+contains=失败｜F7 
+contains=p0 与目标「材料版本」p1 不一致
+contains=没有链接到本次规格增量
+contains=通过｜C12

@@ -1,0 +1,3 @@
+exit=1
+contains=失败｜F5
+contains=incident.md 缺「恢复手段」

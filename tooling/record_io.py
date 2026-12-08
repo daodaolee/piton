@@ -1,0 +1,281 @@
+'''读取任务记录、链接、日期和语言配置。'''
+
+import json
+import re
+from datetime import date
+from itertools import chain
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+KIT_ROOT = Path(__file__).resolve().parents[1]
+FIELD = re.compile(r'^(\S[^=]*?)\s*=\s*(.*)$')
+SUB = re.compile(r'^\s+(\S[^=]*?)\s*=\s*(.*)$')
+# 模板占位使用含中文的尖括号。
+PLACEHOLDER = re.compile(r'<[^<>\n]*[一-鿿][^<>\n]*>')
+LINK = re.compile(r'\[[^\]]*\]\(\s*(?:<([^<>]*)>|([^\s()]+))\s*\)')
+STAMP = re.compile(r'^(\d{4}-\d{2}-\d{2})(?: ([01]\d|2[0-3]):[0-5]\d)?$')
+SEPARATOR = re.compile(r':?-{3,}:?')
+ISO_DATE = re.compile(r'\d{4}-\d{2}-\d{2}')
+
+
+def parse_record(text, names, log_fields):
+    '''拆出顶层栏目、条目列表和占位，命令和输出只检查整栏值。'''
+    fields, sections = {}, {}
+    placeholders = []
+    current, last, list_field = None, None, None
+    for raw in text.splitlines():
+        if not raw.strip():
+            continue
+        if raw.startswith('#'):
+            raw = raw.lstrip('#').strip()
+            if not raw:
+                continue
+        if raw[0] not in ' \t-':
+            match = FIELD.match(raw)
+            if match:
+                key, value = match.group(1), match.group(2).strip()
+                fields[key] = value
+                current, last = None, (fields, key)
+                list_field = key if not value else None
+            else:
+                current, last, list_field = raw.strip(), None, None
+                sections.setdefault(current, [])
+        elif raw[0] == '-':
+            if current is not None:
+                rest = raw[1:].strip()
+                match = FIELD.match(rest)
+                if match and match.group(1) in names:
+                    entry = {'head': '', 'fields': {match.group(1): match.group(2).strip()}}
+                    last = (entry['fields'], match.group(1))
+                else:
+                    entry, last = {'head': rest, 'fields': {}}, None
+                sections[current].append(entry)
+            elif list_field and raw.startswith('- '):
+                fields[list_field] = '\n'.join(filter(None, (fields[list_field], raw[2:].strip())))
+            else:
+                placeholders.extend(PLACEHOLDER.findall(raw))
+                continue
+        else:
+            list_field = None
+            body = sections.get(current)
+            match = SUB.match(raw)
+            if match and body and match.group(1) in names:
+                body[-1]['fields'][match.group(1)] = match.group(2).strip()
+                last = (body[-1]['fields'], match.group(1))
+            elif last:
+                target, key = last
+                target[key] = (target[key] + ' ' + raw.strip()).strip()
+        if not last or last[1] not in log_fields:
+            placeholders.extend(PLACEHOLDER.findall(raw))
+    entry_fields = (entry['fields'] for section in sections.values() for entry in section)
+    for values in chain((fields,), entry_fields):
+        for key, value in values.items():
+            if key in log_fields and PLACEHOLDER.fullmatch(value.strip()):
+                placeholders.append(value.strip())
+    return {'fields': fields, 'sections': sections, 'placeholders': placeholders}
+
+
+def parse_table(text):
+    header, rows = None, []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not (line.startswith('|') and line.endswith('|')):
+            continue
+        cells = [cell.strip() for cell in line[1:-1].split('|')]
+        if all(SEPARATOR.fullmatch(cell) for cell in cells):
+            continue
+        if header is None:
+            header = cells
+        else:
+            rows.append(dict(zip(header, cells)))
+    return header or [], rows
+
+
+def valid_stamp(value):
+    '''YYYY-MM-DD 或 YYYY-MM-DD HH:MM，且是真实日期。'''
+    match = STAMP.match(value)
+    if not match:
+        return False
+    try:
+        date.fromisoformat(match.group(1))
+    except ValueError:
+        return False
+    return True
+
+
+def link_targets(text, base, root):
+    '''返回文本里的相对链接目标与问题；外部链接不核对。'''
+    targets, problems = [], []
+    for match in LINK.finditer(text):
+        dest = unquote((match.group(1) or match.group(2) or '').strip())
+        try:
+            parts = urlsplit(dest)
+            if parts.scheme or parts.netloc or not parts.path:
+                continue
+            target = (base / parts.path).resolve()
+        except (ValueError, OSError):
+            problems.append(f'链接 {dest!r} 无法解析')
+            continue
+        targets.append(target)
+        if root != target and root not in target.parents:
+            problems.append(f'链接 {dest} 指到项目目录之外')
+        elif not target.is_file():
+            problems.append(f'链接 {dest} 打不开')
+    return targets, problems
+
+
+def day(value):
+    if not ISO_DATE.fullmatch(value or ''):
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def parse_today(value):
+    return date.fromisoformat(value) if value else date.today()
+
+
+def read_locale(path):
+    locale = json.loads(path.read_bytes().decode('utf-8-sig'))
+    if not isinstance(locale, dict):
+        raise ValueError('locale 顶层须为 JSON 对象')
+    return locale
+
+
+def merge_locale(defaults, project, prefix=''):
+    merged = {**defaults, **project}
+    missing = []
+    for key, value in defaults.items():
+        path = f'{prefix}{key}'
+        if key not in project:
+            missing.append(path)
+        elif isinstance(value, dict) != isinstance(project[key], dict):
+            raise ValueError(f'locale 键 {path} 的值类型与套件自带的不一致')
+        elif isinstance(value, dict):
+            merged[key], nested_missing = merge_locale(value, project[key], f'{path}.')
+            missing.extend(nested_missing)
+    return merged, missing
+
+
+def load_locale(root, locale):
+    '''读取并回填语言配置，无法读取时配置返回 None。'''
+    kit_locale_path = KIT_ROOT / 'locales' / 'zh.json'
+    if locale:
+        locale_path = Path(locale)
+    else:
+        candidates = (root / 'harness' / 'locales' / 'zh.json', root / 'locales' / 'zh.json')
+        locale_path = next((c for c in candidates if c.is_file()), kit_locale_path)
+    missing = []
+    try:
+        loc = read_locale(locale_path)
+        if locale_path.resolve() != kit_locale_path.resolve():
+            loc, missing = merge_locale(read_locale(kit_locale_path), loc)
+    except (OSError, UnicodeError, ValueError) as error:
+        print(f'失败｜locale {locale_path} 无法读取：{error!r}')
+        return locale_path, None
+    if missing:
+        shown = '、'.join(missing[:5]) + (' 等' if len(missing) > 5 else '')
+        print(f'提示｜项目 locale {locale_path} 缺少 {len(missing)} 个键，已用套件自带的值补上：{shown}')
+    return locale_path, loc
+
+
+def entry_refs(text, base, root):
+    '''逐条解析「[名](路径#片段)，版本」；外部链接只标记不核对，本地链接指出打不开的问题。'''
+    refs = []
+    for line in text.splitlines():
+        matches = list(LINK.finditer(line))
+        for index, match in enumerate(matches):
+            dest = unquote((match.group(1) or match.group(2) or '').strip())
+            end = matches[index + 1].start() if index + 1 < len(matches) else len(line)
+            ref = {
+                'label': match.group(0)[1:match.group(0).index(']')],
+                'dest': dest,
+                'tail': line[match.end():end].strip(' ，,、：:；;。.'),
+                'kind': 'local', 'target': None, 'fragment': '', 'problem': '',
+            }
+            refs.append(ref)
+            try:
+                parts = urlsplit(dest)
+                if parts.scheme or parts.netloc:
+                    ref['kind'] = 'external'
+                elif not parts.path:
+                    ref.update(kind='anchor', fragment=parts.fragment)
+                else:
+                    ref.update(target=(base / parts.path).resolve(), fragment=parts.fragment)
+            except (ValueError, OSError):
+                ref.update(kind='invalid', problem=f'链接 {dest!r} 无法解析')
+                continue
+            target = ref['target']
+            if target is None:
+                continue
+            if root != target and root not in target.parents:
+                ref['problem'] = f'链接 {dest} 指到项目目录之外'
+            elif not target.is_file():
+                ref['problem'] = f'链接 {dest} 打不开'
+    return refs
+
+
+def locate_entry(rec, fragment):
+    '''按片段在已解析记录里找栏目、标题或以该片段开头的条目，片段为空时只要文件能读就算找到。'''
+    if not fragment:
+        return True
+    if fragment in rec['sections'] or fragment in rec['fields']:
+        return True
+    pattern = re.compile(re.escape(fragment) + r'(?![0-9A-Za-z_]|[-.][0-9A-Za-z_])')
+    if any(pattern.search(key) for key in rec['fields']):
+        return True
+    return any(pattern.match(entry['head']) for section in rec['sections'].values() for entry in section)
+
+
+def ref_items(rec, name):
+    '''取栏目下逐行的引用文本，栏目写成标题加条目或「栏目 = 值」都读。'''
+    items = [entry['head'] or ' '.join(entry['fields'].values()) for entry in rec['sections'].get(name, [])]
+    items.extend(line for line in rec['fields'].get(name, '').splitlines() if line.strip())
+    return [item for item in items if item.strip()]
+
+
+def tier_prefix(value, tiers):
+    '''值以哪个档位名开头，没有则 None。'''
+    return next((tier for tier in tiers.values() if value.startswith(tier)), None)
+
+
+def current_tier(rec, loc):
+    '''最新重判条目的当前档位；没有重判记录时取初判档位。'''
+    field, tiers, empty = loc['field'], loc['tier'], loc['empty']
+    entries = [
+        e for e in rec['sections'].get(field['reassessments'], [])
+        if e['fields'] or e['head'].strip(' 。.') not in ('', empty)
+    ]
+    if entries:
+        return tier_prefix(entries[-1]['fields'].get(field['overview_tier'], ''), tiers)
+    return tier_prefix(rec['fields'].get(field['tier_rationale'], ''), tiers)
+
+
+def read_tasks(root, names, log_fields):
+    '''读 harness/tasks/<编号>.md，返回 ({编号: 记录}, 问题列表)。'''
+    recs, problems = {}, []
+    tasks = root / 'harness' / 'tasks'
+    paths = sorted((p for p in tasks.glob('*.md') if p.stem.isdigit()), key=lambda p: int(p.stem)) if tasks.is_dir() else []
+    for path in paths:
+        try:
+            text = path.read_bytes().decode('utf-8-sig')
+        except (OSError, UnicodeError) as error:
+            problems.append(f'{path} 读取失败：{error}')
+            continue
+        recs[path.stem] = dict(path=path.resolve(), **parse_record(text, names, log_fields))
+    return recs, problems
+
+
+def read_status(root):
+    '''读 harness/status.md，返回 (表头, 行, 问题或 None, 原文)。'''
+    path = root / 'harness' / 'status.md'
+    if not path.is_file():
+        return [], [], 'harness/status.md 不存在', ''
+    try:
+        text = path.read_bytes().decode('utf-8-sig')
+    except (OSError, UnicodeError) as error:
+        return [], [], f'{path} 读取失败：{error}', ''
+    header, rows = parse_table(text)
+    return header, rows, None, text
