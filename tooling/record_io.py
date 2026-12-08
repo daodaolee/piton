@@ -10,6 +10,7 @@ from urllib.parse import unquote, urlsplit
 KIT_ROOT = Path(__file__).resolve().parents[1]
 FIELD = re.compile(r'^(\S[^=]*?)\s*=\s*(.*)$')
 SUB = re.compile(r'^\s+(\S[^=]*?)\s*=\s*(.*)$')
+ANCHOR = re.compile(r'^<a\s+(?:id|name)=["\']([^"\']+)["\']\s*>\s*</a>$')
 # 模板占位使用含中文的尖括号。
 PLACEHOLDER = re.compile(r'<[^<>\n]*[一-鿿][^<>\n]*>')
 LINK = re.compile(r'\[[^\]]*\]\(\s*(?:<([^<>]*)>|([^\s()]+))\s*\)')
@@ -19,13 +20,18 @@ ISO_DATE = re.compile(r'\d{4}-\d{2}-\d{2}')
 
 
 def parse_record(text, names, log_fields):
-    '''拆出顶层栏目、条目列表和占位，命令和输出只检查整栏值。'''
+    '''拆出顶层栏目、条目列表、锚点和占位，命令和输出只检查整栏值。'''
     fields, sections = {}, {}
     placeholders = []
+    anchors = set()
     current, last, list_field = None, None, None
     from_heading = False
     for raw in text.splitlines():
-        if not raw.strip():
+        line = raw.strip()
+        if not line:
+            continue
+        if anchor := ANCHOR.fullmatch(line):
+            anchors.add(anchor.group(1))
             continue
         is_heading = raw.startswith('#')
         if is_heading:
@@ -81,7 +87,7 @@ def parse_record(text, names, log_fields):
         for key, value in values.items():
             if key in log_fields and PLACEHOLDER.fullmatch(value.strip()):
                 placeholders.append(value.strip())
-    return {'fields': fields, 'sections': sections, 'placeholders': placeholders}
+    return {'fields': fields, 'sections': sections, 'placeholders': placeholders, 'anchors': anchors}
 
 
 def parse_table(text):
@@ -238,8 +244,10 @@ def entry_refs(text, base, root):
 
 
 def locate_entry(rec, fragment):
-    '''按片段在已解析记录里找栏目、标题或以该片段开头的条目，片段为空时只要文件能读就算找到。'''
+    '''按片段在已解析记录里找锚点、栏目、标题或条目，片段为空时只要文件能读就算找到。'''
     if not fragment:
+        return True
+    if fragment in rec.get('anchors', ()):
         return True
     if fragment in rec['sections'] or fragment in rec['fields']:
         return True

@@ -167,6 +167,25 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(parsed['fields'], {'做了什么': '更新提醒清单。'})
         self.assertEqual(record_io.parse_table(text)[1], [{'产物编号': 'S1', '上游编号': 'R1'}])
 
+    def test_record_parser_preserves_sections_with_html_anchors(self):
+        text = ('<a id="tier"></a>\n档位与理由 = 新项目\n'
+                '## 问题与证据\n<a id="P1"></a>\n- P1 漏发提醒\n'
+                '## 需求\n  <a name=\'R1\'> </a>\n- R1 生成提醒清单\n'
+                '## 所问事项\n<a id="Q1"></a>\n- Q1 确认提醒时间\n')
+        parsed = record_io.parse_record(text, set(self.loc['field'].values()), set())
+        self.assertEqual(parsed['fields'], {'档位与理由': '新项目'})
+        self.assertEqual(parsed['anchors'], {'tier', 'P1', 'R1', 'Q1'})
+        for section, head in (
+            ('问题与证据', 'P1 漏发提醒'),
+            ('需求', 'R1 生成提醒清单'),
+            ('所问事项', 'Q1 确认提醒时间'),
+        ):
+            with self.subTest(section=section):
+                self.assertEqual(parsed['sections'][section], [{'head': head, 'fields': {}}])
+        for fragment in ('tier', 'P1', 'R1', 'Q1'):
+            with self.subTest(fragment=fragment):
+                self.assertTrue(record_io.locate_entry(parsed, fragment))
+
     def put_trace(self, upstream='P1', orphan='孤儿项 = 无\n'):
         self.put_prd()
         self.put('harness/traceability.md', '编号追溯矩阵\n\n'
@@ -343,6 +362,20 @@ class DiscoveryTests(unittest.TestCase):
         self.put_delivery('交付说明 = 本次交付检查见下方\n' + VERIFIED)
         self.check_rule('C4', cdr.check_delivery_note)
         self.put_delivery('交付说明 = 本次结果见[验证](../verification.md#V1)\n', VERIFIED)
+        self.check_rule('C4', cdr.check_delivery_note)
+
+    def test_small_change_template_supports_c4_with_inline_evidence(self):
+        template = record_io.KIT_ROOT / 'templates/zh/small-change/task-record.md'
+        text = template.read_text(encoding='utf-8')
+        for before, after in (
+            ('当前状态 = 进行中', '当前状态 = 已交付'),
+            ('<简述本次改动与验证结论，可引用下方已验证条目>', '更新提醒清单，验证通过'),
+            ('<可重跑的命令>', 'python3 -m unittest'),
+            ('<能判定结果的关键输出>', 'OK'),
+            ('<有日志时写 [说明](相对路径)，无日志时整行可省略或写「完整输出 = 无」>', '无'),
+        ):
+            text = text.replace(before, after)
+        self.put('harness/tasks/1.md', text)
         self.check_rule('C4', cdr.check_delivery_note)
 
     def test_delivery_note_ignores_metadata_but_still_checks_evidence(self):
