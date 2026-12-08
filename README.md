@@ -2,7 +2,7 @@
 
 这套规则帮一个人借助 AI 把想法整理成需求，再开发和交付。没有产品或开发经验也能用，AI 会调整问法，项目决定始终由你做出。
 
-> **状态：v0.x 预发布。** L1 流程 v0.2 和 L2 范式 v0.2 已通过仓库校验并获批，其中 F17 到 F21 和 L2 尚未由真实 AI 试跑。落地层已完成小改动档的 E0、E1，尚未在真实项目试跑。详见[项目状态](#项目状态)。
+> **状态：v0.x 预发布。** E4 已实现安装器和记录检查。F17 到 F21 和 L2 尚未由真实 AI 试跑，E2 尚未在真实项目试跑。详见[项目状态](#项目状态)。
 
 ## 它能帮你做什么
 
@@ -22,22 +22,22 @@
 
 | 阶段 | 发生了什么 | 看哪一页 |
 |---|---|---|
-| 想法 | 小林想自动催尾款，AI 用日常语言逐项询问 | [用户经验判断](paradigms/user-experience-profile.md) |
-| 需求 | 近三个月结清的 6 单里有 4 单尾款逾期超过 7 天，小林选定到期前一天发邮件提醒 | [产品需求文档](paradigms/product-requirements.md) |
-| 首版评审 | 首版只生成提醒文本，评审发现邮箱栏只有空格时未跳过，修正后复核 | [评审结论与问题处置](paradigms/review-outcome-and-disposition.md) |
-| 事故 | 小林手动重跑脚本，三位客户收到两封相同提醒，随后暂停发送并补查日志 | [恢复报告与事故跟踪](paradigms/recovery-report-and-incident-tracking.md) |
-| 二期 | 增加分期尾款提醒，小林中途提出给自己也发一份，新增范围需确认 | [规格增量](paradigms/specification-increment.md) |
+| 想法 | 小林想自动催尾款，AI 用日常语言逐项询问 | [用户经验判断](zh/paradigms/user-experience-profile.md) |
+| 需求 | 近三个月结清的 6 单里有 4 单尾款逾期超过 7 天，小林选定到期前一天发邮件提醒 | [产品需求文档](zh/paradigms/product-requirements.md) |
+| 首版评审 | 首版只生成提醒文本，评审发现邮箱栏只有空格时未跳过，修正后复核 | [评审结论与问题处置](zh/paradigms/review-outcome-and-disposition.md) |
+| 事故 | 小林手动重跑脚本，三位客户收到两封相同提醒，随后暂停发送并补查日志 | [恢复报告与事故跟踪](zh/paradigms/recovery-report-and-incident-tracking.md) |
+| 二期 | 增加分期尾款提醒，小林中途提出给自己也发一份，新增范围需确认 | [规格增量](zh/paradigms/specification-increment.md) |
 
-各范式页共用[尾款提醒的事实表和时间线](demo/balance-reminder.md)。
+各范式页共用[尾款提醒的事实表和时间线](zh/demo/balance-reminder.md)。
 
 ## 设计思路：道、法、术、器
 
 | 层 | 用途 | 文件 |
 |---|---|---|
-| L0 宪法（道） | 适用于需求和开发的约定，由人修订 | [`constitution/constitution.md`](constitution/constitution.md) |
-| L1 流程（法） | 规定各档的步骤、确认和收尾 | [`flow/`](flow/) 5 个文件，F1 到 F21 |
-| L2 范式（术） | 给出各环节的记录写法和示例 | [`paradigms/`](paradigms/) 18 页 |
-| L3 落地（器） | 项目所用的模板、检查脚本和技术栈配置 | — |
+| L0 宪法（道） | 适用于需求和开发的约定，由人修订 | [宪法正文](zh/constitution/constitution.md) |
+| L1 流程（法） | 规定各档的步骤、确认和收尾 | [流程](zh/flow/) 5 个文件，F1 到 F21 |
+| L2 范式（术） | 给出各环节的记录写法和示例 | [范式](zh/paradigms/) 18 页 |
+| L3 落地（器） | 安装模板，检查项目记录，提供通用能力索引 | [检查覆盖表](tooling/coverage.md)、[能力索引](zh/profiles/README.md) |
 
 AI 按风险定档并写一句理由。新项目的档位由你确认。
 
@@ -52,56 +52,54 @@ AI 按风险定档并写一句理由。新项目的档位由你确认。
 
 ## 怎么用
 
-目前可手动放进项目。
+在本仓库根目录运行安装器，指定一个已经存在的项目目录。
 
-1. 把 `constitution/constitution.md`、`flow/` 下的 5 个 `.md` 文件和 `paradigms/` 下的 18 页复制到你的项目，例如 `harness/`。**不要复制任何 `maintenance/` 目录**，文件里指向它的链接和页尾的「场景 N」复制后都无处可查，可以忽略。
-2. 在你项目的 AI 入口文件里写：先读宪法，再按下面「给 AI」一节的阶段表选读。
-3. 记录建议放 `harness/status.md`（总览）和 `harness/tasks/<编号>.md`（任务记录），编号为纯数字。范式页里的 `<记录位置>` 只是示例占位，写自己的记录时换成这些相对路径。
+```sh
+python3 -B tooling/install.py --lang zh <项目目录>
+```
+
+安装器复制小改动总览、记录模板和中文 locale。已存在的文件会列出并跳过。新功能、紧急修复和新项目的记录格式见安装输出所列的范式页。
+
+1. 将 `zh/constitution/`、`zh/flow/` 和 `zh/paradigms/` 复制到项目的 `harness/` 下，保留三个目录。维护资料留在本仓库。
+2. 在项目的 AI 入口文件中指向 `harness/constitution/constitution.md`，再按下表选读相应材料。
+3. 从 `harness/templates/` 取任务模板，填好后保存为 `harness/tasks/<编号>.md`，并更新 `harness/status.md`。编号用纯数字，示例占位换成项目里的相对路径。
 
 ## 给 AI：读什么，不读什么
 
-先读宪法，再按当前阶段选读。范式页先看「必填栏目」和「最小示例」。只读当前阶段的材料，跳过 `maintenance/` 和 `decisions.md`。
+先读宪法，再按当前阶段选读范式的「必填栏目」和「最小示例」。下表路径对应本仓库，复制进项目的流程和范式在 `harness/` 下查阅。
 
 | 阶段 | 读 |
 |---|---|
-| 用户只有想法，开始沟通 | `flow/discovery.md`；`paradigms/` 下的 `user-experience-profile`、`product-requirements`、`project-overview` |
-| 定档与确认 | `flow/tiers.md`、`flow/gates.md`；`tier-rationale-and-reassessment`、`confirmation-request-and-response`；新项目加 `project-intent-and-boundaries`，新功能加 `specification-increment`、`behavior-scenarios` |
-| 选型 | `flow/discovery.md` 的 F20；新项目再加 `flow/lifecycle.md` 的 F8 和 `confirmation-request-and-response`；`decision-record`；`profiles/README.md` 索引里命中的条目 |
-| 实现 | `flow/lifecycle.md` 里本档的规则、`flow/discovery.md` 的 F21；`small-loop-contract`、`task-record`、`status-overview`、`behavior-scenarios` |
-| 验证、评审、交付 | `flow/record.md`、`flow/gates.md`；`verification-and-delivery`、`review-request`、`review-outcome-and-disposition` |
-| 紧急修复与事故 | `flow/lifecycle.md` 的紧急修复部分；`recovery-report-and-incident-tracking`、`confirmation-request-and-response` |
+| 用户只有想法，开始沟通 | `zh/flow/discovery.md`；`zh/paradigms/` 下的 `user-experience-profile`、`product-requirements`、`project-overview` |
+| 定档与确认 | `zh/flow/tiers.md`、`zh/flow/gates.md`；`tier-rationale-and-reassessment`、`confirmation-request-and-response`；新项目加 `project-intent-and-boundaries`，新功能加 `specification-increment`、`behavior-scenarios` |
+| 选型 | `zh/flow/discovery.md` 的 F20；新项目再加 `zh/flow/lifecycle.md` 的 F8 和 `confirmation-request-and-response`；`decision-record`；`zh/profiles/README.md` 索引里命中的条目 |
+| 实现 | `zh/flow/lifecycle.md` 里本档的规则、`zh/flow/discovery.md` 的 F21；`small-loop-contract`、`task-record`、`status-overview`、`behavior-scenarios` |
+| 验证、评审、交付 | `zh/flow/record.md`、`zh/flow/gates.md`；`verification-and-delivery`、`review-request`、`review-outcome-and-disposition` |
+| 紧急修复与事故 | `zh/flow/lifecycle.md` 的紧急修复部分；`recovery-report-and-incident-tracking`、`confirmation-request-and-response` |
 
 只在这些情况加读：必须违反某条 MUST 读 `exception-register`；要标上游编号或查孤儿项读 `identifiers-and-traceability`。
 
 ## 仓库结构
 
 ```
-constitution/
-  constitution.md          L0 正文
-  maintenance/             生成脚本、场景库、写作标准、变更记录
-flow/
-  tiers.md  lifecycle.md  record.md  gates.md  discovery.md   L1 正文
-  maintenance/             校验脚本、场景库、规则追溯表
-paradigms/
-  *.md（18 页）            L2 正文
-  maintenance/             校验脚本、场景库、页清单、写作标准
-demo/
-  balance-reminder.md      贯穿示例的事实表和时间线
-locales/
-  zh.json                  L3 脚本读取的栏目名、状态取值和检查标记
-templates/
-  small-change/            小改动档的任务记录、总览、例外登记模板
-profiles/
-  README.md                13 项能力条目的索引（运行环境、数据存储、界面、产品里的 AI）
-  *.md                     能力条目
-  maintenance/             条目格式校验脚本和测试
-tooling/
-  check_small_change.py    小改动档检查脚本（F1、F4、F9、F10、F11、M5 到期报警）
-  test_check_small_change.py  批量样例测试
-decisions.md               各层共用的决策日志（维护者用）
+zh/
+  constitution/          L0 正文
+  flow/                  L1 流程
+  paradigms/             L2 范式
+  demo/                  尾款提醒示例
+  profiles/              13 项能力条目及索引
+maintenance/
+  constitution/          宪法生成器、场景和维护记录
+  flow/                  流程校验、场景与追溯表
+  paradigms/             范式校验、场景与页清单
+  profiles/              能力条目校验与测试
+locales/zh.json          中文栏目、状态和检查标记
+templates/small-change/  小改动模板
+tooling/                 安装器、记录检查、覆盖表及测试夹具
+decisions.md             决策日志
 ```
 
-每条规则和每页范式至少有 3 个出错场景支撑，见各层的 `maintenance/scenarios.md`。
+规则和范式的支撑场景见 `maintenance/` 各层的 `scenarios.md`。
 
 ## 项目状态
 
@@ -110,36 +108,46 @@ decisions.md               各层共用的决策日志（维护者用）
 | L0 | v0.6.0，已提交 | 131 个场景支撑 |
 | L1 | v0.2（F1 到 F21），已提交 | 99 个场景；校验脚本通过；F1 到 F16 做过 7 次最小试跑（仅小改动和新功能两档），F17 到 F21 尚未试跑 |
 | L2 | v0.2（18 页），已提交 | 83 个场景；校验脚本通过；尚未被真实 AI 使用过 |
-| L3 | E0、E1 完成（仅小改动档）；E3 写了 13 项能力条目 | 样例测试通过；条目格式校验通过；条目经独立评审（逐页对照官方来源）并按意见修订；尚未在真实项目试跑（E2） |
+| L3 | E0、E1 完成小改动记录约定和检查；E3 提供 13 项能力条目；E4 已实现安装器，并加入新功能、紧急修复和需求前半段的记录检查 | 仓库测试和夹具检查有结果；E2 尚未在真实项目试跑 |
 
 已知局限
 
 - 紧急修复（F5、F6）和新项目（F8）两档尚未试跑。
-- L1 里大量 `[脚本]` 检查需要 L3 的检查脚本才能执行，目前缺席。
+- 各项记录检查、项目门禁与未覆盖项见 [检查覆盖表](tooling/coverage.md)。
 - 24 小时的事故追补期限、风险信号路径、档位判据松紧都是暂定值。
 - L1 待处理的问题见 `decisions.md`，包括同一任务同时处于「待补」和「待确认」时的记录写法。
 
-## 在项目里检查小改动
+## 在项目里检查记录
 
-把 `templates/small-change/` 的模板复制到项目的 `harness/`：总览为 `harness/status.md`，每个任务一份 `harness/tasks/<编号>.md`。然后运行 `python3 tooling/check_small_change.py <项目目录>`。栏目名读套件自带的 `locales/zh.json`；项目里放 `harness/locales/zh.json` 可覆盖，缺的键用套件自带的值补上。
+填写模板里的占位后，从本仓库根目录按所需记录运行对应入口。
+
+| 记录 | 命令 |
+|---|---|
+| 小改动 | `python3 -B tooling/check_small_change.py <项目目录>` |
+| 新功能 | `python3 -B tooling/check_feature_records.py <项目目录>` |
+| 紧急修复 | `python3 -B tooling/check_hotfix_records.py <项目目录>` |
+| 需求前半段 | `python3 -B tooling/check_discovery_records.py <项目目录>` |
+
+默认读取项目的 `harness/locales/zh.json`，其次读取项目的 `locales/zh.json`。缺键时用套件自带的值补齐。
 
 ## 校验
 
 校验只用 Python 标准库，在仓库根目录运行。
 
-```
-python3 -B flow/maintenance/check.py
-python3 -B paradigms/maintenance/check.py
-python3 -B tooling/test_check_small_change.py
-python3 -B profiles/maintenance/check.py
-python3 -B profiles/maintenance/test_check.py
+```sh
+python3 -B maintenance/constitution/build.py --check
+python3 -B maintenance/flow/check.py
+python3 -B maintenance/paradigms/check.py
+python3 -B maintenance/profiles/check.py
+python3 -B maintenance/profiles/test_check.py
+python3 -B -m unittest discover -s tooling -p 'test_*.py'
 ```
 
-M5 的到期报警和延期检查由 tooling/check_small_change.py 实现。脚本检查结构、编号、链接、篇幅和场景，独立评审另行进行。`constitution/maintenance/build.py` 会重写 `constitution.md`，只有人修订宪法时才运行。
+`build.py --check` 比对生成物，带检查参数时只读。按已批准的修订生成正文时，运行 `python3 -B maintenance/constitution/build.py`。
 
 ## 参与修改
 
-- 改规则或范式前，先在对应层的 `maintenance/scenarios.md` 写场景，再改正文。
+- 改规则或范式前，先在 `maintenance/` 对应层的 `scenarios.md` 写场景，再改正文。
 - 宪法不接受 AI 自行修改；发现问题请提议，由人决定。
 - 每次修订在 [`decisions.md`](decisions.md) 追加一行，写明推翻了哪一条，不改旧行。
 - 改完先运行上面的校验脚本。
