@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把小改动档模板和 locale 安装到已有项目。"""
+"""把四档模板、locale、规则和能力条目安装到已有项目。"""
 
 import argparse
 from os.path import lexists
@@ -8,8 +8,8 @@ from tempfile import TemporaryDirectory
 
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMPLATES = ROOT / 'templates' / 'small-change'
-OTHER_TIERS = (
+RULE_DIRECTORIES = ('constitution', 'flow', 'paradigms', 'profiles')
+TIER_EXAMPLES = (
     ('新功能', ('specification-increment.md', 'behavior-scenarios.md')),
     ('紧急修复', ('recovery-report-and-incident-tracking.md',)),
     ('新项目', ('project-intent-and-boundaries.md', 'confirmation-request-and-response.md')),
@@ -40,14 +40,25 @@ def main():
 
     harness = args.project / 'harness'
     locale = ROOT / 'locales' / f'{args.lang}.json'
-    files = [(locale, Path('locales') / locale.name)]
-    for source in sorted(TEMPLATES.iterdir()):
-        if source.is_file():
-            destination = Path(source.name) if source.name == 'status.md' else Path('templates') / source.name
-            files.append((source, destination))
+    templates = ROOT / 'templates' / args.lang
+    files = [(locale, Path('locales') / locale.name), (templates / 'status.md', Path('status.md'))]
+    directories = [(templates, 'templates')]
+    directories.extend((ROOT / args.lang / name, name) for name in RULE_DIRECTORIES)
+    for directory, name in directories:
+        for source in sorted(directory.rglob('*')):
+            if source.is_file() and source != templates / 'status.md':
+                files.append((source, Path(name) / source.relative_to(directory)))
 
     try:
-        (harness / 'tasks').mkdir(parents=True, exist_ok=True)
+        tasks = harness / 'tasks'
+        try:
+            tasks.mkdir(parents=True)
+        except FileExistsError:
+            if not tasks.is_dir():
+                raise
+            print('跳过（已存在） harness/tasks/')
+        else:
+            print('已创建 harness/tasks/')
         for source, relative in files:
             copied = copy_if_absent(source, harness / relative)
             result = '已安装' if copied else '跳过（已存在）'
@@ -55,9 +66,10 @@ def main():
     except OSError as error:
         parser.exit(1, f'安装失败：{error}\n')
 
-    for tier, pages in OTHER_TIERS:
-        links = '、'.join(f'{ROOT / "zh" / "paradigms" / page}#最小示例' for page in pages)
+    for tier, pages in TIER_EXAMPLES:
+        links = '、'.join(f'harness/paradigms/{page}#最小示例' for page in pages)
         print(f'{tier}的记录示例见 {links}')
+    print('可按需将 harness/templates/AGENTS.md 复制到项目根目录。')
 
 
 if __name__ == '__main__':

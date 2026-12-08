@@ -55,15 +55,18 @@ AI 按风险定档并写一句理由。新项目的档位由你确认。
 在本仓库根目录运行安装器，指定一个已经存在的项目目录。
 
 ```sh
+export PYTHONDONTWRITEBYTECODE=1
 python3 -B tooling/install.py --lang zh <项目目录>
 ```
 
-安装器复制小改动总览、记录模板和中文 locale。已存在的文件会列出并跳过。新功能、紧急修复和新项目的记录格式见安装输出所列的范式页。
+安装器创建 `harness/tasks/`，从 `templates/zh/` 安装四档模板和任务总览，并复制中文 locale、宪法、流程、范式和能力条目到 `harness/`。已存在的文件会列出并跳过。
 
-1. 将 `zh/constitution/`、`zh/flow/` 和 `zh/paradigms/` 复制到项目的 `harness/` 下，保留三个目录。需在项目内选型时，可将 `zh/profiles/` 一并复制到 `harness/profiles/`，用 `harness/profiles/README.md` 查条目。流程页的追溯表在原仓库的 `maintenance/flow/trace.md`。
-2. 在项目的 AI 入口文件中指向 `harness/constitution/constitution.md`，再按下表选读相应材料。
-3. 从 `harness/templates/` 取任务模板，填好后保存为 `harness/tasks/<编号>.md`，并更新 `harness/status.md`。编号用纯数字，示例占位换成项目里的相对路径。
-4. 使用需求前半段检查时，默认项目记录为 `harness/project.md`，项目总览为 `harness/overview.md`。PRD 文件可自定在项目中的位置，在项目或任务记录的「需求文档」栏填相对链接。
+1. 在项目的 AI 入口文件中指向 `harness/constitution/constitution.md`，也可按需将 `harness/templates/AGENTS.md` 复制到项目根目录。
+2. 从 `harness/templates/` 选对应档位的任务模板，保存为 `harness/tasks/<编号>.md`，并更新 `harness/status.md`。编号用纯数字，填实际证据，并将链接占位换成记录所在位置能访问的相对路径。随进度添加确认、送审和交付等材料的链接。
+3. 新功能的规格和行为场景分别存为 `harness/tasks/<编号>/specification.md` 和 `harness/tasks/<编号>/scenarios.md`。实现前确认放在同一任务目录的 `confirmations/` 下。
+4. 新项目在 `harness/tasks/` 占一个编号任务。档位、意图与边界、关键技术决策三处确认分别存为 `harness/tasks/<编号>/confirmations/` 下的 `tier.md`、`intent.md`、`tech.md`。`harness/project.md` 放经验判断和 `需求文档 =` 相对链接，项目总览存为 `harness/overview.md`。登记独立需求后，按[编号与追溯范式](zh/paradigms/identifiers-and-traceability.md)填写 `harness/traceability.md`。
+
+`zh/profiles/` 提供选型能力条目。项目自动门禁（C6–C12、F2 风险信号）由项目自己的 CI 或 hook 提供。
 
 ## 给 AI：读什么，不读什么
 
@@ -95,7 +98,7 @@ maintenance/
   paradigms/             范式校验、场景与页清单
   profiles/              能力条目校验与测试
 locales/zh.json          中文栏目、状态和检查标记
-templates/small-change/  小改动模板
+templates/zh/            中文项目入口、任务总览和四档模板
 tooling/                 安装器、记录检查、覆盖表及测试夹具
 decisions.md             决策日志
 ```
@@ -129,13 +132,23 @@ decisions.md             决策日志
 | 紧急修复 | `python3 -B tooling/check_hotfix_records.py <项目目录>` |
 | 需求前半段 | `python3 -B tooling/check_discovery_records.py <项目目录>` |
 
-默认读取项目的 `harness/locales/zh.json`，其次读取项目的 `locales/zh.json`。缺键时用套件自带的值补齐。
+检查选型取舍（F20）和新增对象的决策入口（C1）时，显式传入项目内的决策路径。两个参数都可重复传入。
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1
+python3 -B tooling/check_discovery_records.py <项目目录> \
+  --selection <决策相对路径> \
+  --decision <对象> <决策相对路径>
+```
+
+默认依次读取项目的 `harness/locales/zh.json` 和 `locales/zh.json`。两处都没有中文配置时，按相同目录顺序选用第一个仅含一份 JSON 配置的目录，也可用 `--locale` 指定文件。缺键优先用套件自带的同名配置补齐，否则使用套件的中文配置。
 
 ## 校验
 
 校验只用 Python 标准库，在仓库根目录运行。
 
 ```sh
+export PYTHONDONTWRITEBYTECODE=1
 python3 -B maintenance/constitution/build.py --check
 python3 -B maintenance/flow/check.py
 python3 -B maintenance/paradigms/check.py

@@ -74,3 +74,5 @@
 
 - C3 的行为场景只覆盖确定性结果；输出不确定时的评测集与通过阈值怎么写，待 L1 下一轮补场景后再定是否改规则。宪法不动。
 - C12 要求改提示词要显式，未要求改后跑评测回归，处理方式同上。
+
+| D43 | 收口 P3/P4/P5 结论：① 补齐四档中文模板并按 templates/<lang>/ 分目录，升级 install.py 同步复制模板与规则目录；② record_io.py 支持 Markdown 标题后接正文段落及多语言 locale 自动发现，修复 C4 交付说明元数据条目误报，并在 README 补齐检查脚本参数与路径约定；③ P4 项目级 demo 选定独立配套仓库（React + Vite + Zustand + Zod + React Hook Form），另做一次 Next.js 真实使用校验；④ P5 多语言前置定稿：decisions.md 留根目录单份中文不翻，根 README.md 与 README.en.md 互链，现有四套 maintenance/ 只验中文源，未来建 en/ 时单加轻量防漂移校验器，确认 D27 英文层名。 | P3 真实试跑证明缺四档模板及脚本与文档格式脱节是首要阻塞；前置定稿 P4/P5 并预留 templates/zh/ 与 locale 发现，避免后续 demo 和英文翻译返工。 | 2026-12-09 |

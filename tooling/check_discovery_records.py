@@ -513,7 +513,9 @@ def delivery_inline(ctx, note, where):
     if match is None:
         return []
     scoped = parse_record(text[match.start():], ctx.names, ctx.log_fields)
-    inline = [entry['fields'] for entry in ctx.entries(scoped, name) or [] if entry['fields']]
+    verification_keys = {ctx.F[key] for key in ('command', 'output', 'full_output')}
+    inline = [entry['fields'] for entry in ctx.entries(scoped, name) or []
+              if verification_keys.intersection(entry['fields'])]
     inline.extend(entry['fields'] for entry in ctx.entries(scoped, verified) or [])
     fields = scoped['fields']
     if ctx.F['command'] in fields or ctx.F['output'] in fields:

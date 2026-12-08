@@ -1,4 +1,4 @@
-"""通过命令行验证小改动模板安装。"""
+"""通过命令行验证模板和规则安装。"""
 
 import subprocess
 import sys
@@ -25,15 +25,30 @@ class InstallTests(unittest.TestCase):
             capture_output=True, text=True,
         )
 
-    def test_new_project_has_only_small_change_files_and_locale(self):
+    def test_new_project_has_all_templates_rules_and_locale(self):
         result = self.install()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        templates = ROOT / 'templates/zh'
         sources = {
-            'status.md': ROOT / 'templates/small-change/status.md',
-            'templates/task-record.md': ROOT / 'templates/small-change/task-record.md',
-            'templates/exception-entry.md': ROOT / 'templates/small-change/exception-entry.md',
+            'status.md': templates / 'status.md',
             'locales/zh.json': ROOT / 'locales/zh.json',
         }
+        template_files = (
+            'AGENTS.md',
+            'small-change/task-record.md', 'small-change/exception-entry.md',
+            'feature/task-record.md', 'feature/specification.md', 'feature/scenarios.md',
+            'feature/confirmation.md', 'feature/review-request.md', 'feature/review-outcome.md',
+            'feature/delivery.md',
+            'hotfix/task-record.md', 'hotfix/recovery-report.md',
+            'project/project.md', 'project/overview.md', 'project/prd.md',
+            'project/decision-record.md', 'project/task-record.md', 'project/confirmation.md',
+        )
+        sources.update({f'templates/{name}': templates / name for name in template_files})
+        for directory in ('constitution', 'flow', 'paradigms', 'profiles'):
+            rule_root = ROOT / 'zh'
+            rules = [path for path in (rule_root / directory).rglob('*') if path.is_file()]
+            self.assertTrue(rules, directory)
+            sources.update({str(path.relative_to(rule_root)): path for path in rules})
         self.assertEqual(
             {str(path.relative_to(self.harness)) for path in self.harness.rglob('*') if path.is_file()},
             set(sources),
@@ -42,26 +57,36 @@ class InstallTests(unittest.TestCase):
             with self.subTest(target=target):
                 self.assertEqual((self.harness / target).read_bytes(), source.read_bytes())
         self.assertTrue((self.harness / 'tasks').is_dir())
+        self.assertIn('已创建 harness/tasks/', result.stdout)
         for filename in ('specification-increment.md', 'recovery-report-and-incident-tracking.md',
                          'project-intent-and-boundaries.md'):
-            self.assertIn(f'{filename}#最小示例', result.stdout)
+            self.assertIn(f'harness/paradigms/{filename}#最小示例', result.stdout)
+        self.assertIn('将 harness/templates/AGENTS.md 复制到项目根目录', result.stdout)
+        self.assertNotIn(str(ROOT), result.stdout)
+        self.assertFalse((self.project / 'AGENTS.md').exists())
 
     def test_existing_files_are_preserved_and_listed(self):
-        status = self.harness / 'status.md'
-        locale = self.harness / 'locales' / 'zh.json'
-        locale.parent.mkdir(parents=True)
-        status.write_bytes(b'existing status\n')
-        locale.write_bytes(b'{}\n')
+        existing = {
+            'status.md': b'existing status\n',
+            'locales/zh.json': b'{}\n',
+            'templates/feature/specification.md': b'existing specification\n',
+            'profiles/README.md': b'existing profiles\n',
+        }
+        for name, data in existing.items():
+            target = self.harness / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        (self.harness / 'tasks').mkdir()
 
         result = self.install()
 
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(status.read_bytes(), b'existing status\n')
-        self.assertEqual(locale.read_bytes(), b'{}\n')
-        skipped = [line for line in result.stdout.splitlines() if line.startswith('跳过')]
-        for name in ('harness/status.md', 'harness/locales/zh.json'):
-            self.assertTrue(any(line.endswith(name) for line in skipped), result.stdout)
-        self.assertTrue((self.harness / 'templates' / 'task-record.md').is_file())
+        for name, data in existing.items():
+            with self.subTest(name=name):
+                self.assertEqual((self.harness / name).read_bytes(), data)
+                self.assertIn(f'跳过（已存在） harness/{name}', result.stdout)
+        self.assertIn('跳过（已存在） harness/tasks/', result.stdout)
+        self.assertTrue((self.harness / 'templates/small-change/task-record.md').is_file())
 
     def test_existing_file_in_read_only_directory_is_skipped(self):
         locale = self.harness / 'locales' / 'zh.json'

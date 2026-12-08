@@ -23,10 +23,12 @@ def parse_record(text, names, log_fields):
     fields, sections = {}, {}
     placeholders = []
     current, last, list_field = None, None, None
+    from_heading = False
     for raw in text.splitlines():
         if not raw.strip():
             continue
-        if raw.startswith('#'):
+        is_heading = raw.startswith('#')
+        if is_heading:
             raw = raw.lstrip('#').strip()
             if not raw:
                 continue
@@ -37,9 +39,16 @@ def parse_record(text, names, log_fields):
                 fields[key] = value
                 current, last = None, (fields, key)
                 list_field = key if not value else None
+                from_heading = False
+            elif from_heading and not is_heading and raw.strip() not in names and not raw.startswith(
+                ('|', '```', '~~~')
+            ):
+                fields[current] = '\n'.join(filter(None, (fields.get(current), raw.strip())))
+                last = (fields, current)
             else:
                 current, last, list_field = raw.strip(), None, None
                 sections.setdefault(current, [])
+                from_heading = is_heading and current in names
         elif raw[0] == '-':
             if current is not None:
                 rest = raw[1:].strip()
@@ -165,8 +174,19 @@ def load_locale(root, locale):
     if locale:
         locale_path = Path(locale)
     else:
-        candidates = (root / 'harness' / 'locales' / 'zh.json', root / 'locales' / 'zh.json')
-        locale_path = next((c for c in candidates if c.is_file()), kit_locale_path)
+        directories = (root / 'harness' / 'locales', root / 'locales')
+        candidates = (directory / 'zh.json' for directory in directories)
+        locale_path = next((path for path in candidates if path.is_file()), None)
+        if locale_path is None:
+            locale_path = kit_locale_path
+            for directory in directories:
+                matches = [path for path in directory.glob('*.json') if path.is_file()]
+                if len(matches) == 1:
+                    locale_path = matches[0]
+                    break
+    matching_kit_locale = kit_locale_path.with_name(locale_path.name)
+    if matching_kit_locale.is_file():
+        kit_locale_path = matching_kit_locale
     missing = []
     try:
         loc = read_locale(locale_path)

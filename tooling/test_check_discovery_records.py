@@ -2,17 +2,19 @@
 '''逐项验证需求前半与决策记录的检查。'''
 
 import io
+import json
 import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 if __package__:
     from . import check_discovery_records as cdr
-    from .record_io import KIT_ROOT, read_locale
+    from . import record_io
 else:
     import check_discovery_records as cdr
-    from record_io import KIT_ROOT, read_locale
+    import record_io
 
 PROJECT = 'harness/project.md'
 FIXTURES = Path(__file__).with_name('fixtures') / 'check_discovery_records'
@@ -28,7 +30,7 @@ class DiscoveryTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        self.loc = read_locale(KIT_ROOT / 'locales' / 'zh.json')
+        self.loc = record_io.read_locale(record_io.KIT_ROOT / 'locales' / 'zh.json')
 
     def put(self, path, value):
         target = self.root / path
@@ -112,6 +114,16 @@ class DiscoveryTests(unittest.TestCase):
         self.put_overview()
         self.check_rule('F19', cdr.check_project_overview)
 
+    def test_project_overview_reads_heading_paragraphs_and_keeps_following_section(self):
+        self.put_overview()
+        self.put('harness/overview.md', '## 我要什么\n自动提醒。\n\n'
+                 '见[需求文档](prd.md)。\n'
+                 '我缺什么\n- 待决定项 = [确定邮箱](confirmation.md#Q1)\n'
+                 '## 怎么办\n先生成清单。\n')
+        ctx = self.check_rule('F19', cdr.check_project_overview)
+        doc = ctx.doc(self.root / 'harness/overview.md')
+        self.assertEqual(doc['fields']['我要什么'], '自动提醒。\n见[需求文档](prd.md)。')
+
     def test_project_overview_rejects_different_questions_in_same_file(self):
         self.put_overview('Q2')
         self.check_rule('F19', cdr.check_project_overview, error='同一确认问题')
@@ -142,6 +154,18 @@ class DiscoveryTests(unittest.TestCase):
                               [('适配器', 'harness/decision.md'), ('公共接口', 'harness/missing.md')],
                               error='缺「决定」')
         self.assertIn('打不开', '\n'.join(ctx.errs['C1']))
+
+    def test_decision_link_reads_heading_paragraph_before_a_field(self):
+        self.put('harness/decision.md', '## 决定\n复用已有导出接口。\n体量 = 二十个客户\n')
+        self.check_rule('C1', cdr.check_decision_link, [('适配器', 'harness/decision.md')])
+
+    def test_record_parser_keeps_tables_and_fenced_blocks_out_of_heading_prose(self):
+        text = ('## 做了什么\n更新提醒清单。\n\n'
+                '| 产物编号 | 上游编号 |\n| --- | --- |\n| S1 | R1 |\n'
+                '## 决定\n```text\n这里只是示例。\n```\n')
+        parsed = record_io.parse_record(text, set(self.loc['field'].values()), set())
+        self.assertEqual(parsed['fields'], {'做了什么': '更新提醒清单。'})
+        self.assertEqual(record_io.parse_table(text)[1], [{'产物编号': 'S1', '上游编号': 'R1'}])
 
     def put_trace(self, upstream='P1', orphan='孤儿项 = 无\n'):
         self.put_prd()
@@ -321,6 +345,18 @@ class DiscoveryTests(unittest.TestCase):
         self.put_delivery('交付说明 = 本次结果见[验证](../verification.md#V1)\n', VERIFIED)
         self.check_rule('C4', cdr.check_delivery_note)
 
+    def test_delivery_note_ignores_metadata_but_still_checks_evidence(self):
+        note = ('## 交付说明\n'
+                '- 交付版本标识 = v2\n'
+                '- 最终评审结论 = 可交付\n')
+        self.put_delivery(note + VERIFIED)
+        self.check_rule('C4', cdr.check_delivery_note)
+        self.put_delivery(note)
+        self.check_rule('C4', cdr.check_delivery_note, error='缺「命令」和「输出」')
+        self.put_delivery(note + '- 完整输出 = 无\n' + VERIFIED)
+        ctx = self.check_rule('C4', cdr.check_delivery_note, error='缺「命令」')
+        self.assertIn('缺「输出」', '\n'.join(ctx.errs['C4']))
+
     def test_delivery_note_rejects_missing_inline_output_even_with_other_evidence(self):
         self.put_delivery('交付说明 = 本次交付检查见下方\n'
                           + VERIFIED.replace('  输出 = ok\n', ''), VERIFIED)
@@ -381,6 +417,39 @@ class DiscoveryTests(unittest.TestCase):
         self.assertIn('缺少', output)
         self.assertIn('缺席｜C3', output)
         self.assertNotIn('通过｜C3', output)
+
+    def test_cli_discovers_only_locale_and_prefers_chinese_in_either_directory(self):
+        self.put('harness/locales/en.json', json.dumps({
+            'lang': 'en', 'field': {'product_experience': 'Product experience'},
+        }))
+        self.put(PROJECT, EXPERIENCE.replace('产品经验', 'Product experience'))
+        self.put('harness/conversation.md', '用户描述了现有流程。\n')
+        code, output = self.run_cli()
+        self.assertEqual(code, 0, output)
+        self.assertIn('en.json 缺少', output)
+        self.assertIn('通过｜F17', output)
+
+        self.put('locales/zh.json', '{"lang": "zh"}')
+        code, output = self.run_cli()
+        self.assertEqual(code, 1, output)
+        self.assertIn('locales/zh.json 缺少', output)
+        self.assertIn('失败｜F17', output)
+
+    def test_locale_auto_and_explicit_use_matching_kit_defaults(self):
+        self.put('kit/locales/zh.json', '{"field": {"decision": "决定"}}')
+        self.put('kit/locales/en.json', '{"field": {"decision": "Decision"}}')
+        self.put('locales/en.json', '{"lang": "en"}')
+        english = self.root / 'locales/en.json'
+        with patch.object(record_io, 'KIT_ROOT', self.root / 'kit'), redirect_stdout(io.StringIO()):
+            for requested in (None, english):
+                with self.subTest(requested=requested):
+                    path, locale = record_io.load_locale(self.root, requested)
+                    self.assertEqual(path, english)
+                    self.assertEqual(locale['field']['decision'], 'Decision')
+            self.put('locales/fr.json', '{"lang": "fr"}')
+            path, locale = record_io.load_locale(self.root, None)
+            self.assertEqual(path, self.root / 'kit/locales/zh.json')
+            self.assertEqual(locale['field']['decision'], '决定')
 
     def test_cli_reports_missing_and_unreadable_input(self):
         code, output = self.run_cli()
