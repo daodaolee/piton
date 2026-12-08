@@ -11,12 +11,12 @@
 - [Python](python.md)：脚本和小型服务
 - [Node.js](nodejs.md)：服务端和构建工具
 - [网页基础](web-basics.md)：HTML、CSS、浏览器里的 JavaScript
-- [Java](java.md)：已有 Java 系统或团队熟悉 Java 时
+- [Java](java.md)：已熟悉时选用。适合维护现有 Java 系统的团队，前提是能用项目现有的 JDK 和启动方式运行应用。
 
 数据存储
 - [SQLite](sqlite.md)：本机文件数据库
 - [PostgreSQL](postgresql.md)：多人共用的关系数据库
-- [MySQL](mysql.md)：多人共用的关系数据库
+- [MySQL](mysql.md)：已熟悉时选用。适合需要共享业务数据的团队，前提是有可连接的 MySQL 服务和具备所需权限的账号。
 - [MongoDB](mongodb.md)：字段因对象而异的文档数据库
 
 界面与表现
