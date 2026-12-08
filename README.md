@@ -88,7 +88,7 @@ zh/
   flow/                  L1 流程
   paradigms/             L2 范式
   demo/                  尾款提醒示例
-  profiles/              13 项能力条目及索引
+  profiles/              14 项能力条目及索引
 maintenance/
   constitution/          宪法生成器、场景和维护记录
   flow/                  流程校验、场景与追溯表

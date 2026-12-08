@@ -11,7 +11,7 @@
 
 解决的用户问题 = 让页面里的按钮、弹窗和表单控件保持同一套样式，并能按自己的需要修改。
 前置条件 =
-- 项目：React 项目按对应安装页准备，例如 Next.js 或 Vite + React。新项目也可由 CLI 创建。
+- 项目：React 项目按对应安装页准备，例如 Next.js 或 Vite + React。新项目也可由 CLI 创建。React 基础准备与常用搭配见 [React](react.md)。
 - 样式：安装 Tailwind CSS，并在全局样式文件中引入它。使用独立 Tailwind 配置文件时，在 `components.json` 填其路径。采用无独立配置文件的写法时，按官方文档留空。
 - 导入路径：在 `tsconfig.json` 或 `jsconfig.json` 配好别名，写法见官方安装页。
 - CLI：用 CLI 添加组件前先初始化，生成 `components.json`。手动复制组件可省去该文件。
