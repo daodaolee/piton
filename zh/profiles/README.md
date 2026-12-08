@@ -31,4 +31,4 @@
 ## 写法
 - 条目不写版本号。官方文档按版本分页时，链接里的版本号是官方地址的一部分，正文仍不写。
 - 来源只用项目自己的文档站。
-- 格式和索引由 `python3 -B profiles/maintenance/check.py` 校验。
+- 格式和索引由 `python3 -B maintenance/profiles/check.py` 校验。

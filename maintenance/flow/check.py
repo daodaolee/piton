@@ -7,11 +7,11 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
-RULE_FILES = tuple(f"flow/{name}.md" for name in ("tiers", "lifecycle", "record", "gates", "discovery"))
-TRACE = "flow/maintenance/trace.md"
-SCENARIOS = "flow/maintenance/scenarios.md"
-CONSTITUTION = "constitution/constitution.md"
-CONSTITUTION_SCENARIOS = "constitution/maintenance/scenarios.md"
+RULE_FILES = tuple(f"zh/flow/{name}.md" for name in ("tiers", "lifecycle", "record", "gates", "discovery"))
+TRACE = "maintenance/flow/trace.md"
+SCENARIOS = "maintenance/flow/scenarios.md"
+CONSTITUTION = "zh/constitution/constitution.md"
+CONSTITUTION_SCENARIOS = "maintenance/constitution/scenarios.md"
 
 RULE_ID = r"F[0-9]+"
 SCENE_ID = r"[0-9]+"

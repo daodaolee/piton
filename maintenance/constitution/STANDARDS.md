@@ -11,9 +11,9 @@
 | `rules.md` | 规则源文件（C1 起） |
 | `scenarios.md` | 场景库，规则的证据，最后一列写每个场景支撑哪些条目 |
 | `CHANGELOG.md` | 变更记录 |
-| `build.py` | 校验并生成 `../constitution.md` |
+| `build.py` | 校验并生成 `../../zh/constitution/constitution.md` |
 
-`../constitution.md` 是生成物，不要手改。
+`../../zh/constitution/constitution.md` 是生成物，不要手改。
 
 ## 标准
 
@@ -42,7 +42,7 @@
 1. 遇到真实场景，在 `scenarios.md` 新增一行，编号接在最后一个之后。
 2. 同类场景凑够 3 个，再写规则，放进 `meta.md` 或 `rules.md`。
 3. 在场景的最后一列标注这条规则。
-4. 运行 `python3 maintenance/build.py`。它先校验，通过后生成 `constitution.md`。
+4. 运行 `python3 maintenance/constitution/build.py`。它先校验，通过后生成 `constitution.md`。
 5. 更新 `header.md` 的版本号，在 `CHANGELOG.md` 追加记录。
 6. 由人审阅并批准。
 
@@ -59,4 +59,4 @@
 - 场景表不得有无法识别的行。
 - 场景行不得有空列。
 
-`python3 maintenance/build.py --check` 只校验并与现有 `constitution.md` 比较，不写文件。
+`python3 maintenance/constitution/build.py --check` 只校验并与现有 `constitution.md` 比较，不写文件。

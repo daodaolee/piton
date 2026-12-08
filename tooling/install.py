@@ -56,7 +56,7 @@ def main():
         parser.exit(1, f'安装失败：{error}\n')
 
     for tier, pages in OTHER_TIERS:
-        links = '、'.join(f'{ROOT / "paradigms" / page}#最小示例' for page in pages)
+        links = '、'.join(f'{ROOT / "zh" / "paradigms" / page}#最小示例' for page in pages)
         print(f'{tier}的记录示例见 {links}')
 
 

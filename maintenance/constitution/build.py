@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""校验场景库与规则源文件，并生成 ../constitution.md。
+"""校验场景库与规则源文件，并生成 zh/constitution/constitution.md。
 
 用法：
-  python3 maintenance/build.py          校验，通过后写入 constitution.md
-  python3 maintenance/build.py --check  只校验，并与现有 constitution.md 比较
+  python3 maintenance/constitution/build.py          校验，通过后写入 constitution.md
+  python3 maintenance/constitution/build.py --check  只校验，并与现有 constitution.md 比较
 """
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-OUT = ROOT.parent / "constitution.md"
+OUT = ROOT.parents[1] / "zh" / "constitution" / "constitution.md"
 LIMIT = 8000
 MIN_SCENARIOS = 3
 MAINTENANCE_WORDS = ["scenarios.md", "CHANGELOG", "STANDARDS", "maintenance", "build.py"]

@@ -174,7 +174,7 @@ def check_index(index, entries):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("profiles", type=Path, nargs="?", default=Path(__file__).resolve().parents[1])
+    parser.add_argument("profiles", type=Path, nargs="?", default=Path(__file__).resolve().parents[2] / "zh" / "profiles")
     parser.add_argument("--today", default=date.today().isoformat(), metavar="YYYY-MM-DD")
     args = parser.parse_args()
     try:

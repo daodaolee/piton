@@ -1,6 +1,6 @@
 # 场景库
 
-> 用途：宪法（[constitution.md](../constitution.md)）里的每条规则，都要能在这里找到至少 3 个场景支撑。找不到的规则，不配进宪法。
+> 用途：宪法（[constitution.md](../../zh/constitution/constitution.md)）里的每条规则，都要能在这里找到至少 3 个场景支撑。找不到的规则，不配进宪法。
 > 说明：场景是为推导规则而设想的，不是真实事故统计。带 ★ 的是本项目设计过程中真实发生过的。
 > 列说明：「条」指向条目：C = 规则，M = 元规则，W = 维护标准（见 [STANDARDS.md](STANDARDS.md)）。
 

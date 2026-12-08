@@ -1,7 +1,7 @@
 # 确认点与独立评审
 
 本文规定执行 agent 如何办理[各档流程](lifecycle.md)中的确认与独立评审。
-约束强度与检查标记沿用[宪法](../constitution/constitution.md) M1，F 条默认 MUST，规则证据见 [maintenance/trace.md](maintenance/trace.md)。
+约束强度与检查标记沿用[宪法](../constitution/constitution.md) M1，F 条默认 MUST，规则证据见 [maintenance/trace.md](../../maintenance/flow/trace.md)。
 
 **F12 在当前确认点暂停所涉工作。** 执行 agent 按当前档位的确认点暂停依赖该确认的步骤，在任务记录标明等待项，在总览标明待确认。
 - 待答期间可推进不依赖答复的工作，例如整理已有验证输入。各档确认点和 M3 的停问条件分别适用。

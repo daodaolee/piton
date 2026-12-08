@@ -23,7 +23,7 @@ class CoverageChecks(unittest.TestCase):
 
     def test_coverage_matches_script_markers(self):
         expected = Counter()
-        paths = [ROOT / 'constitution' / 'constitution.md', *sorted((ROOT / 'flow').glob('*.md'))]
+        paths = [ROOT / 'zh' / 'constitution' / 'constitution.md', *sorted((ROOT / 'zh' / 'flow').glob('*.md'))]
         for path in paths:
             rule = None
             for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):

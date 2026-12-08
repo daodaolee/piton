@@ -10,8 +10,8 @@ from urllib.parse import unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGES = "paradigms/maintenance/pages.md"
-SCENARIOS = "paradigms/maintenance/scenarios.md"
+PAGES = "maintenance/paradigms/pages.md"
+SCENARIOS = "maintenance/paradigms/scenarios.md"
 PAGES_HEADER = ("页名", "文件名", "产物", "引用它的规则")
 SCENARIOS_HEADER = ("#", "场景", "常见错误", "应该怎么做", "页", "相关规则", "L1 场景")
 COLUMNS_HEADER = ("栏目", "要求", "来源规则")
@@ -90,7 +90,7 @@ def check_inventory(text, documents, errors):
         if path not in documents:
             errors.append(f"{where} {name} 对应的文件 {path} 不存在")
     for path in sorted(documents.keys() - pages.keys()):
-        errors.append(f"paradigms/{path} 未在 {PAGES} 登记")
+        errors.append(f"zh/paradigms/{path} 未在 {PAGES} 登记")
     return pages
 
 
@@ -115,10 +115,10 @@ def check_scenarios(text, pages, errors):
 
 def load_rules(root, errors):
     rules = {}
-    sources = [(Path("constitution/constitution.md"), "CM")]
-    flow_paths = sorted((root / "flow").glob("*.md"))
+    sources = [(Path("zh/constitution/constitution.md"), "CM")]
+    flow_paths = sorted((root / "zh" / "flow").glob("*.md"))
     if not flow_paths:
-        errors.append("flow/ 中没有规则文件")
+        errors.append("zh/flow/ 中没有规则文件")
     sources.extend((path.relative_to(root), "F") for path in flow_paths)
     for path, prefixes in sources:
         active = None
@@ -247,7 +247,7 @@ def check_example(blocks, allowed, where, errors):
 
 
 def check_page(directory, path, text, expected_name, scenarios, markers, rule_windows, sentences, errors):
-    where = f"paradigms/{path}"
+    where = f"zh/paradigms/{path}"
     lines = text.splitlines()
     headings, blocks, prose, unclosed = parse_page(lines)
     titles = [title for level, title, _ in headings if level == 2]
@@ -337,7 +337,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT, help="仓库根目录，默认由脚本位置推出")
     root = parser.parse_args().root.resolve()
-    directory = root / "paradigms"
+    directory = root / "zh" / "paradigms"
     errors = defaultdict(list)
     read_errors = errors["读取校验文件"]
     pages_text = read_text(root / PAGES, read_errors)
@@ -349,7 +349,7 @@ def main():
     }
     rules = load_rules(root, read_errors)
     if not documents:
-        read_errors.append("paradigms/ 没有范式页")
+        read_errors.append("zh/paradigms/ 没有范式页")
     if report("读取校验文件", read_errors, f"{len(documents)} 页及清单、场景库、上游规则"):
         return 1
 
@@ -371,13 +371,13 @@ def main():
         name = pages[path][0] if path in pages else None
         check_page(directory, path, text, name, scenarios, markers, rule_windows, sentences, errors)
         if not text.strip():
-            errors["结构"].append(f"paradigms/{path} 为空，页内检查缺席")
+            errors["结构"].append(f"zh/paradigms/{path} 为空，页内检查缺席")
     for filename in F9_COLUMNS:
         if Path(filename) not in documents:
-            errors["F9 栏目"].append(f"paradigms/{filename} 缺席，无法校验 F9 栏目")
+            errors["F9 栏目"].append(f"zh/paradigms/{filename} 缺席，无法校验 F9 栏目")
 
     for path, text in [(PAGES, pages_text), (SCENARIOS, scenarios_text), *(
-        (f"paradigms/{path}", text) for path, text in documents.items()
+        (f"zh/paradigms/{path}", text) for path, text in documents.items()
     )]:
         for number, line in enumerate(text.splitlines(), 1):
             for match in BANNED.finditer(line):
@@ -387,7 +387,7 @@ def main():
     for path, text in documents.items():
         length = len(text)
         detail = f"{length} 字符，上限 {PAGE_LIMIT}"
-        results.append(report(f"单页字符预算 paradigms/{path}", [detail] if length > PAGE_LIMIT else [], detail))
+        results.append(report(f"单页字符预算 zh/paradigms/{path}", [detail] if length > PAGE_LIMIT else [], detail))
     total = sum(map(len, documents.values()))
     detail = f"{len(documents)} 页合计 {total} 字符，上限 {TOTAL_LIMIT}"
     results.append(report("总字符预算", [detail] if total > TOTAL_LIMIT else [], detail))
