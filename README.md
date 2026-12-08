@@ -60,9 +60,10 @@ python3 -B tooling/install.py --lang zh <项目目录>
 
 安装器复制小改动总览、记录模板和中文 locale。已存在的文件会列出并跳过。新功能、紧急修复和新项目的记录格式见安装输出所列的范式页。
 
-1. 将 `zh/constitution/`、`zh/flow/` 和 `zh/paradigms/` 复制到项目的 `harness/` 下，保留三个目录。维护资料留在本仓库。
+1. 将 `zh/constitution/`、`zh/flow/` 和 `zh/paradigms/` 复制到项目的 `harness/` 下，保留三个目录。需在项目内选型时，可将 `zh/profiles/` 一并复制到 `harness/profiles/`，用 `harness/profiles/README.md` 查条目。流程页的追溯表在原仓库的 `maintenance/flow/trace.md`。
 2. 在项目的 AI 入口文件中指向 `harness/constitution/constitution.md`，再按下表选读相应材料。
 3. 从 `harness/templates/` 取任务模板，填好后保存为 `harness/tasks/<编号>.md`，并更新 `harness/status.md`。编号用纯数字，示例占位换成项目里的相对路径。
+4. 使用需求前半段检查时，默认项目记录为 `harness/project.md`，项目总览为 `harness/overview.md`。PRD 文件可自定在项目中的位置，在项目或任务记录的「需求文档」栏填相对链接。
 
 ## 给 AI：读什么，不读什么
 
