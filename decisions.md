@@ -46,6 +46,7 @@
 | D40 | E4 S4 在 README 同步新目录、安装命令、记录检查入口和维护校验。状态区分仓库测试与仍未进行的 E2 真实项目试跑。 | 使用者按当前路径即可安装、填写记录和运行检查。 | 2026-12-08 |
 | D41 | E4 S5 冷读后补齐 README 的能力索引位置、原仓库追溯表位置和需求前半段记录入口。保留已使用的 locale 默认路径和 PRD 相对链接约定，并登记覆盖表标注待复核。 | 冷读未发现主线阻断；夹具检查与 E2 真实项目试跑分别记录。 | 2026-12-08 |
 | D42 | 交互式网页界面默认优先选用 React：需全栈或服务端能力时优先 Next.js，纯客户端单页应用优先 React + Vite；常用三方库优先 Zustand、Zod 与 React Hook Form，其余按需由 AI 在 GitHub 检索并核对官方文档后选用；在 zh/profiles/ 新增 React 能力条目，并与 motion、shadcn-ui、three-js、charts 条目联动。纯展示或少量交互页面仍直接用网页基础。 | 负责人明确 React 界面优先栈（Next.js、React + Vite、Zustand、Zod、React Hook Form）并避免在条目列死过长清单；保留按需检索与官方文档核对以符合 C5 且守住 30 行篇幅收敛。 | 2026-12-09 |
+| D43 | 收口 P3/P4/P5 结论：① 补齐四档中文模板并按 templates/<lang>/ 分目录，升级 install.py 同步复制模板与规则目录；② record_io.py 支持 Markdown 标题后接正文段落及多语言 locale 自动发现，修复 C4 交付说明元数据条目误报，并在 README 补齐检查脚本参数与路径约定；③ P4 项目级 demo 选定独立配套仓库（React + Vite + Zustand + Zod + React Hook Form），另做一次 Next.js 真实使用校验；④ P5 多语言前置定稿：decisions.md 留根目录单份中文不翻，根 README.md 与 README.en.md 互链，现有四套 maintenance/ 只验中文源，未来建 en/ 时单加轻量防漂移校验器，确认 D27 英文层名。 | P3 真实试跑证明缺四档模板及脚本与文档格式脱节是首要阻塞；前置定稿 P4/P5 并预留 templates/zh/ 与 locale 发现，避免后续 demo 和英文翻译返工。 | 2026-12-09 |
 
 ## 待定
 
@@ -74,5 +75,3 @@
 
 - C3 的行为场景只覆盖确定性结果；输出不确定时的评测集与通过阈值怎么写，待 L1 下一轮补场景后再定是否改规则。宪法不动。
 - C12 要求改提示词要显式，未要求改后跑评测回归，处理方式同上。
-
-| D43 | 收口 P3/P4/P5 结论：① 补齐四档中文模板并按 templates/<lang>/ 分目录，升级 install.py 同步复制模板与规则目录；② record_io.py 支持 Markdown 标题后接正文段落及多语言 locale 自动发现，修复 C4 交付说明元数据条目误报，并在 README 补齐检查脚本参数与路径约定；③ P4 项目级 demo 选定独立配套仓库（React + Vite + Zustand + Zod + React Hook Form），另做一次 Next.js 真实使用校验；④ P5 多语言前置定稿：decisions.md 留根目录单份中文不翻，根 README.md 与 README.en.md 互链，现有四套 maintenance/ 只验中文源，未来建 en/ 时单加轻量防漂移校验器，确认 D27 英文层名。 | P3 真实试跑证明缺四档模板及脚本与文档格式脱节是首要阻塞；前置定稿 P4/P5 并预留 templates/zh/ 与 locale 发现，避免后续 demo 和英文翻译返工。 | 2026-12-09 |
