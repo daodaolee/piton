@@ -174,9 +174,14 @@ def merge_locale(defaults, project, prefix=''):
     return merged, missing
 
 
+def default_locales_dir():
+    direct = KIT_ROOT / 'locales'
+    return direct if direct.is_dir() else KIT_ROOT / 'assets' / 'locales'
+
+
 def load_locale(root, locale):
     '''读取并回填语言配置，无法读取时配置返回 None。'''
-    kit_locale_path = KIT_ROOT / 'locales' / 'zh.json'
+    kit_locale_path = default_locales_dir() / 'zh.json'
     if locale:
         locale_path = Path(locale)
     else:

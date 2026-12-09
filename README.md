@@ -74,6 +74,15 @@ python3 -B tooling/install.py --lang zh --profiles all <项目目录>
 
 `zh/profiles/` 提供选型能力条目。项目自动门禁（C6–C12、F2 风险信号）由项目自己的 CI 或 hook 提供。
 
+### 导出为标准 Agent Skill
+
+如需将本套件打包为符合 [agentskills.io](https://agentskills.io/specification) 规范的自包含 Skill 目录（含 `SKILL.md`、`scripts/`、`references/`、`assets/`，零绝对路径，可在任意兼容宿主中独立安装与校验）：
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1
+python3 -B tooling/export_skill.py --lang zh ~/.agents/skills/harness-sop --force
+```
+
 ## 给 AI：读什么，不读什么
 
 先读宪法，再按当前阶段选读范式的「必填栏目」和「最小示例」。下表路径对应本仓库，复制进项目的流程和范式在 `harness/` 下查阅。
@@ -93,6 +102,8 @@ python3 -B tooling/install.py --lang zh --profiles all <项目目录>
 ## 仓库结构
 
 ```
+AGENTS.md                本仓库维护入口（面向维护本仓的 AI）
+docs/                    架构双产线说明与维护交付规范
 zh/
   constitution/          L0 正文
   flow/                  L1 流程
@@ -105,8 +116,10 @@ maintenance/
   paradigms/             范式校验、场景与页清单
   profiles/              能力条目校验与测试
 locales/zh.json          中文栏目、状态和检查标记
-templates/zh/            中文项目入口、任务总览和四档模板
-tooling/                 安装器、记录检查、覆盖表及测试夹具
+templates/
+  zh/                    中文业务项目入口、任务总览和四档模板
+  skill/zh/              标准 Agent Skill 源模板
+tooling/                 安装器、Skill 导出器、记录检查、覆盖表及测试夹具
 decisions.md             决策日志
 ```
 
@@ -167,6 +180,8 @@ python3 -B -m unittest discover -s tooling -p 'test_*.py'
 `build.py --check` 比对生成物，带检查参数时只读。按已批准的修订生成正文时，运行 `python3 -B maintenance/constitution/build.py`。
 
 ## 参与修改
+
+详见 [架构说明](docs/architecture.md)、[维护与交付规范](docs/contributing.md) 与 [维护入口 AGENTS.md](AGENTS.md)：
 
 - 改规则或范式前，先在 `maintenance/` 对应层的 `scenarios.md` 写场景，再改正文。
 - 宪法不接受 AI 自行修改；发现问题请提议，由人决定。

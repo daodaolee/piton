@@ -65,13 +65,18 @@ def resolve_profiles(spec, profiles_dir, parser):
     return selected
 
 
+def resolve_layout(lang):
+    if (ROOT / 'templates' / lang).is_dir():
+        return ROOT / 'locales' / f'{lang}.json', ROOT / 'templates' / lang, ROOT / lang
+    return ROOT / 'assets' / 'locales' / f'{lang}.json', ROOT / 'assets' / 'templates' / lang, ROOT / 'references'
+
+
 def collect_install_files(lang, profile_files):
-    locale = ROOT / 'locales' / f'{lang}.json'
-    templates = ROOT / 'templates' / lang
-    profiles_dir = ROOT / lang / 'profiles'
+    locale, templates, content_root = resolve_layout(lang)
+    profiles_dir = content_root / 'profiles'
     files = [(locale, Path('locales') / locale.name), (templates / 'status.md', Path('status.md'))]
     directories = [(templates, 'templates')]
-    directories.extend((ROOT / lang / name, name) for name in RULE_DIRECTORIES)
+    directories.extend((content_root / name, name) for name in RULE_DIRECTORIES)
     for directory, name in directories:
         for source in sorted(directory.rglob('*')):
             if source.is_file() and source != templates / 'status.md':
@@ -94,7 +99,8 @@ def main():
     if not args.project.is_dir():
         parser.error(f'项目目录不存在或不是目录：{args.project}')
 
-    profile_files = resolve_profiles(args.profiles, ROOT / args.lang / 'profiles', parser)
+    _, _, content_root = resolve_layout(args.lang)
+    profile_files = resolve_profiles(args.profiles, content_root / 'profiles', parser)
     files = collect_install_files(args.lang, profile_files)
     harness = args.project / 'harness'
 
