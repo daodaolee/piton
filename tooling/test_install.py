@@ -1,4 +1,4 @@
-"""通过命令行验证模板和规则安装。"""
+"""通过命令行验证模板、规则和按需能力条目安装。"""
 
 import subprocess
 import sys
@@ -19,15 +19,14 @@ class InstallTests(unittest.TestCase):
         self.project.mkdir()
         self.harness = self.project / 'harness'
 
-    def install(self, lang='zh', project=None):
-        return subprocess.run(
-            [sys.executable, '-B', str(TOOLING / 'install.py'), '--lang', lang, str(project or self.project)],
-            capture_output=True, text=True,
-        )
+    def install(self, lang='zh', project=None, profiles=None):
+        command = [sys.executable, '-B', str(TOOLING / 'install.py'), '--lang', lang]
+        if profiles is not None:
+            command.extend(['--profiles', profiles])
+        command.append(str(project or self.project))
+        return subprocess.run(command, capture_output=True, text=True)
 
-    def test_new_project_has_all_templates_rules_and_locale(self):
-        result = self.install()
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    def core_sources(self):
         templates = ROOT / 'templates/zh'
         sources = {
             'status.md': templates / 'status.md',
@@ -45,11 +44,17 @@ class InstallTests(unittest.TestCase):
             'project/traceability.md',
         )
         sources.update({f'templates/{name}': templates / name for name in template_files})
-        for directory in ('constitution', 'flow', 'paradigms', 'profiles'):
-            rule_root = ROOT / 'zh'
+        rule_root = ROOT / 'zh'
+        for directory in ('constitution', 'flow', 'paradigms'):
             rules = [path for path in (rule_root / directory).rglob('*') if path.is_file()]
             self.assertTrue(rules, directory)
             sources.update({str(path.relative_to(rule_root)): path for path in rules})
+        return sources
+
+    def test_default_install_excludes_profiles_and_installs_core_files(self):
+        result = self.install()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        sources = self.core_sources()
         self.assertEqual(
             {str(path.relative_to(self.harness)) for path in self.harness.rglob('*') if path.is_file()},
             set(sources),
@@ -57,14 +62,66 @@ class InstallTests(unittest.TestCase):
         for target, source in sources.items():
             with self.subTest(target=target):
                 self.assertEqual((self.harness / target).read_bytes(), source.read_bytes())
+        self.assertFalse((self.harness / 'profiles').exists())
         self.assertTrue((self.harness / 'tasks').is_dir())
         self.assertIn('已创建 harness/tasks/', result.stdout)
+        self.assertIn('未安装能力条目', result.stdout)
         for filename in ('specification-increment.md', 'recovery-report-and-incident-tracking.md',
                          'project-intent-and-boundaries.md'):
             self.assertIn(f'harness/paradigms/{filename}#最小示例', result.stdout)
         self.assertIn('将 harness/templates/AGENTS.md 复制到项目根目录', result.stdout)
         self.assertNotIn(str(ROOT), result.stdout)
         self.assertFalse((self.project / 'AGENTS.md').exists())
+
+    def test_selected_profiles_can_be_installed_and_added_idempotently(self):
+        first = self.install()
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        self.assertFalse((self.harness / 'profiles').exists())
+
+        second = self.install(profiles='react, nodejs, react')
+        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+        expected = self.core_sources()
+        expected['profiles/react.md'] = ROOT / 'zh/profiles/react.md'
+        expected['profiles/nodejs.md'] = ROOT / 'zh/profiles/nodejs.md'
+        self.assertEqual(
+            {str(path.relative_to(self.harness)) for path in self.harness.rglob('*') if path.is_file()},
+            set(expected),
+        )
+        self.assertFalse((self.harness / 'profiles/README.md').exists())
+        self.assertIn('已安装 harness/profiles/react.md', second.stdout)
+        self.assertIn('已安装 harness/profiles/nodejs.md', second.stdout)
+        self.assertIn('跳过（已存在） harness/status.md', second.stdout)
+        self.assertNotIn('未安装能力条目', second.stdout)
+        self.assertNotIn(str(ROOT), second.stdout)
+
+    def test_all_profiles_installs_index_and_every_profile(self):
+        result = self.install(profiles='all')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        expected = self.core_sources()
+        rule_root = ROOT / 'zh'
+        profiles = [path for path in (rule_root / 'profiles').rglob('*') if path.is_file()]
+        self.assertTrue(profiles)
+        expected.update({str(path.relative_to(rule_root)): path for path in profiles})
+        self.assertEqual(
+            {str(path.relative_to(self.harness)) for path in self.harness.rglob('*') if path.is_file()},
+            set(expected),
+        )
+        self.assertTrue((self.harness / 'profiles/README.md').is_file())
+        self.assertNotIn('未安装能力条目', result.stdout)
+
+    def test_invalid_profiles_argument_fails_without_creating_files(self):
+        for spec, expected_message in (
+            ('unknown-stack', '未知能力条目：unknown-stack'),
+            ('react,', '包含空项'),
+            ('all,react', '不能与具体能力名混用'),
+            ('none,react', '不能与具体能力名混用'),
+            ('   ', '不能为空'),
+        ):
+            with self.subTest(spec=spec):
+                result = self.install(profiles=spec)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn(expected_message, result.stderr)
+                self.assertFalse(self.harness.exists())
 
     def test_existing_files_are_preserved_and_listed(self):
         existing = {
@@ -79,7 +136,7 @@ class InstallTests(unittest.TestCase):
             target.write_bytes(data)
         (self.harness / 'tasks').mkdir()
 
-        result = self.install()
+        result = self.install(profiles='all')
 
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         for name, data in existing.items():
