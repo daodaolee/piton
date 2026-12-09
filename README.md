@@ -37,7 +37,7 @@
 | 层 | 用途 | 文件 |
 |---|---|---|
 | L0 宪法（道） | 适用于需求和开发的约定，由人修订 | [宪法正文](zh/constitution/constitution.md) |
-| L1 流程（法） | 规定各档的步骤、确认和收尾 | [流程](zh/flow/) 5 个文件，F1 到 F21 |
+| L1 流程（法） | 规定各档的步骤、确认和收尾 | [流程](zh/flow/) 5 个文件，F1 到 F22 |
 | L2 范式（术） | 给出各环节的记录写法和示例 | [范式](zh/paradigms/) 18 页 |
 | L3 落地（器） | 安装模板，检查项目记录，提供通用能力索引 | [检查覆盖表](tooling/coverage.md)、[能力索引](zh/profiles/README.md) |
 
@@ -80,7 +80,8 @@ python3 -B tooling/install.py --lang zh --profiles all <项目目录>
 
 | 阶段 | 读 |
 |---|---|
-| 用户只有想法，开始沟通 | `zh/flow/discovery.md`；`zh/paradigms/` 下的 `user-experience-profile`、`product-requirements`、`project-overview` |
+| 已有项目首次接入/评估 | `zh/flow/discovery.md` 的 F22、F19、F17；`zh/paradigms/` 下的 `project-overview`、`user-experience-profile`（先对齐目标、审需求合理性与进度，再谈实现） |
+| 新想法，开始沟通 | `zh/flow/discovery.md` 的 F17–F19；`zh/paradigms/` 下的 `user-experience-profile`、`product-requirements`、`project-overview` |
 | 定档与确认 | `zh/flow/tiers.md`、`zh/flow/gates.md`；`tier-rationale-and-reassessment`、`confirmation-request-and-response`；新项目加 `project-intent-and-boundaries`，新功能加 `specification-increment`、`behavior-scenarios` |
 | 选型 | `zh/flow/discovery.md` 的 F20；新项目再加 `zh/flow/lifecycle.md` 的 F8 和 `confirmation-request-and-response`；`decision-record`；`zh/profiles/README.md` 索引里命中的条目 |
 | 实现 | `zh/flow/lifecycle.md` 里本档的规则、`zh/flow/discovery.md` 的 F21；`small-loop-contract`、`task-record`、`status-overview`、`behavior-scenarios` |
@@ -116,7 +117,7 @@ decisions.md             决策日志
 | 层 | 状态 | 验证 |
 |---|---|---|
 | L0 | v0.6.0，已提交 | 131 个场景支撑 |
-| L1 | v0.2（F1 到 F21），已提交 | 99 个场景。小改动、新功能、新项目和 F17–F21 已完成真实 AI 试跑，新功能和新项目含独立评审。 |
+| L1 | v0.2（F1 到 F22），已提交 | 103 个场景。小改动、新功能、新项目和 F17–F21 已完成真实 AI 试跑（新功能和新项目含独立评审）；F22 源自已有项目评估发现，正投入实战验证。 |
 | L2 | v0.2（18 页），已提交 | 83 个场景。三档试跑使用了对应范式，React + Vite 配套 Demo 校验了从需求到交付的记录。 |
 | L3 | 安装器、中文模板、记录检查脚本和能力条目已落地 | React + Vite 配套 Demo 的单测、构建、门禁和三条记录检查均通过。Next.js（App Router）实测通过零侵入安装、生产构建、浏览器交互和小改动记录检查。 |
 

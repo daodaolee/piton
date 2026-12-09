@@ -49,6 +49,7 @@
 | D43 | 收口 P3/P4/P5 结论：① 补齐四档中文模板并按 templates/<lang>/ 分目录，升级 install.py 同步复制模板与规则目录；② record_io.py 支持 Markdown 标题后接正文段落及多语言 locale 自动发现，修复 C4 交付说明元数据条目误报，并在 README 补齐检查脚本参数与路径约定；③ P4 项目级 demo 选定独立配套仓库（React + Vite + Zustand + Zod + React Hook Form），另做一次 Next.js 真实使用校验；④ P5 多语言前置定稿：decisions.md 留根目录单份中文不翻，根 README.md 与 README.en.md 互链，现有四套 maintenance/ 只验中文源，未来建 en/ 时单加轻量防漂移校验器，确认 D27 英文层名。 | P3 真实试跑证明缺四档模板及脚本与文档格式脱节是首要阻塞；前置定稿 P4/P5 并预留 templates/zh/ 与 locale 发现，避免后续 demo 和英文翻译返工。 | 2026-12-09 |
 | D44 | 完成中文 MVP 封板收尾：独立配套 Demo（harness-sop-kit-demo，React + Vite + Zustand + Zod + React Hook Form + 最小门禁脚本）实测 6 项验收（单测、构建、门禁、三组记录检查）全部通过；Next.js（App Router）完成零侵入安装、生产构建、浏览器交互与小改动记录校验；主仓补入 templates/zh/project/traceability.md 并同步 README 项目状态与既有 AGENTS.md 合并提示。 | 补齐实战中最后一个模板缺口（C2 追溯矩阵），如实同步仓库已验证与未验证（真实线上紧急修复）状态，为后续按 D43 启动 en/ 多语言翻译冻结稳定中文基线。 | 2026-12-09 |
 | D45 | 补充 D43、落实 D12/D16：安装器 `tooling/install.py` 新增 `--profiles` 参数（默认 `none`，支持 `all` 或逗号分隔的能力名如 `react,nodejs`），不再把全部无关技术栈条目默认拷进业务项目；补齐 `templates/zh/AGENTS.md` 为约 60 行，包含项目信息占位、四档速查、按阶段阅读路由表、记录路径约定与常用检查命令，宪法只放链接不抄正文。 | 业务项目无需自带 14 份无关技术条目，且只装 `profiles/README.md` 索引会产生指向未安装条目的死链；借助安装器幂等特性，选型后可按需补装命中条目。此前 5 行版入口缺少路由表与四档速查，新项目 AI 无法直接按阶段懒加载范式。 | 2026-12-09 |
+| D46 | 在 L1 `zh/flow/discovery.md` 新增 F22（已有项目接手前先对齐目标、评审需求合理性并盘点进度，配场景 100–103，不改 L0 宪法、不新增 L2 页），并同步更新 `templates/zh/AGENTS.md` 和 `README.md` 的阶段路由表，明确区分「新想法从零开始（F17–F19）」与「已有项目首次接手/评估（F22）」。 | 在真实存量项目 `ziwei-mp` 试跑评估时，原有路由缺少已有项目接手分流，导致 AI 看到代码库后直接滑向 F1 技术/代码审计，跳过对齐项目目标与评审需求合理性；补入 F22 补齐存量项目第一步入口。 | 2026-12-09 |
 
 ## 待定
 
