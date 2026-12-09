@@ -200,6 +200,27 @@ class DiscoveryTests(unittest.TestCase):
         self.put_trace()
         self.check_rule('C2', cdr.check_trace_links)
 
+    def test_project_traceability_template_passes_c2(self):
+        template = record_io.KIT_ROOT / 'templates/zh/project/traceability.md'
+        text = template.read_text(encoding='utf-8')
+        for before, after in (
+            ('<行为场景说明>', '逾期订单出现在提醒清单中'),
+            ('<实现入口说明>', '生成提醒清单'),
+            ('<测试入口说明>', '验证清单收录逾期订单'),
+            ('[实现文件](<相对路径>)', '[实现文件](../src/reminders.ts)'),
+            ('[测试文件](<相对路径>)', '[测试文件](../tests/reminders.test.ts)'),
+        ):
+            self.assertIn(before, text)
+            text = text.replace(before, after)
+        self.put('harness/traceability.md', text)
+        self.put('harness/prd.md', '## 问题与证据\n\n- P1 尾款逾期需要手工催办\n\n'
+                 '## 需求\n\n- R1 汇总逾期尾款\n  上游编号 = P1\n')
+        self.put('harness/tasks/2/scenarios.md', '## 行为场景\n\n- S1 清单收录逾期订单\n')
+        self.put('src/reminders.ts', 'export const isOverdue = (days: number) => days > 0;\n')
+        self.put('tests/reminders.test.ts', 'import { isOverdue } from "../src/reminders";\n'
+                 'if (!isOverdue(1)) throw new Error("Expected an overdue order");\n')
+        self.check_rule('C2', cdr.check_trace_links)
+
     def test_trace_links_rejects_mismatched_id_and_undisposed_orphan(self):
         self.put_trace(upstream='P2', orphan='孤儿项\n- TS9 测试缺来源\n')
         ctx = self.check_rule('C2', cdr.check_trace_links, error='与所指条目 P1 不一致')

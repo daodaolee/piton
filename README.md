@@ -30,6 +30,8 @@
 
 各范式页共用[尾款提醒的事实表和时间线](zh/demo/balance-reminder.md)。
 
+独立配套项目 `harness-sop-kit-demo` 是可运行的尾款提醒示例，使用 React + Vite + TypeScript + Zustand + React Hook Form + Zod。它走完新项目、新功能（独立评审发现问题并复核修复）和小改动，演示最小项目门禁脚本（C6、C7、C9、C10、F2），并通过本仓库的小改动、新功能、需求前半段三条记录检查。
+
 ## 设计思路：道、法、术、器
 
 | 层 | 用途 | 文件 |
@@ -61,10 +63,10 @@ python3 -B tooling/install.py --lang zh <项目目录>
 
 安装器创建 `harness/tasks/`，从 `templates/zh/` 安装四档模板和任务总览，并复制中文 locale、宪法、流程、范式和能力条目到 `harness/`。已存在的文件会列出并跳过。
 
-1. 在项目的 AI 入口文件中指向 `harness/constitution/constitution.md`，也可按需将 `harness/templates/AGENTS.md` 复制到项目根目录。
+1. 在项目的 AI 入口文件中指向 `harness/constitution/constitution.md`，也可按需将 `harness/templates/AGENTS.md` 复制到项目根目录。项目若已有根目录 `AGENTS.md`（如 Next.js 脚手架），把指向 `harness/` 的指引合并进去，保留原有内容。
 2. 从 `harness/templates/` 选对应档位的任务模板，保存为 `harness/tasks/<编号>.md`，并更新 `harness/status.md`。编号用纯数字，填实际证据，并将链接占位换成记录所在位置能访问的相对路径。随进度添加确认、送审和交付等材料的链接。
 3. 新功能的规格和行为场景分别存为 `harness/tasks/<编号>/specification.md` 和 `harness/tasks/<编号>/scenarios.md`。实现前确认放在同一任务目录的 `confirmations/` 下。
-4. 新项目在 `harness/tasks/` 占一个编号任务。档位、意图与边界、关键技术决策三处确认分别存为 `harness/tasks/<编号>/confirmations/` 下的 `tier.md`、`intent.md`、`tech.md`。`harness/project.md` 放经验判断和 `需求文档 =` 相对链接，项目总览存为 `harness/overview.md`。登记独立需求后，按[编号与追溯范式](zh/paradigms/identifiers-and-traceability.md)填写 `harness/traceability.md`。
+4. 新项目在 `harness/tasks/` 占一个编号任务。档位、意图与边界、关键技术决策三处确认分别存为 `harness/tasks/<编号>/confirmations/` 下的 `tier.md`、`intent.md`、`tech.md`。`harness/project.md` 放经验判断和 `需求文档 =` 相对链接，项目总览存为 `harness/overview.md`。登记独立需求后，可把 `harness/templates/project/traceability.md` 复制为 `harness/traceability.md`，填写时参照[编号与追溯范式](zh/paradigms/identifiers-and-traceability.md)。
 
 `zh/profiles/` 提供选型能力条目。项目自动门禁（C6–C12、F2 风险信号）由项目自己的 CI 或 hook 提供。
 
@@ -110,13 +112,13 @@ decisions.md             决策日志
 | 层 | 状态 | 验证 |
 |---|---|---|
 | L0 | v0.6.0，已提交 | 131 个场景支撑 |
-| L1 | v0.2（F1 到 F21），已提交 | 99 个场景；校验脚本通过；F1 到 F16 做过 7 次最小试跑（仅小改动和新功能两档），F17 到 F21 尚未试跑 |
-| L2 | v0.2（18 页），已提交 | 83 个场景；校验脚本通过；尚未被真实 AI 使用过 |
-| L3 | E0、E1 完成小改动记录约定和检查；E3 提供 13 项能力条目；E4 已实现安装器，并加入新功能、紧急修复和需求前半段的记录检查 | 仓库测试和夹具检查有结果；E2 尚未在真实项目试跑 |
+| L1 | v0.2（F1 到 F21），已提交 | 99 个场景。小改动、新功能、新项目和 F17–F21 已完成真实 AI 试跑，新功能和新项目含独立评审。 |
+| L2 | v0.2（18 页），已提交 | 83 个场景。三档试跑使用了对应范式，React + Vite 配套 Demo 校验了从需求到交付的记录。 |
+| L3 | 安装器、中文模板、记录检查脚本和能力条目已落地 | React + Vite 配套 Demo 的单测、构建、门禁和三条记录检查均通过。Next.js（App Router）实测通过零侵入安装、生产构建、浏览器交互和小改动记录检查。 |
 
 已知局限
 
-- 紧急修复（F5、F6）和新项目（F8）两档尚未试跑。
+- 紧急修复（F5、F6）尚未在真实线上故障中试跑。
 - 各项记录检查、项目门禁与未覆盖项见 [检查覆盖表](tooling/coverage.md)。
 - 24 小时的事故追补期限、风险信号路径、档位判据松紧都是暂定值。
 - L1 待处理的问题见 `decisions.md`，包括同一任务同时处于「待补」和「待确认」时的记录写法。

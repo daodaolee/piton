@@ -47,6 +47,7 @@
 | D41 | E4 S5 冷读后补齐 README 的能力索引位置、原仓库追溯表位置和需求前半段记录入口。保留已使用的 locale 默认路径和 PRD 相对链接约定，并登记覆盖表标注待复核。 | 冷读未发现主线阻断；夹具检查与 E2 真实项目试跑分别记录。 | 2026-12-08 |
 | D42 | 交互式网页界面默认优先选用 React：需全栈或服务端能力时优先 Next.js，纯客户端单页应用优先 React + Vite；常用三方库优先 Zustand、Zod 与 React Hook Form，其余按需由 AI 在 GitHub 检索并核对官方文档后选用；在 zh/profiles/ 新增 React 能力条目，并与 motion、shadcn-ui、three-js、charts 条目联动。纯展示或少量交互页面仍直接用网页基础。 | 负责人明确 React 界面优先栈（Next.js、React + Vite、Zustand、Zod、React Hook Form）并避免在条目列死过长清单；保留按需检索与官方文档核对以符合 C5 且守住 30 行篇幅收敛。 | 2026-12-09 |
 | D43 | 收口 P3/P4/P5 结论：① 补齐四档中文模板并按 templates/<lang>/ 分目录，升级 install.py 同步复制模板与规则目录；② record_io.py 支持 Markdown 标题后接正文段落及多语言 locale 自动发现，修复 C4 交付说明元数据条目误报，并在 README 补齐检查脚本参数与路径约定；③ P4 项目级 demo 选定独立配套仓库（React + Vite + Zustand + Zod + React Hook Form），另做一次 Next.js 真实使用校验；④ P5 多语言前置定稿：decisions.md 留根目录单份中文不翻，根 README.md 与 README.en.md 互链，现有四套 maintenance/ 只验中文源，未来建 en/ 时单加轻量防漂移校验器，确认 D27 英文层名。 | P3 真实试跑证明缺四档模板及脚本与文档格式脱节是首要阻塞；前置定稿 P4/P5 并预留 templates/zh/ 与 locale 发现，避免后续 demo 和英文翻译返工。 | 2026-12-09 |
+| D44 | 完成中文 MVP 封板收尾：独立配套 Demo（harness-sop-kit-demo，React + Vite + Zustand + Zod + React Hook Form + 最小门禁脚本）实测 6 项验收（单测、构建、门禁、三组记录检查）全部通过；Next.js（App Router）完成零侵入安装、生产构建、浏览器交互与小改动记录校验；主仓补入 templates/zh/project/traceability.md 并同步 README 项目状态与既有 AGENTS.md 合并提示。 | 补齐实战中最后一个模板缺口（C2 追溯矩阵），如实同步仓库已验证与未验证（真实线上紧急修复）状态，为后续按 D43 启动 en/ 多语言翻译冻结稳定中文基线。 | 2026-12-09 |
 
 ## 待定
 

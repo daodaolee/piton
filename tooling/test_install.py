@@ -42,6 +42,7 @@ class InstallTests(unittest.TestCase):
             'hotfix/task-record.md', 'hotfix/recovery-report.md',
             'project/project.md', 'project/overview.md', 'project/prd.md',
             'project/decision-record.md', 'project/task-record.md', 'project/confirmation.md',
+            'project/traceability.md',
         )
         sources.update({f'templates/{name}': templates / name for name in template_files})
         for directory in ('constitution', 'flow', 'paradigms', 'profiles'):
