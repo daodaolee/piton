@@ -128,6 +128,46 @@ class DiscoveryTests(unittest.TestCase):
         self.put_overview('Q2')
         self.check_rule('F19', cdr.check_project_overview, error='同一确认问题')
 
+    def test_project_overview_includes_feature_task_linked_via_main_goal(self):
+        self.put_prd()
+        self.put('harness/tasks/1.md', '档位与理由 = 小改动。\n待决定项 = 无\n')
+        self.put('harness/tasks/2/confirmations/feature.md', CONFIRMATION)
+        self.put(
+            'harness/tasks/2.md',
+            '档位与理由 = 新功能。\n'
+            '待决定项 = [确认规格](2/confirmations/feature.md#Q1)\n'
+            '## 主线目标与当前小目标\n'
+            '- 主线目标 = 完成首版，见[需求文档](../prd.md#R1)\n',
+        )
+        self.put(
+            'harness/overview.md',
+            '我要什么 = 自动提醒，见[需求文档](prd.md)\n'
+            '## 我缺什么\n'
+            '- 待决定项 = [确认规格](tasks/2/confirmations/feature.md#Q1)\n'
+            '怎么办 = 确认后实现\n',
+        )
+        self.check_rule('F19', cdr.check_project_overview)
+
+    def test_project_overview_rejects_missing_feature_task_pending_decision(self):
+        self.put_prd()
+        self.put('harness/tasks/1.md', '档位与理由 = 小改动。\n待决定项 = 无\n')
+        self.put('harness/tasks/2/confirmations/feature.md', CONFIRMATION)
+        self.put(
+            'harness/tasks/2.md',
+            '档位与理由 = 新功能。\n'
+            '待决定项 = [确认规格](2/confirmations/feature.md#Q1)\n'
+            '## 主线目标与当前小目标\n'
+            '- 主线目标 = 完成首版，见[需求文档](../prd.md#R1)\n',
+        )
+        self.put(
+            'harness/overview.md',
+            '我要什么 = 自动提醒，见[需求文档](prd.md)\n'
+            '## 我缺什么\n'
+            '- 待决定项 = 无\n'
+            '怎么办 = 确认后实现\n',
+        )
+        self.check_rule('F19', cdr.check_project_overview, error='同一确认问题')
+
     def test_project_overview_without_prd_is_absent(self):
         self.put_overview(with_prd=False)
         self.check_rule('F19', cdr.check_project_overview, absent='没有 PRD')

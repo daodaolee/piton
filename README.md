@@ -65,7 +65,7 @@ python3 -B tooling/install.py --lang zh --profiles react,nodejs <项目目录>
 python3 -B tooling/install.py --lang zh --profiles all <项目目录>
 ```
 
-安装器创建 `harness/tasks/`，从 `templates/zh/` 安装四档模板、入口模板（含四档速查、按阶段路由表和常用检查命令）与任务总览，并复制中文 locale、宪法、流程和范式到 `harness/`；默认不复制无关技术栈的能力条目，按需通过 `--profiles` 补装。已存在的文件会列出并跳过。
+安装器创建 `harness/tasks/`，从 `templates/zh/` 安装四档模板、入口模板（含四档速查、按阶段路由表和常用检查命令）与任务总览，并复制中文 locale、宪法、流程和范式到 `harness/`；默认不复制无关技术栈的能力条目，按需通过 `--profiles` 补装。已存在的文件会列出并跳过。若项目会将根目录打入发布产物（如微信小程序），接入前须在构建/打包配置中排除 `harness/`（如 `project.config.json` 的 `packOptions.ignore`）。
 
 1. 在项目的 AI 入口文件中指向 `harness/constitution/constitution.md`，也可按需将 `harness/templates/AGENTS.md` 复制到项目根目录。项目若已有根目录 `AGENTS.md`（如 Next.js 脚手架），把指向 `harness/` 的指引合并进去，保留原有内容。
 2. 从 `harness/templates/` 选对应档位的任务模板，保存为 `harness/tasks/<编号>.md`，并更新 `harness/status.md`。编号用纯数字，填实际证据，并将链接占位换成记录所在位置能访问的相对路径。随进度添加确认、送审和交付等材料的链接。

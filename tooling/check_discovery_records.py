@@ -244,7 +244,12 @@ def check_project_overview(ctx):
     linked_tasks = {ref['target'] for ref in ctx.refs_of(ctx.project, F['overview_link'])} if ctx.project else set()
     for rec in ctx.recs.values():
         own_prds = {ref['target'] for ref in ctx.refs_of(rec, F['prd'])}
-        applies = rec['path'] in (project_tier | linked_tasks) or own_prds & prds
+        goal_texts = [rec['fields'].get(F['main_goal'], '')] + [
+            entry['fields'].get(F['main_goal'], '')
+            for entry in (ctx.entries(rec, F['goal_entry']) or [])
+        ]
+        goal_prds = {ref['target'] for value in goal_texts for ref in ctx.refs(rec, value)}
+        applies = rec['path'] in (project_tier | linked_tasks) or bool((own_prds | goal_prds) & prds)
         if applies:
             expected.update(question_targets(ctx, rec, [ctx.text(rec, pending)]))
     if question_targets(ctx, overview, overview_refs) != expected:
