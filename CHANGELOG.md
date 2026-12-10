@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### Fixed
+- 安装器与 Skill 导出器跳过 macOS Finder 生成的 `.DS_Store` 文件。
+
+### Changed
+- GitHub 仓库首页改用英文 README，完整中文说明迁至 `README.zh-CN.md`。
+
 ## [0.2.0] - 2026-12-10
 
 ### Changed
