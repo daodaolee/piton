@@ -53,7 +53,7 @@ class InstallTests(unittest.TestCase):
         sources.update({f'templates/{name}': templates / name for name in template_files})
         rule_root = ROOT / 'zh'
         for directory in ('constitution', 'flow', 'paradigms'):
-            rules = [path for path in (rule_root / directory).rglob('*') if path.is_file()]
+            rules = [path for path in (rule_root / directory).rglob('*') if path.is_file() and path.name != '.DS_Store']
             self.assertTrue(rules, directory)
             sources.update({str(path.relative_to(rule_root)): path for path in rules})
         return sources
@@ -111,7 +111,7 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         expected = self.core_sources()
         rule_root = ROOT / 'zh'
-        profiles = [path for path in (rule_root / 'profiles').rglob('*') if path.is_file()]
+        profiles = [path for path in (rule_root / 'profiles').rglob('*') if path.is_file() and path.name != '.DS_Store']
         self.assertTrue(profiles)
         expected.update({str(path.relative_to(rule_root)): path for path in profiles})
         self.assertEqual(

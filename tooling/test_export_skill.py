@@ -2,6 +2,7 @@
 
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -36,6 +37,42 @@ class ExportSkillTests(unittest.TestCase):
             command.append('--check')
         command.append(str(output or self.out))
         return subprocess.run(command, capture_output=True, text=True)
+
+    def test_install_and_export_skip_finder_metadata(self):
+        source = self.base / 'source'
+        for directory in ('locales', 'templates', 'zh'):
+            shutil.copytree(ROOT / directory, source / directory)
+        (source / 'tooling').mkdir()
+        for script in TOOLING.glob('*.py'):
+            shutil.copyfile(script, source / 'tooling' / script.name)
+        noise = ('templates/zh/feature/.DS_Store', 'zh/flow/.DS_Store', 'zh/profiles/.DS_Store')
+        for relative in noise:
+            (source / relative).write_bytes(b'Finder metadata')
+
+        export = [sys.executable, '-B', str(source / 'tooling/export_skill.py'), '--lang', 'zh']
+        result = subprocess.run([*export, str(self.out)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        with self.subTest(entry='export'):
+            self.assertEqual(list(self.out.rglob('.DS_Store')), [])
+        checked = subprocess.run([*export, '--check', str(self.out)], capture_output=True, text=True)
+        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+
+        for relative in ('assets/templates/zh/feature/.DS_Store', 'references/flow/.DS_Store',
+                         'references/profiles/.DS_Store'):
+            (self.out / relative).write_bytes(b'Finder metadata')
+        for script in (source / 'tooling/install.py', self.out / 'scripts/install.py'):
+            with self.subTest(entry=script.parent.name):
+                project = self.base / script.parent.name
+                project.mkdir()
+                command = [sys.executable, '-B', str(script), '--lang', 'zh']
+                for args in (['--profiles', 'all'], ['--upgrade']):
+                    result = subprocess.run([*command, *args, str(project)], capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    workspace = project / 'piton'
+                    self.assertTrue((workspace / 'profiles/README.md').is_file())
+                    self.assertEqual(list(workspace.rglob('.DS_Store')), [])
+                    manifest = (workspace / '.piton-manifest.json').read_text(encoding='utf-8')
+                    self.assertNotIn('.DS_Store', manifest)
 
     def test_export_produces_valid_portable_agentskill_package(self):
         result = self.export()

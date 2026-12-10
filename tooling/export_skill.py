@@ -19,6 +19,13 @@ REFERENCE_DIRS = ('constitution', 'flow', 'paradigms', 'profiles')
 MANAGED_ENTRIES = ('SKILL.md', 'scripts', 'references', 'assets')
 
 
+def source_files(directory):
+    return sorted(
+        path for path in directory.rglob('*')
+        if path.name != '.DS_Store' and path.suffix != '.pyc' and '__pycache__' not in path.parts and path.is_file()
+    )
+
+
 def collect_skill_files(lang):
     skill_templates = ROOT / 'templates' / 'skill' / lang
     project_templates = ROOT / 'templates' / lang
@@ -34,12 +41,10 @@ def collect_skill_files(lang):
         pairs.append((ROOT / 'tooling' / name, Path('scripts') / name))
     for directory in REFERENCE_DIRS:
         source_dir = content_root / directory
-        for source in sorted(source_dir.rglob('*')):
-            if source.is_file() and source.suffix != '.pyc' and '__pycache__' not in source.parts:
-                pairs.append((source, Path('references') / directory / source.relative_to(source_dir)))
-    for source in sorted(project_templates.rglob('*')):
-        if source.is_file() and source.suffix != '.pyc' and '__pycache__' not in source.parts:
-            pairs.append((source, Path('assets/templates') / lang / source.relative_to(project_templates)))
+        for source in source_files(source_dir):
+            pairs.append((source, Path('references') / directory / source.relative_to(source_dir)))
+    for source in source_files(project_templates):
+        pairs.append((source, Path('assets/templates') / lang / source.relative_to(project_templates)))
     return pairs
 
 

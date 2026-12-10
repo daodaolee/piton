@@ -87,6 +87,10 @@ def write_manifest(workspace, lang, profiles, managed_hashes):
     atomic_replace(encoded, workspace / MANIFEST_NAME)
 
 
+def source_files(directory):
+    return sorted(path for path in directory.rglob('*') if path.name != '.DS_Store' and path.is_file())
+
+
 def resolve_profiles(spec, profiles_dir, parser):
     value = spec.strip()
     if not value:
@@ -94,7 +98,7 @@ def resolve_profiles(spec, profiles_dir, parser):
     if value == 'none':
         return []
     if value == 'all':
-        return sorted(path for path in profiles_dir.rglob('*') if path.is_file())
+        return source_files(profiles_dir)
 
     available = {
         path.stem: path
@@ -131,7 +135,7 @@ def infer_existing_profiles(workspace, manifest, profiles_dir):
     if manifest and isinstance(manifest.get('profiles'), list):
         names = [name for name in manifest['profiles'] if isinstance(name, str)]
         if 'all' in names:
-            return sorted(path for path in profiles_dir.rglob('*') if path.is_file()), ['all']
+            return source_files(profiles_dir), ['all']
         files = [available[name] for name in names if name in available]
         return files, sorted({path.stem for path in files})
 
@@ -139,7 +143,7 @@ def infer_existing_profiles(workspace, manifest, profiles_dir):
     if not installed_dir.is_dir():
         return [], []
     if (installed_dir / 'README.md').is_file():
-        return sorted(path for path in profiles_dir.rglob('*') if path.is_file()), ['all']
+        return source_files(profiles_dir), ['all']
     files = [
         available[path.stem]
         for path in sorted(installed_dir.glob('*.md'))
@@ -162,8 +166,8 @@ def collect_install_files(lang, profile_files):
     directories = [(templates, 'templates')]
     directories.extend((content_root / name, name) for name in RULE_DIRECTORIES)
     for directory, name in directories:
-        for source in sorted(directory.rglob('*')):
-            if source.is_file() and source != templates / 'status.md':
+        for source in source_files(directory):
+            if source != templates / 'status.md':
                 managed_files.append((source, Path(name) / source.relative_to(directory)))
     for source in profile_files:
         managed_files.append((source, Path('profiles') / source.relative_to(profiles_dir)))
