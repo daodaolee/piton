@@ -1,4 +1,4 @@
-> 存为 `harness/tasks/<编号>/confirmations/feature.md`。收到人工答复后再填来源类型及其后的答复字段。
+> 存为 `piton/tasks/<编号>/confirmations/feature.md`。收到人工答复后再填来源类型及其后的答复字段。
 
 当前关口 = 新功能实现前确认
 关口状态 = 待确认

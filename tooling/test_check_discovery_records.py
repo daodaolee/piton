@@ -16,7 +16,7 @@ else:
     import check_discovery_records as cdr
     import record_io
 
-PROJECT = 'harness/project.md'
+PROJECT = 'piton/project.md'
 FIXTURES = Path(__file__).with_name('fixtures') / 'check_discovery_records'
 EXPERIENCE = """产品经验 = 一般
 开发经验 = 缺乏
@@ -56,7 +56,7 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_experience_before_any_task(self):
         self.put(PROJECT, EXPERIENCE)
-        self.put('harness/conversation.md', '用户说从没部署过服务。\n')
+        self.put('piton/conversation.md', '用户说从没部署过服务。\n')
         self.check_rule('F17', cdr.check_experience)
 
     def test_experience_rejects_bad_value_source_and_correction(self):
@@ -71,13 +71,13 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_experience_marks_unclear_position_after_workflow_entry_absent(self):
         self.put(PROJECT, '档位与理由 = 新项目\n' + EXPERIENCE)
-        self.put('harness/conversation.md', '用户说从没部署过服务。\n')
+        self.put('piton/conversation.md', '用户说从没部署过服务。\n')
         self.check_rule('F17', cdr.check_experience, absent='经验栏位于档位或需求入口之后')
 
     def put_prd(self, content=None):
         self.put(PROJECT, EXPERIENCE + '需求文档 = [提醒](prd.md)\n')
-        self.put('harness/prd.md', PRD if content is None else content)
-        self.put('harness/confirmation.md', CONFIRMATION)
+        self.put('piton/prd.md', PRD if content is None else content)
+        self.put('piton/confirmation.md', CONFIRMATION)
 
     def test_prd_checks_pending_request_without_reply(self):
         self.put_prd()
@@ -94,18 +94,18 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_prd_external_request_is_absent(self):
         self.put_prd(PRD.replace('confirmation.md#Q1', 'https://example.org/request'))
-        self.check_rule('F18', cdr.check_prd, absent='harness/prd.md 的「确认记录」')
+        self.check_rule('F18', cdr.check_prd, absent='piton/prd.md 的「确认记录」')
 
     def put_overview(self, fragment='Q1', *, with_prd=True):
         if with_prd:
             self.put_prd()
         else:
             self.put(PROJECT, EXPERIENCE)
-            self.put('harness/confirmation.md', CONFIRMATION)
-        self.put('harness/tasks/1.md', '档位与理由 = 新项目。\n'
+            self.put('piton/confirmation.md', CONFIRMATION)
+        self.put('piton/tasks/1.md', '档位与理由 = 新项目。\n'
                  '待决定项 = [选邮箱](../confirmation.md#Q1)\n')
         goal_link = '，见[需求文档](prd.md)' if with_prd else ''
-        self.put('harness/overview.md', f'我要什么 = 自动提醒{goal_link}\n'
+        self.put('piton/overview.md', f'我要什么 = 自动提醒{goal_link}\n'
                  '我缺什么\n'
                  f'- 待决定项 = [确定邮箱](confirmation.md#{fragment})\n'
                  '怎么办 = 先生成清单\n')
@@ -116,12 +116,12 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_project_overview_reads_heading_paragraphs_and_keeps_following_section(self):
         self.put_overview()
-        self.put('harness/overview.md', '## 我要什么\n自动提醒。\n\n'
+        self.put('piton/overview.md', '## 我要什么\n自动提醒。\n\n'
                  '见[需求文档](prd.md)。\n'
                  '我缺什么\n- 待决定项 = [确定邮箱](confirmation.md#Q1)\n'
                  '## 怎么办\n先生成清单。\n')
         ctx = self.check_rule('F19', cdr.check_project_overview)
-        doc = ctx.doc(self.root / 'harness/overview.md')
+        doc = ctx.doc(self.root / 'piton/overview.md')
         self.assertEqual(doc['fields']['我要什么'], '自动提醒。\n见[需求文档](prd.md)。')
 
     def test_project_overview_rejects_different_questions_in_same_file(self):
@@ -130,17 +130,17 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_project_overview_includes_feature_task_linked_via_main_goal(self):
         self.put_prd()
-        self.put('harness/tasks/1.md', '档位与理由 = 小改动。\n待决定项 = 无\n')
-        self.put('harness/tasks/2/confirmations/feature.md', CONFIRMATION)
+        self.put('piton/tasks/1.md', '档位与理由 = 小改动。\n待决定项 = 无\n')
+        self.put('piton/tasks/2/confirmations/feature.md', CONFIRMATION)
         self.put(
-            'harness/tasks/2.md',
+            'piton/tasks/2.md',
             '档位与理由 = 新功能。\n'
             '待决定项 = [确认规格](2/confirmations/feature.md#Q1)\n'
             '## 主线目标与当前小目标\n'
             '- 主线目标 = 完成首版，见[需求文档](../prd.md#R1)\n',
         )
         self.put(
-            'harness/overview.md',
+            'piton/overview.md',
             '我要什么 = 自动提醒，见[需求文档](prd.md)\n'
             '## 我缺什么\n'
             '- 待决定项 = [确认规格](tasks/2/confirmations/feature.md#Q1)\n'
@@ -150,17 +150,17 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_project_overview_rejects_missing_feature_task_pending_decision(self):
         self.put_prd()
-        self.put('harness/tasks/1.md', '档位与理由 = 小改动。\n待决定项 = 无\n')
-        self.put('harness/tasks/2/confirmations/feature.md', CONFIRMATION)
+        self.put('piton/tasks/1.md', '档位与理由 = 小改动。\n待决定项 = 无\n')
+        self.put('piton/tasks/2/confirmations/feature.md', CONFIRMATION)
         self.put(
-            'harness/tasks/2.md',
+            'piton/tasks/2.md',
             '档位与理由 = 新功能。\n'
             '待决定项 = [确认规格](2/confirmations/feature.md#Q1)\n'
             '## 主线目标与当前小目标\n'
             '- 主线目标 = 完成首版，见[需求文档](../prd.md#R1)\n',
         )
         self.put(
-            'harness/overview.md',
+            'piton/overview.md',
             '我要什么 = 自动提醒，见[需求文档](prd.md)\n'
             '## 我缺什么\n'
             '- 待决定项 = 无\n'
@@ -173,31 +173,31 @@ class DiscoveryTests(unittest.TestCase):
         self.check_rule('F19', cdr.check_project_overview, absent='没有 PRD')
 
     def test_selection_checks_only_records_selected_by_caller(self):
-        self.put('harness/tasks/1.md', '决策记录 = [清单顺序](1/decisions/2.md)\n')
-        self.put('harness/tasks/1/decisions/2.md', '决定 = 先列最近到期\n')
-        self.put('harness/decision.md', '体量 = 首版二十个客户\n'
+        self.put('piton/tasks/1.md', '决策记录 = [清单顺序](1/decisions/2.md)\n')
+        self.put('piton/tasks/1/decisions/2.md', '决定 = 先列最近到期\n')
+        self.put('piton/decision.md', '体量 = 首版二十个客户\n'
                  '维护成本 = 每月本机备份\n用户技能 = 用户能运行脚本\n'
                  '不做 / 用现有 = 比较手工清单\n')
-        self.check_rule('F20', cdr.check_selection, ['harness/decision.md'])
+        self.check_rule('F20', cdr.check_selection, ['piton/decision.md'])
 
     def test_selection_requires_all_four_fields(self):
-        self.put('harness/decision.md', '决定 = 留在本机\n体量 = 二十个客户\n')
-        self.check_rule('F20', cdr.check_selection, ['harness/decision.md'], error='维护成本')
+        self.put('piton/decision.md', '决定 = 留在本机\n体量 = 二十个客户\n')
+        self.check_rule('F20', cdr.check_selection, ['piton/decision.md'], error='维护成本')
 
     def test_decision_link_checks_caller_objects(self):
-        self.put('harness/decision.md', '决定 = 复用已有导出接口\n')
-        self.check_rule('C1', cdr.check_decision_link, [('适配器', '[取舍](harness/decision.md)')])
+        self.put('piton/decision.md', '决定 = 复用已有导出接口\n')
+        self.check_rule('C1', cdr.check_decision_link, [('适配器', '[取舍](piton/decision.md)')])
 
     def test_decision_link_rejects_unreadable_target_and_empty_decision(self):
-        self.put('harness/decision.md', '决定 = 无\n')
+        self.put('piton/decision.md', '决定 = 无\n')
         ctx = self.check_rule('C1', cdr.check_decision_link,
-                              [('适配器', 'harness/decision.md'), ('公共接口', 'harness/missing.md')],
+                              [('适配器', 'piton/decision.md'), ('公共接口', 'piton/missing.md')],
                               error='缺「决定」')
         self.assertIn('打不开', '\n'.join(ctx.errs['C1']))
 
     def test_decision_link_reads_heading_paragraph_before_a_field(self):
-        self.put('harness/decision.md', '## 决定\n复用已有导出接口。\n体量 = 二十个客户\n')
-        self.check_rule('C1', cdr.check_decision_link, [('适配器', 'harness/decision.md')])
+        self.put('piton/decision.md', '## 决定\n复用已有导出接口。\n体量 = 二十个客户\n')
+        self.check_rule('C1', cdr.check_decision_link, [('适配器', 'piton/decision.md')])
 
     def test_record_parser_keeps_tables_and_fenced_blocks_out_of_heading_prose(self):
         text = ('## 做了什么\n更新提醒清单。\n\n'
@@ -228,7 +228,7 @@ class DiscoveryTests(unittest.TestCase):
 
     def put_trace(self, upstream='P1', orphan='孤儿项 = 无\n'):
         self.put_prd()
-        self.put('harness/traceability.md', '编号追溯矩阵\n\n'
+        self.put('piton/traceability.md', '编号追溯矩阵\n\n'
                  '| 产物编号 | 上游编号 | 下游位置 | 上游位置 |\n'
                  '| --- | --- | --- | --- |\n'
                  f'| R1 | {upstream} | [需求](prd.md#R1) | [问题](prd.md#P1) |\n\n'
@@ -252,10 +252,10 @@ class DiscoveryTests(unittest.TestCase):
         ):
             self.assertIn(before, text)
             text = text.replace(before, after)
-        self.put('harness/traceability.md', text)
-        self.put('harness/prd.md', '## 问题与证据\n\n- P1 尾款逾期需要手工催办\n\n'
+        self.put('piton/traceability.md', text)
+        self.put('piton/prd.md', '## 问题与证据\n\n- P1 尾款逾期需要手工催办\n\n'
                  '## 需求\n\n- R1 汇总逾期尾款\n  上游编号 = P1\n')
-        self.put('harness/tasks/2/scenarios.md', '## 行为场景\n\n- S1 清单收录逾期订单\n')
+        self.put('piton/tasks/2/scenarios.md', '## 行为场景\n\n- S1 清单收录逾期订单\n')
         self.put('src/reminders.ts', 'export const isOverdue = (days: number) => days > 0;\n')
         self.put('tests/reminders.test.ts', 'import { isOverdue } from "../src/reminders";\n'
                  'if (!isOverdue(1)) throw new Error("Expected an overdue order");\n')
@@ -277,14 +277,14 @@ class DiscoveryTests(unittest.TestCase):
             code = cdr.main([str(FIXTURES / 'bad-c2-prd-fragment-hyphen-suffix'), '--today', '2026-12-07'])
         self.assertEqual(code, 1, output.getvalue())
         self.assertIn('失败｜C2', output.getvalue())
-        self.assertIn('在 harness/prd.md 里找不到条目「P1」', output.getvalue())
+        self.assertIn('在 piton/prd.md 里找不到条目「P1」', output.getvalue())
 
     def test_trace_links_reports_missing_matrix_after_requirements_are_registered(self):
         self.put_prd()
-        self.check_rule('C2', cdr.check_trace_links, error='harness/traceability.md 不存在')
+        self.check_rule('C2', cdr.check_trace_links, error='piton/traceability.md 不存在')
 
     def test_trace_links_rejects_empty_matrix_without_requirements(self):
-        self.put('harness/traceability.md', '编号追溯矩阵\n\n'
+        self.put('piton/traceability.md', '编号追溯矩阵\n\n'
                  '| 产物编号 | 上游编号 | 下游位置 | 上游位置 |\n'
                  '| --- | --- | --- | --- |\n\n'
                  '孤儿项 = 无\n')
@@ -292,7 +292,7 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_trace_links_keeps_prose_before_nonempty_matrix_header_error(self):
         self.put_trace()
-        path = 'harness/traceability.md'
+        path = 'piton/traceability.md'
         text = (self.root / path).read_text(encoding='utf-8')
         # 导语合法，保留非空矩阵只报表头错误的断言，用重复列触发错误。
         self.put(path, text.replace('编号追溯矩阵\n', '编号追溯矩阵\n记录需求来自哪个问题。\n')
@@ -329,7 +329,7 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_trace_links_marks_inline_orphan_absent_without_a_pass(self):
         self.put_trace(orphan='孤儿项 = TS9 测试缺来源\n')
-        ctx = self.check_rule('C2', cdr.check_trace_links, absent='harness/traceability.md')
+        ctx = self.check_rule('C2', cdr.check_trace_links, absent='piton/traceability.md')
         output = io.StringIO()
         with redirect_stdout(output):
             cdr.print_results(ctx)
@@ -364,12 +364,12 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_acceptance_links_checks_scene_specific_upstream(self):
         self.put_prd()
-        self.put('harness/scenarios.md', '完成标准\n- S1 发信失败时记录\n  上游编号 = R1\n')
+        self.put('piton/scenarios.md', '完成标准\n- S1 发信失败时记录\n  上游编号 = R1\n')
         self.check_rule('C3', cdr.check_acceptance_links)
 
     def test_acceptance_links_rejects_other_requirements_scene_in_same_file(self):
         self.put_prd()
-        self.put('harness/scenarios.md', '完成标准\n- S1 发信失败时记录\n  上游编号 = R2\n'
+        self.put('piton/scenarios.md', '完成标准\n- S1 发信失败时记录\n  上游编号 = R2\n'
                  '- S2 逾期清单收录尾款\n  上游编号 = R1\n')
         self.check_rule('C3', cdr.check_acceptance_links, error='未对应 R1')
 
@@ -382,24 +382,24 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_acceptance_links_supports_scene_table_with_stable_row_ids(self):
         self.put_prd()
-        self.put('harness/scenarios.md', '| 场景 | 上游编号 | 输入条件 | 适用角色 | 可观察结果 |\n'
+        self.put('piton/scenarios.md', '| 场景 | 上游编号 | 输入条件 | 适用角色 | 可观察结果 |\n'
                  '| --- | --- | --- | --- | --- |\n'
                  '| S1 | R1 | 读取失败 | 订单负责人 | 显示错误 |\n')
         self.check_rule('C3', cdr.check_acceptance_links)
 
     def test_acceptance_links_supports_numbered_requirements_without_prd(self):
-        self.put('harness/tasks/1.md', '档位与理由 = 小改动\n需求\n- PAY-8 汇总尾款\n'
+        self.put('piton/tasks/1.md', '档位与理由 = 小改动\n需求\n- PAY-8 汇总尾款\n'
                  '验收场景 = PAY-8：[发信失败](../scenarios.md#S1)\n')
-        self.put('harness/scenarios.md', '完成标准\n- S1 发信失败时记录\n  上游编号 = PAY-8\n')
+        self.put('piton/scenarios.md', '完成标准\n- S1 发信失败时记录\n  上游编号 = PAY-8\n')
         self.check_rule('C3', cdr.check_acceptance_links)
 
     def test_acceptance_links_without_independent_small_change_requirements_is_absent(self):
-        self.put('harness/tasks/1.md', '档位与理由 = 小改动\n完成标准 = 到期清单可打开\n')
-        self.check_rule('C3', cdr.check_acceptance_links, absent='harness/tasks/1.md 小改动', count=0)
+        self.put('piton/tasks/1.md', '档位与理由 = 小改动\n完成标准 = 到期清单可打开\n')
+        self.check_rule('C3', cdr.check_acceptance_links, absent='piton/tasks/1.md 小改动', count=0)
 
     def put_important_decision(self, value):
-        self.put('harness/tasks/1.md', '决策记录 = [选择](../decision.md)\n')
-        self.put('harness/decision.md', value)
+        self.put('piton/tasks/1.md', '决策记录 = [选择](../decision.md)\n')
+        self.put('piton/decision.md', value)
 
     def test_important_decision_requires_the_four_fields_only_when_marked_yes(self):
         self.put_important_decision(IMPORTANT)
@@ -414,10 +414,10 @@ class DiscoveryTests(unittest.TestCase):
         self.check_rule('C13', cdr.check_important_decision, error='须标')
 
     def put_delivery(self, note, verification=''):
-        self.put('harness/tasks/1.md', '档位与理由 = 小改动\n当前状态 = 已交付\n' + note
+        self.put('piton/tasks/1.md', '档位与理由 = 小改动\n当前状态 = 已交付\n' + note
                  + ('验证结果 = [验证](../verification.md)\n' if verification else ''))
         if verification:
-            self.put('harness/verification.md', verification)
+            self.put('piton/verification.md', verification)
 
     def test_delivery_note_uses_f11_for_inline_and_referenced_evidence(self):
         self.put_delivery('交付说明 = 本次交付检查见下方\n' + VERIFIED)
@@ -436,7 +436,7 @@ class DiscoveryTests(unittest.TestCase):
             ('<有日志时写 [说明](相对路径)，无日志时整行可省略或写「完整输出 = 无」>', '无'),
         ):
             text = text.replace(before, after)
-        self.put('harness/tasks/1.md', text)
+        self.put('piton/tasks/1.md', text)
         self.check_rule('C4', cdr.check_delivery_note)
 
     def test_delivery_note_ignores_metadata_but_still_checks_evidence(self):
@@ -473,7 +473,7 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_delivery_note_marks_external_verification_linked_only_by_known_issues_absent(self):
         self.put_delivery('交付说明 = 已交付清单，见[已知问题](../verification.md#已知问题)\n')
-        self.put('harness/verification.md', VERIFIED + '## 已知问题\n- 无\n')
+        self.put('piton/verification.md', VERIFIED + '## 已知问题\n- 无\n')
         code, output = self.run_cli()
         self.assertEqual(code, 0, output)
         self.assertIn('缺席｜C4 任务 1 验证外置', output)
@@ -490,7 +490,7 @@ class DiscoveryTests(unittest.TestCase):
         self.check_rule('C4', cdr.check_delivery_note, absent='任务 1 有多份交付说明')
 
     def test_delivery_note_skips_future_delivery(self):
-        self.put('harness/tasks/1.md', '当前状态 = 待评审\n')
+        self.put('piton/tasks/1.md', '当前状态 = 待评审\n')
         self.check_rule('C4', cdr.check_delivery_note, count=0)
 
     def test_delivery_note_does_not_borrow_earlier_inline_verification(self):
@@ -505,7 +505,7 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_cli_merges_an_old_locale_and_marks_absence_without_a_pass(self):
         self.put('locales/zh.json', '{"lang": "zh"}\n')
-        self.put('harness/tasks/1.md', '档位与理由 = 小改动\n完成标准 = 到期清单可打开\n')
+        self.put('piton/tasks/1.md', '档位与理由 = 小改动\n完成标准 = 到期清单可打开\n')
         code, output = self.run_cli()
         self.assertEqual(code, 0, output)
         self.assertIn('缺少', output)
@@ -513,11 +513,11 @@ class DiscoveryTests(unittest.TestCase):
         self.assertNotIn('通过｜C3', output)
 
     def test_cli_discovers_only_locale_and_prefers_chinese_in_either_directory(self):
-        self.put('harness/locales/en.json', json.dumps({
+        self.put('piton/locales/en.json', json.dumps({
             'lang': 'en', 'field': {'product_experience': 'Product experience'},
         }))
         self.put(PROJECT, EXPERIENCE.replace('产品经验', 'Product experience'))
-        self.put('harness/conversation.md', '用户描述了现有流程。\n')
+        self.put('piton/conversation.md', '用户描述了现有流程。\n')
         code, output = self.run_cli()
         self.assertEqual(code, 0, output)
         self.assertIn('en.json 缺少', output)

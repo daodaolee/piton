@@ -52,7 +52,7 @@ def parse_date(value):
         raise ValueError("日期不真实") from None
 
 
-def check_entry(path, today, errors):
+def check_entry(path, today, errors, max_age_days=0, stale=None):
     def error(check, message):
         errors[check].append(f"profiles/{path.name}：{message}")
 
@@ -126,6 +126,10 @@ def check_entry(path, today, errors):
         else:
             if checked > today:
                 error("最后核对", f"{value} 晚于 {today.isoformat()}")
+            elif max_age_days > 0 and stale is not None:
+                age = (today - checked).days
+                if age > max_age_days:
+                    stale.append(f"profiles/{path.name}：已超过 {max_age_days} 天未复核（上次核对 {value}，距今 {age} 天）")
 
     if not has_source_link:
         error("官方来源", "须在「官方来源：」下用「- 」列出至少一条 HTTPS 链接")
@@ -176,7 +180,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("profiles", type=Path, nargs="?", default=Path(__file__).resolve().parents[2] / "zh" / "profiles")
     parser.add_argument("--today", default=date.today().isoformat(), metavar="YYYY-MM-DD")
+    parser.add_argument("--max-age-days", type=int, default=0, help="大于 0 时提示超过该天数未复核官方原文的条目")
+    parser.add_argument("--fail-on-stale", action="store_true", help="配合 --max-age-days 使用，有超期条目时返回非 0")
     args = parser.parse_args()
+    if args.max_age_days < 0:
+        parser.error("--max-age-days 不能为负数")
+    if args.fail_on_stale and args.max_age_days <= 0:
+        parser.error("--fail-on-stale 须配合大于 0 的 --max-age-days 使用")
     try:
         today = parse_date(args.today)
     except ValueError as exc:
@@ -189,8 +199,9 @@ def main():
         return 0
 
     errors = defaultdict(list)
+    stale = []
     for entry in entries:
-        check_entry(entry, today, errors)
+        check_entry(entry, today, errors, max_age_days=args.max_age_days, stale=stale)
     if index.exists():
         errors["索引一致"] = check_index(index, entries)
 
@@ -205,6 +216,13 @@ def main():
                 print(f"  - {error}")
         else:
             print(f"通过｜{name}（{explanation}）")
+    if stale:
+        label = "失败｜复核时效" if args.fail_on_stale else "提示｜复核时效"
+        print(label)
+        for item in stale:
+            print(f"  - {item}")
+        if args.fail_on_stale:
+            failed = True
     return int(failed)
 
 

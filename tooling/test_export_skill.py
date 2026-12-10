@@ -1,5 +1,6 @@
 """验证标准 Agent Skill 导出脚本与导出产物的独立可运行性。"""
 
+import json
 import re
 import subprocess
 import sys
@@ -25,12 +26,14 @@ class ExportSkillTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(prefix='export-skill-')
         self.addCleanup(temporary.cleanup)
         self.base = Path(temporary.name)
-        self.out = self.base / 'harness-sop'
+        self.out = self.base / 'piton'
 
-    def export(self, lang='zh', output=None, force=False):
+    def export(self, lang='zh', output=None, force=False, check=False):
         command = [sys.executable, '-B', str(TOOLING / 'export_skill.py'), '--lang', lang]
         if force:
             command.append('--force')
+        if check:
+            command.append('--check')
         command.append(str(output or self.out))
         return subprocess.run(command, capture_output=True, text=True)
 
@@ -42,7 +45,7 @@ class ExportSkillTests(unittest.TestCase):
         self.assertTrue(skill_md.is_file())
         text = skill_md.read_text(encoding='utf-8')
         self.assertTrue(text.startswith('---\n'))
-        self.assertIn('name: harness-sop\n', text)
+        self.assertIn('name: piton\n', text)
         self.assertIn('description:', text)
         self.assertIn('license: MIT\n', text)
         self.assertIn('compatibility:', text)
@@ -72,10 +75,13 @@ class ExportSkillTests(unittest.TestCase):
             capture_output=True, text=True,
         )
         self.assertEqual(install.returncode, 0, install.stdout + install.stderr)
-        self.assertTrue((project / 'harness/constitution/constitution.md').is_file())
-        self.assertTrue((project / 'harness/profiles/react.md').is_file())
-        self.assertFalse((project / 'harness/profiles/java.md').exists())
-        self.assertTrue((project / 'harness/templates/AGENTS.md').is_file())
+        self.assertTrue((project / 'piton/constitution/constitution.md').is_file())
+        self.assertTrue((project / 'piton/profiles/react.md').is_file())
+        self.assertFalse((project / 'piton/profiles/java.md').exists())
+        self.assertTrue((project / 'piton/templates/AGENTS.md').is_file())
+        manifest = json.loads((project / 'piton/.piton-manifest.json').read_text(encoding='utf-8'))
+        self.assertEqual(manifest['kit_version'], (ROOT / 'VERSION').read_text(encoding='utf-8').strip())
+        self.assertEqual(manifest['profiles'], ['react'])
 
         checked = subprocess.run(
             [sys.executable, '-B', str(self.out / 'scripts/check_small_change.py'), str(project)],
@@ -101,6 +107,32 @@ class ExportSkillTests(unittest.TestCase):
         self.assertFalse(stale.exists())
         self.assertTrue((self.out / 'scripts/install.py').is_file())
 
+    def test_check_mode_detects_in_sync_and_drift(self):
+        missing_dir = self.export(check=True)
+        self.assertEqual(missing_dir.returncode, 1)
+        self.assertIn('不存在', missing_dir.stdout)
+
+        exported = self.export()
+        self.assertEqual(exported.returncode, 0, exported.stdout + exported.stderr)
+
+        in_sync = self.export(check=True)
+        self.assertEqual(in_sync.returncode, 0, in_sync.stdout + in_sync.stderr)
+        self.assertIn('完全一致', in_sync.stdout)
+
+        # 模拟修改、删除与多余文件
+        (self.out / 'SKILL.md').write_text('drifted\n', encoding='utf-8')
+        (self.out / 'scripts/install.py').unlink()
+        (self.out / 'scripts/extra.py').write_text('# extra\n', encoding='utf-8')
+
+        drifted = self.export(check=True)
+        self.assertEqual(drifted.returncode, 1)
+        self.assertIn('不一致：SKILL.md', drifted.stdout)
+        self.assertIn('缺少：scripts/install.py', drifted.stdout)
+        self.assertIn('多余：scripts/extra.py', drifted.stdout)
+
+        conflict = self.export(force=True, check=True)
+        self.assertEqual(conflict.returncode, 2)
+
     def test_invalid_lang_or_repo_root_is_rejected(self):
         bad_lang = self.export(lang='en')
         self.assertEqual(bad_lang.returncode, 2)
@@ -109,6 +141,47 @@ class ExportSkillTests(unittest.TestCase):
         bad_root = self.export(output=ROOT, force=True)
         self.assertEqual(bad_root.returncode, 2)
         self.assertIn('根目录', bad_root.stderr)
+
+    def test_derived_entrypoints_keep_core_invariants(self):
+        """派生入口哨兵校验：确保业务项目模板、Skill 入口与速查未丢失源规则关键不变量。"""
+        agents_tpl = (ROOT / 'templates/zh/AGENTS.md').read_text(encoding='utf-8')
+        skill_md = (ROOT / 'templates/skill/zh/SKILL.md').read_text(encoding='utf-8')
+        checklist = (ROOT / 'templates/skill/zh/record-checklist.md').read_text(encoding='utf-8')
+        discovery = (ROOT / 'zh/flow/discovery.md').read_text(encoding='utf-8')
+        tiers = (ROOT / 'zh/flow/tiers.md').read_text(encoding='utf-8')
+        gates = (ROOT / 'zh/flow/gates.md').read_text(encoding='utf-8')
+
+        self.assertLessEqual(len(agents_tpl.splitlines()), 100, 'templates/zh/AGENTS.md 应保持约 100 行以内（D12/D16）')
+        self.assertIn('**F22 ', discovery)
+        self.assertIn('**F15 ', gates)
+        for tier in ('小改动', '紧急修复', '新功能', '新项目'):
+            self.assertIn(tier, tiers)
+            self.assertIn(tier, agents_tpl)
+
+        # 双产线共同必须守住的高频关键不变量
+        shared_invariants = {
+            'templates/zh/AGENTS.md': (
+                agents_tpl,
+                ('F22', 'packOptions.ignore', '复用', '调用方', '无具体触发反例不提问题', '未检查范围'),
+            ),
+            'templates/skill/zh/SKILL.md': (
+                skill_md,
+                ('F22', 'F17', 'F15/F16', 'packOptions.ignore', '复用阶梯', '关联调用方'),
+            ),
+            'templates/skill/zh/record-checklist.md': (
+                checklist,
+                ('能否不加', '复用项目已有', '不可削减底线', '不止看 diff', '假设负载', '无具体反例不提问题', '未检查范围'),
+            ),
+        }
+        for label, (text, phrases) in shared_invariants.items():
+            for phrase in phrases:
+                with self.subTest(file=label, invariant=phrase):
+                    self.assertIn(phrase, text, f'{label} 缺失核心不变量：{phrase}')
+
+        version_match = re.search(r'^\s*version:\s*"(\d+\.\d+\.\d+)"\s*$', skill_md, re.M)
+        self.assertIsNotNone(version_match, 'SKILL.md metadata.version 必须为合法 X.Y.Z 版本号')
+        root_version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
+        self.assertEqual(version_match.group(1), root_version, 'SKILL.md 版本号必须与根目录 VERSION 一致')
 
 
 if __name__ == '__main__':

@@ -2,7 +2,7 @@
 '''只读校验小改动档的任务记录与状态总览（F1、F4、F9、F10、F11），并对例外登记做 M5 到期报警。
 
 用法：python3 tooling/check_small_change.py [项目目录] [--locale 文件] [--today YYYY-MM-DD]
-项目目录里读 harness/status.md 和 harness/tasks/*.md，栏目名与取值取自 locale。
+项目目录里读 piton/status.md 和 piton/tasks/*.md，栏目名与取值取自 locale。
 只查有没有、齐不齐、对不对得上，不判断理由写得好不好。
 记录格式：「栏目 = 值」；条目用「- 」开头，条目内的子栏目缩进书写。
 「验证结果」「例外登记」也可写成指向别处记录的链接：前者所指文件直接写已验证、未验证、已知问题三栏，后者写「例外登记」栏；条目里的链接按所指文件的位置解析。
@@ -146,7 +146,7 @@ def check(root, loc, today):
                         rec['fields'][title] = linked['fields'][title]
 
     recs = {}
-    tasks = root / 'harness' / 'tasks'
+    tasks = root / 'piton' / 'tasks'
     for path in sorted(p for p in tasks.glob('*.md') if p.stem.isdigit()) if tasks.is_dir() else []:
         text = load(path)
         if text is not None:
@@ -161,10 +161,10 @@ def check(root, loc, today):
             err(rule, f'任务 {"、".join(sorted(tids))} 的「{F[key]}」共用入口文件 {target.relative_to(root)}，每个任务须各用一个文件')
 
     id_col, tier_col, state_col, link_col = F['task_id'], F['overview_tier'], F['status'], F['overview_link']
-    status_file = root / 'harness' / 'status.md'
+    status_file = root / 'piton' / 'status.md'
     rows = []
     if not status_file.is_file():
-        err('F9', 'harness/status.md 不存在')
+        err('F9', 'piton/status.md 不存在')
     else:
         text = load(status_file) or ''
         header, table = parse_table(text)
@@ -192,8 +192,8 @@ def check(root, loc, today):
             err('F9', f'任务 {tid} 的总览行：{problem}')
         if not tid.isdigit():
             err('F9', f'总览里的任务编号「{tid}」应为纯数字')
-        elif targets and targets[0] != (root / 'harness' / 'tasks' / f'{tid}.md').resolve():
-            err('F9', f'任务 {tid} 的总览链接应指向 harness/tasks/{tid}.md')
+        elif targets and targets[0] != (root / 'piton' / 'tasks' / f'{tid}.md').resolve():
+            err('F9', f'任务 {tid} 的总览链接应指向 piton/tasks/{tid}.md')
         rec = next((r for r in recs.values() if targets and r['path'] == targets[0]), None)
         if rec is not None:
             actual = rec['fields'].get(id_col) or '无编号'
@@ -353,7 +353,7 @@ def check(root, loc, today):
 def main(argv=None):
     parser = argparse.ArgumentParser(description='只读校验小改动档的任务记录与状态总览')
     parser.add_argument('project', nargs='?', default='.', help='用户项目目录，默认当前目录')
-    parser.add_argument('--locale', help='locale 文件。默认依次找项目内 harness/locales/zh.json、locales/zh.json，'
+    parser.add_argument('--locale', help='locale 文件。默认依次找项目内 piton/locales/zh.json、locales/zh.json，'
                         '都没有则用套件自带的。缺的键用套件自带的值补上')
     parser.add_argument('--today', help='按这一天判断例外是否到期（YYYY-MM-DD），默认取系统日期')
     args = parser.parse_args(argv)

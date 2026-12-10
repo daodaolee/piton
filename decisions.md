@@ -52,6 +52,7 @@
 | D46 | 在 L1 `zh/flow/discovery.md` 新增 F22（已有项目接手前先对齐目标、评审需求合理性并盘点进度，配场景 100–103，不改 L0 宪法、不新增 L2 页），并同步更新 `templates/zh/AGENTS.md` 和 `README.md` 的阶段路由表，明确区分「新想法从零开始（F17–F19）」与「已有项目首次接手/评估（F22）」。 | 在真实存量项目 `ziwei-mp` 试跑评估时，原有路由缺少已有项目接手分流，导致 AI 看到代码库后直接滑向 F1 技术/代码审计，跳过对齐项目目标与评审需求合理性；补入 F22 补齐存量项目第一步入口。 | 2026-12-09 |
 | D47 | 修正 `tooling/check_discovery_records.py` 的 F19 核对口径：纳入通过 `主线目标` 关联同一 PRD 的后续任务 `待决定项`，并补正反单测；在 `README.md` 与 `templates/zh/AGENTS.md` 补充打包型项目排除 `harness/`（如小程序 `packOptions.ignore`）的接入提醒。 | 在真实存量微信小程序 `ziwei-mp` 完整走完 F22 + F7 + F15/F16 闭环时，发现多任务进入任务 2 待确认状态会触发 F19 误报，且根目录直装 `harness/` 在无忽略配置时会被打入小程序代码包。 | 2026-12-09 |
 | D48 | 新增标准 Agent Skill 导出脚本 `tooling/export_skill.py` 及源模板 `templates/skill/zh/`，使 `install.py` 与 `record_io.py` 兼容主仓和 Skill 包两种布局，实现单一源码源一键导出符合 `agentskills.io` 规范且零绝对路径的自包含 Skill；补齐主仓根 `AGENTS.md` 与 `docs/`（`architecture.md`、`contributing.md`）维护规范文档（不新增规则层）。 | 将「主仓完整自我维护」与「对外交付精选 Skill 产物」彻底统一为同一源码源，消除手工拷贝漂移与本机路径硬编码；同时为维护本仓的 AI 与贡献者提供清晰的入口与边界文档。 | 2026-12-09 |
+| D49 | 正式将项目、标准 Agent Skill 与业务项目工作目录统一更名为 piton（岩钉，清单文件 piton/.piton-manifest.json），并新增手绘风格 Logo（docs/assets/piton-logo.png）；新增统一版本源 VERSION、CHANGELOG.md、install.py --upgrade 安全升级、export_skill.py --check 防漂移校验、verify.py 一键自检、release.py 打包脚本、field-notes.md 实战回溯台账与 CI；仓库内同步生成 skills/piton/ 并纳入 verify.py 字节级零漂移校验，原生支持 npx skills add 等 Skill 市场直装。 | 避免旧名 harness-sop-kit 与市面上 agent harness 概念混淆；趁对外公开发布前一次性统一项目内目录与契约，消除历史歧义，并补齐公开分发与持续实战迭代闭环。 | 2026-12-10 |
 
 ## 待定
 

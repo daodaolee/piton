@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从 harness-sop-kit 单一源码源导出符合 agentskills.io 规范的自包含 Agent Skill 目录。"""
+"""从 piton 单一源码源导出符合 agentskills.io 规范的自包含 Agent Skill 目录。"""
 
 import argparse
 import shutil
@@ -74,12 +74,59 @@ def export_skill(lang, destination, force, parser):
     return len(pairs)
 
 
+def check_skill(lang, destination, parser):
+    pairs = collect_skill_files(lang)
+    missing_sources = [str(source.relative_to(ROOT)) for source, _ in pairs if not source.is_file()]
+    if missing_sources:
+        parser.exit(1, f'校验失败，缺少源文件：{", ".join(missing_sources)}\n')
+    if not destination.is_dir():
+        print(f'失败｜目标 Skill 目录不存在：{destination}')
+        return 1
+
+    expected = {}
+    for source, relative in pairs:
+        expected[relative.as_posix()] = source.read_bytes()
+
+    actual = {}
+    skill_md = destination / 'SKILL.md'
+    if skill_md.is_file():
+        actual['SKILL.md'] = skill_md.read_bytes()
+    for directory in ('scripts', 'references', 'assets'):
+        root_dir = destination / directory
+        if root_dir.is_dir():
+            for item in sorted(root_dir.rglob('*')):
+                if item.is_file():
+                    actual[item.relative_to(destination).as_posix()] = item.read_bytes()
+
+    missing = sorted(set(expected) - set(actual))
+    extra = sorted(set(actual) - set(expected))
+    changed = sorted(k for k in set(expected) & set(actual) if expected[k] != actual[k])
+
+    if not missing and not extra and not changed:
+        print(f'通过｜{destination} 与主仓源码完全一致（{len(expected)} 个文件）')
+        return 0
+
+    print(f'失败｜{destination} 与主仓源码存在漂移：')
+    for path in missing:
+        print(f'  缺少：{path}')
+    for path in changed:
+        print(f'  不一致：{path}')
+    for path in extra:
+        print(f'  多余：{path}')
+    return 1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--lang', choices=('zh',), required=True)
     parser.add_argument('--force', action='store_true', help='允许覆盖非空目标目录中的 Skill 产物')
-    parser.add_argument('output', type=Path, help='导出的 Skill 目标目录（例如 ~/.agents/skills/harness-sop）')
+    parser.add_argument('--check', action='store_true', help='只读校验目标目录是否与主仓源码一致')
+    parser.add_argument('output', type=Path, help='导出的 Skill 目标目录（例如 ~/.agents/skills/piton）')
     args = parser.parse_args()
+    if args.check and args.force:
+        parser.error('--check 与 --force 不能同时使用。')
+    if args.check:
+        raise SystemExit(check_skill(args.lang, args.output, parser))
     try:
         count = export_skill(args.lang, args.output, args.force, parser)
     except OSError as error:

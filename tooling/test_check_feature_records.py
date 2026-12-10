@@ -26,7 +26,7 @@ SCRIPT = Path(__file__).with_name('check_feature_records.py')
 KIT = SCRIPT.parents[1]
 TODAY = '2026-12-07'
 FIXTURES = SCRIPT.parent / 'fixtures' / SCRIPT.stem
-H = 'harness/'
+H = 'piton/'
 STA, TASK, D = H + 'status.md', H + 'tasks/1.md', H + 'tasks/1/'
 CONF, VER, REQ, OUT = D + 'confirmations/1.md', D + 'verification.md', D + 'reviews/1-request.md', D + 'reviews/1-outcome.md'
 SPEC, SCEN, PRD = D + 'specification.md', D + 'scenarios.md', D + 'prd.md'
@@ -290,7 +290,7 @@ BLOCK = [
     ('F9', '总览里同编号两行', lambda: edit((STA, '\n', '\n| 1 | 新功能 | 已交付 | [重复](tasks/1.md) |\n')), '应唯一'),
     ('F9', '缺必填栏目', lambda: edit((TASK, '例外登记 = 无\n', '')), '缺必填栏目「例外登记」'),
     ('F9', '模板占位没填', lambda: edit((TASK, '读客户表并生成提醒文本', '<实际改动>')), '占位'),
-    ('F9', '总览链接指向另一任务的记录', lambda: edit((STA, 'tasks/1.md', 'tasks/2.md')), '应指向 harness/tasks/1.md'),
+    ('F9', '总览链接指向另一任务的记录', lambda: edit((STA, 'tasks/1.md', 'tasks/2.md')), '应指向 piton/tasks/1.md'),
     ('F9', '没有 status.md', lambda: {k: v for k, v in base().items() if k != STA}, 'status.md 不存在'),
     ('F10', '总览状态与记录不一致', lambda: edit((STA, '| 新功能 | 已交付 |', '| 新功能 | 进行中 |')), '总览状态'),
     ('F10', '状态不在状态表内', lambda: edit((TASK, '当前状态 = 已交付', '当前状态 = 差不多了')), '不在状态表内'),
@@ -315,7 +315,7 @@ BLOCK = [
     ('F7', '没有链接行为场景', lambda: edit((CONF, '- [行为场景](../scenarios.md)，c1\n', '')), '没有链接到本次行为场景'),
     ('F7', '规格链接打不开', lambda: edit((CONF, '../specification.md', '../none.md')), '打不开'),
     ('F7', '规格不在本任务目录', lambda: dict(edit((CONF, '../specification.md', '../../2/specification.md')),
-                                              **{H + 'tasks/2/specification.md': '材料版本 = s1\n规格变更 = 增量\n'}), '不在 harness/tasks/1/ 下'),
+                                              **{H + 'tasks/2/specification.md': '材料版本 = s1\n规格变更 = 增量\n'}), '不在 piton/tasks/1/ 下'),
     ('F7', '已交付但没有新功能确认记录', lambda: edit((CONF, '当前关口 = 新功能实现前确认', '当前关口 = 其他确认')), '没有当前关口为'),
     ('F7', '目标缺材料版本', lambda: edit((SCEN, '材料版本 = c1\n', '')), '缺「材料版本」'),
     ('F7', '只引用带版本的 PRD 仍缺规格增量', prd_only, '没有链接到本次规格增量'),
@@ -442,7 +442,7 @@ class FeatureRecordChecks(unittest.TestCase):
                 with redirect_stdout(output):
                     code = cfr.main([str(case), '--today', TODAY])
                 self.assertEqual(code, 1, output.getvalue())
-                self.assertIn(f'任务 1 状态是「{state}」，仍有待确认的关口：harness/tasks/1/confirmations/1.md',
+                self.assertIn(f'任务 1 状态是「{state}」，仍有待确认的关口：piton/tasks/1/confirmations/1.md',
                               section(output.getvalue(), 'F12'))
 
     def test_f12_accepts_answered_multi_question_feature_gate(self):
@@ -533,14 +533,14 @@ class FeatureRecordChecks(unittest.TestCase):
                       '[验证记录](1/verification.md) 和[辅助记录](1/missing.md)'))
         code, failed, out = run(files)
         self.assertEqual((code, failed), (1, {'F11'}), out)
-        message = 'harness/tasks/1.md 的「验证结果」：链接 1/missing.md 打不开'
+        message = 'piton/tasks/1.md 的「验证结果」：链接 1/missing.md 打不开'
         self.assertEqual(section(out, 'F11').count(message), 1, out)
 
     def test_b7_small_loop_reports_the_broken_entry_link(self):
         files = edit((TASK, '主线目标与当前小目标\n', '主线目标与当前小目标 = [闭环](1/missing.md)\n'))
         code, failed, out = run(files)
         self.assertEqual((code, failed), (1, {'F21'}), out)
-        self.assertIn('harness/tasks/1.md 的「主线目标与当前小目标」：链接 1/missing.md 打不开', section(out, 'F21'))
+        self.assertIn('piton/tasks/1.md 的「主线目标与当前小目标」：链接 1/missing.md 打不开', section(out, 'F21'))
 
     def test_a1_single_line_delivery_check_reports_absence(self):
         for value in ('收尾节\n- 交付检查记录：当前档位 = 小改动\n',
@@ -613,7 +613,7 @@ class FeatureRecordChecks(unittest.TestCase):
         for name, files in {
             '空任务目录': {STA: STATUS, H + 'tasks/.keep': ''},
             '任务文件是二进制': {STA: STATUS, TASK: ''},
-            '没有 harness': {'readme.txt': 'x\n'},
+            '没有 piton': {'readme.txt': 'x\n'},
         }.items():
             with self.subTest(name):
                 code, _, out = run(files)
@@ -648,7 +648,7 @@ class FeatureRecordChecks(unittest.TestCase):
             del locale['field'][key]
         del locale['gate']
         files = base()
-        files['harness/locales/zh.json'] = json.dumps(locale, ensure_ascii=False)
+        files['piton/locales/zh.json'] = json.dumps(locale, ensure_ascii=False)
         code, failed, out = run(files)
         self.assertEqual((code, failed), (0, set()), out)
         self.assertTrue(out.startswith('提示｜项目 locale '), out)

@@ -1,8 +1,14 @@
-# harness-sop-kit
+<p align="center">
+  <img src="docs/assets/piton-logo.png" alt="piton — hand-drawn climbing piton logo" width="260" />
+</p>
+
+# piton
+
+> 岩钉（piton）——攀岩时每爬一段先打下可靠的保护点。让 AI 跑得快，但关键关口绝不脱手。
 
 这套规则帮一个人借助 AI 把想法整理成需求，再开发和交付。没有产品或开发经验也能用，AI 会调整问法，项目决定始终由你做出。
 
-> **状态：v0.x 预发布。** 详见[项目状态](#项目状态)。
+> **状态：v0.2.0。** 详见[项目状态](#项目状态)与 [CHANGELOG](CHANGELOG.md)。
 
 ## 它能帮你做什么
 
@@ -30,7 +36,7 @@
 
 各范式页共用[尾款提醒的事实表和时间线](zh/demo/balance-reminder.md)。
 
-独立配套项目 `harness-sop-kit-demo` 是可运行的尾款提醒示例，使用 React + Vite + TypeScript + Zustand + React Hook Form + Zod。它走完新项目、新功能（独立评审发现问题并复核修复）和小改动，演示最小项目门禁脚本（C6、C7、C9、C10、F2），并通过本仓库的小改动、新功能、需求前半段三条记录检查。
+独立配套的尾款提醒示例项目是可运行的完整样板，使用 React + Vite + TypeScript + Zustand + React Hook Form + Zod。它走完新项目、新功能（独立评审发现问题并复核修复）和小改动，演示最小项目门禁脚本（C6、C7、C9、C10、F2），并通过本仓库的小改动、新功能、需求前半段三条记录检查。
 
 ## 设计思路：道、法、术、器
 
@@ -63,29 +69,39 @@ python3 -B tooling/install.py --lang zh <项目目录>
 python3 -B tooling/install.py --lang zh --profiles react,nodejs <项目目录>
 # 尚未选型或需离线全量查阅时：
 python3 -B tooling/install.py --lang zh --profiles all <项目目录>
+# 套件升级后安全同步只读规则与模板（绝不覆盖 status.md 及本地改过的文件）：
+python3 -B tooling/install.py --lang zh --upgrade <项目目录>
 ```
 
-安装器创建 `harness/tasks/`，从 `templates/zh/` 安装四档模板、入口模板（含四档速查、按阶段路由表和常用检查命令）与任务总览，并复制中文 locale、宪法、流程和范式到 `harness/`；默认不复制无关技术栈的能力条目，按需通过 `--profiles` 补装。已存在的文件会列出并跳过。若项目会将根目录打入发布产物（如微信小程序），接入前须在构建/打包配置中排除 `harness/`（如 `project.config.json` 的 `packOptions.ignore`）。
+安装器创建 `piton/tasks/`，从 `templates/zh/` 安装四档模板、入口模板（含四档速查、按阶段路由表和常用检查命令）与任务总览，并在 `piton/.piton-manifest.json` 记录只读层校验和以支持后续 `--upgrade` 安全升级；默认不复制无关技术栈的能力条目，按需通过 `--profiles` 补装。已存在的文件会列出并跳过。若项目会将根目录打入发布产物（如微信小程序），接入前须在构建/打包配置中排除 `piton/`（如 `project.config.json` 的 `packOptions.ignore`）。
 
-1. 在项目的 AI 入口文件中指向 `harness/constitution/constitution.md`，也可按需将 `harness/templates/AGENTS.md` 复制到项目根目录。项目若已有根目录 `AGENTS.md`（如 Next.js 脚手架），把指向 `harness/` 的指引合并进去，保留原有内容。
-2. 从 `harness/templates/` 选对应档位的任务模板，保存为 `harness/tasks/<编号>.md`，并更新 `harness/status.md`。编号用纯数字，填实际证据，并将链接占位换成记录所在位置能访问的相对路径。随进度添加确认、送审和交付等材料的链接。
-3. 新功能的规格和行为场景分别存为 `harness/tasks/<编号>/specification.md` 和 `harness/tasks/<编号>/scenarios.md`。实现前确认放在同一任务目录的 `confirmations/` 下。
-4. 新项目在 `harness/tasks/` 占一个编号任务。档位、意图与边界、关键技术决策三处确认分别存为 `harness/tasks/<编号>/confirmations/` 下的 `tier.md`、`intent.md`、`tech.md`。`harness/project.md` 放经验判断和 `需求文档 =` 相对链接，项目总览存为 `harness/overview.md`。登记独立需求后，可把 `harness/templates/project/traceability.md` 复制为 `harness/traceability.md`，填写时参照[编号与追溯范式](zh/paradigms/identifiers-and-traceability.md)。
+1. 在项目的 AI 入口文件中指向 `piton/constitution/constitution.md`，也可按需将 `piton/templates/AGENTS.md` 复制到项目根目录。项目若已有根目录 `AGENTS.md`（如 Next.js 脚手架），把指向 `piton/` 的指引合并进去，保留原有内容。
+2. 从 `piton/templates/` 选对应档位的任务模板，保存为 `piton/tasks/<编号>.md`，并更新 `piton/status.md`。编号用纯数字，填实际证据，并将链接占位换成记录所在位置能访问的相对路径。随进度添加确认、送审和交付等材料的链接。
+3. 新功能的规格和行为场景分别存为 `piton/tasks/<编号>/specification.md` 和 `piton/tasks/<编号>/scenarios.md`。实现前确认放在同一任务目录的 `confirmations/` 下。
+4. 新项目在 `piton/tasks/` 占一个编号任务。档位、意图与边界、关键技术决策三处确认分别存为 `piton/tasks/<编号>/confirmations/` 下的 `tier.md`、`intent.md`、`tech.md`。`piton/project.md` 放经验判断和 `需求文档 =` 相对链接，项目总览存为 `piton/overview.md`。登记独立需求后，可把 `piton/templates/project/traceability.md` 复制为 `piton/traceability.md`，填写时参照[编号与追溯范式](zh/paradigms/identifiers-and-traceability.md)。
 
 `zh/profiles/` 提供选型能力条目。项目自动门禁（C6–C12、F2 风险信号）由项目自己的 CI 或 hook 提供。
 
-### 导出为标准 Agent Skill
+### 作为标准 Agent Skill 安装（Skill 市场 / 本地导出）
 
-如需将本套件打包为符合 [agentskills.io](https://agentskills.io/specification) 规范的自包含 Skill 目录（含 `SKILL.md`、`scripts/`、`references/`、`assets/`，零绝对路径，可在任意兼容宿主中独立安装与校验）：
+本仓库在 `skills/piton/` 维护与主仓源码字节级一致的标准 [agentskills.io](https://agentskills.io/specification) 自包含 Skill（含 `SKILL.md`、`scripts/`、`references/`、`assets/`，零绝对路径，由 CI 校验零漂移）：
 
 ```sh
+# 方式一：通过 Skill 市场 / CLI 一键安装（发布至 GitHub 后）
+npx skills add daodaolee/piton
+
+# 方式二：从本地仓库导出到本机全局 Skill 目录
 export PYTHONDONTWRITEBYTECODE=1
-python3 -B tooling/export_skill.py --lang zh ~/.agents/skills/harness-sop --force
+python3 -B tooling/export_skill.py --lang zh ~/.agents/skills/piton --force
+# 校验已导出目录是否与主仓源码保持一致（防漂移）：
+python3 -B tooling/export_skill.py --lang zh --check ~/.agents/skills/piton
+# 构建对外发布归档（tar.gz + zip + sha256，不自动 git tag / push）：
+python3 -B maintenance/release.py --lang zh --tag v$(cat VERSION)
 ```
 
 ## 给 AI：读什么，不读什么
 
-先读宪法，再按当前阶段选读范式的「必填栏目」和「最小示例」。下表路径对应本仓库，复制进项目的流程和范式在 `harness/` 下查阅。
+先读宪法，再按当前阶段选读范式的「必填栏目」和「最小示例」。下表路径对应本仓库，复制进项目的流程和范式在 `piton/` 下查阅。
 
 | 阶段 | 读 |
 |---|---|
@@ -103,7 +119,9 @@ python3 -B tooling/export_skill.py --lang zh ~/.agents/skills/harness-sop --forc
 
 ```
 AGENTS.md                本仓库维护入口（面向维护本仓的 AI）
-docs/                    架构双产线说明与维护交付规范
+VERSION / CHANGELOG.md   统一版本源与对外变更日志
+docs/                    架构双产线说明、维护交付规范与品牌 Logo
+skills/piton/            同步的标准 Agent Skill 发布目录（供 Skill 市场直装）
 zh/
   constitution/          L0 正文
   flow/                  L1 流程
@@ -111,6 +129,8 @@ zh/
   demo/                  尾款提醒示例
   profiles/              14 项能力条目及索引
 maintenance/
+  verify.py / release.py 一键全量自检与对外发布打包脚本
+  field-notes.md         真实项目实战使用与判定回溯台账
   constitution/          宪法生成器、场景和维护记录
   flow/                  流程校验、场景与追溯表
   paradigms/             范式校验、场景与页清单
@@ -161,11 +181,18 @@ python3 -B tooling/check_discovery_records.py <项目目录> \
   --decision <对象> <决策相对路径>
 ```
 
-默认依次读取项目的 `harness/locales/zh.json` 和 `locales/zh.json`。两处都没有中文配置时，按相同目录顺序选用第一个仅含一份 JSON 配置的目录，也可用 `--locale` 指定文件。缺键优先用套件自带的同名配置补齐，否则使用套件的中文配置。
+默认依次读取项目的 `piton/locales/zh.json` 和 `locales/zh.json`。两处都没有中文配置时，按相同目录顺序选用第一个仅含一份 JSON 配置的目录，也可用 `--locale` 指定文件。缺键优先用套件自带的同名配置补齐，否则使用套件的中文配置。
 
 ## 校验
 
-校验只用 Python 标准库，在仓库根目录运行。
+校验只用 Python 标准库，在仓库根目录一键运行（串联 6 项基线校验、版本号一致性、超期能力条目提醒及字节码残留检测）：
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1
+python3 -B maintenance/verify.py --max-age-days 90
+```
+
+分项排查命令：
 
 ```sh
 export PYTHONDONTWRITEBYTECODE=1

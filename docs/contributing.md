@@ -1,6 +1,6 @@
 # 维护与交付规范
 
-本文规定如何修订 `harness-sop-kit` 各层内容、验证改动以及导出对外交付的 Agent Skill 产物。
+本文规定如何修订 `piton` 各层内容、验证改动以及导出对外交付的 Agent Skill 产物。
 
 ## 1. 修订原则与顺序
 
@@ -12,7 +12,14 @@
 
 ## 2. 本地校验清单（合入前必跑）
 
-在仓库根目录执行（全程禁止写入 `.pyc`）：
+在仓库根目录执行一键校验（串联全量 6 项校验、版本号一致性、超期能力条目提醒及字节码残留检测）：
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1
+python3 -B maintenance/verify.py --max-age-days 90
+```
+
+如需分项排查，也可分别运行：
 
 ```sh
 export PYTHONDONTWRITEBYTECODE=1
@@ -25,18 +32,25 @@ python3 -B -m unittest discover -s tooling -p 'test_*.py'
 find . -name '__pycache__' -o -name '*.pyc'
 ```
 
-全部命令退出码为 `0` 且最后一条输出为空，才可提交与合并。
+全部命令退出码为 `0` 且无 `.pyc` 残留，才可提交与合并。
 
-## 3. 导出与更新标准 Agent Skill
+## 3. 导出、业务项目升级与对外发布
 
-本仓与对外 Skill 共享同一源码源，改动规则、模板或脚本后，用导出脚本刷新目标 Skill 目录：
+本仓与对外 Skill 共享同一源码源，版本号统一维护在根目录 `VERSION`（与 `templates/skill/zh/SKILL.md` 联动校验）：
 
 ```sh
 export PYTHONDONTWRITEBYTECODE=1
-python3 -B tooling/export_skill.py --lang zh ~/.agents/skills/harness-sop --force
+# 同步仓库内 Skill 市场目录（禁止手改，修改源码后执行并由 verify.py 检查零漂移）：
+python3 -B tooling/export_skill.py --lang zh skills/piton --force
+# 刷新本机标准 Agent Skill 目录：
+python3 -B tooling/export_skill.py --lang zh ~/.agents/skills/piton --force
+# 已有业务项目安全升级只读规则与模板（绝不覆盖 status.md 及本地已修改文件）：
+python3 -B tooling/install.py --lang zh --upgrade <项目目录>
+# 构建对外发布归档（tar.gz + zip + sha256，不自动 git tag / push）：
+python3 -B maintenance/release.py --lang zh --tag v$(cat VERSION)
 ```
 
-导出产物符合 `agentskills.io/specification`（含 `SKILL.md`、`scripts/`、`references/`、`assets/`），并由 `tooling/test_export_skill.py` 自动校验元数据、相对链接完整性、零硬编码绝对路径以及脱离主仓后的独立安装与检查能力。
+导出产物符合 `agentskills.io/specification`（含 `SKILL.md`、`scripts/`、`references/`、`assets/`），并由 `tooling/test_export_skill.py` 自动校验元数据、相对链接完整性、派生入口不变量、零硬编码绝对路径以及脱离主仓后的独立安装与检查能力。实战使用中的有效经验、误报与漏检统一记录在 `maintenance/field-notes.md`，作为后续修订或删减规则的证据。
 
 ## 4. 多语言扩展约定（预留）
 

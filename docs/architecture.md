@@ -1,6 +1,6 @@
 # 架构与双产线说明
 
-本文说明 `harness-sop-kit` 如何以**单一源码源**同时承载「自身维护系统」与「两条对外交付产线」。
+本文说明 `piton`（岩钉）如何以**单一源码源**同时承载「自身维护系统」与「两条对外交付产线」。
 
 ## 1. 四层内容架构（L0–L3）
 
@@ -13,9 +13,9 @@
 
 | 维度 | 留在主仓（不对外安装） | 业务项目安装包（`tooling/install.py`） | 标准 Agent Skill 包（`tooling/export_skill.py`） |
 |---|---|---|---|
-| **目标对象** | 套件维护者与贡献者 | 单个业务代码仓库的 `<项目>/harness/` | 任意支持 `agentskills.io` 规范的 AI Agent 宿主 |
+| **目标对象** | 套件维护者与贡献者 | 单个业务代码仓库的 `<项目>/piton/` | 任意支持 `agentskills.io` 规范的 AI Agent 宿主（仓库内同步于 `skills/piton/`） |
 | **包含内容** | `maintenance/`（317 条场景、生成器与 4 套校验）、`decisions.md`、`zh/demo/`、`docs/`、`tooling/fixtures/`、`tooling/test_*.py`、`tooling/coverage.md` | 核心 45 文件（L0/L1/L2 + 四档模板 + `status.md` + `locales/zh.json`），能力条目通过 `--profiles` 按需补装 | 完整自包含目录：`SKILL.md`、`scripts/`（安装与检查脚本）、`references/`（L0/L1/L2/能力条目/防坑速查）、`assets/`（模板与 locale） |
-| **路径耦合** | 仓库内相对路径 | 项目内 `harness/...` 相对路径 | 零绝对路径，脚本自动识别 `assets/` 与 `references/` 同级布局 |
+| **路径耦合** | 仓库内相对路径 | 项目内 `piton/...` 相对路径 | 零绝对路径，脚本自动识别 `assets/` 与 `references/` 同级布局 |
 
 ## 3. 脚本双布局兼容机制
 

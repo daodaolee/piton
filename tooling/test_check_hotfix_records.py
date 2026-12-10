@@ -27,7 +27,7 @@ else:
 SCRIPT = Path(__file__).with_name('check_hotfix_records.py')
 FIXTURES = Path(__file__).with_name('fixtures') / 'check_hotfix_records'
 TODAY = '2026-12-07'
-H = 'harness/'
+H = 'piton/'
 STA, TASK, D = H + 'status.md', H + 'tasks/4.md', H + 'tasks/4/'
 INC, VER, CONF = D + 'incident.md', D + 'verification.md', D + 'confirmations/1.md'
 EVIDENCE = D + 'evidence/'
@@ -287,7 +287,7 @@ class HotfixRecordChecks(unittest.TestCase):
         with redirect_stdout(output):
             code = chk.main([str(FIXTURES / 'bad-f12-partial-hotfix-delivered'), '--today', TODAY])
         self.assertEqual(code, 1, output.getvalue())
-        self.assertIn('任务 4 状态是「已交付」，仍有待确认的关口：harness/tasks/4/confirmations/1.md',
+        self.assertIn('任务 4 状态是「已交付」，仍有待确认的关口：piton/tasks/4/confirmations/1.md',
                       section(output.getvalue(), 'F12'))
 
     def test_f12_accepts_answered_delivered_hotfix_gates(self):
@@ -366,7 +366,7 @@ class HotfixRecordChecks(unittest.TestCase):
         files = edit((TASK, '验证结果 = 无', '验证结果 = [验证记录](4/missing.md)'))
         code, failed, out = run(files)
         self.assertEqual((code, failed), (1, {'F11'}), out)
-        self.assertIn('harness/tasks/4.md 的「验证结果」：链接 4/missing.md 打不开', section(out, 'F11'))
+        self.assertIn('piton/tasks/4.md 的「验证结果」：链接 4/missing.md 打不开', section(out, 'F11'))
 
     def test_pass(self):
         for name, build, today in PASS:
@@ -464,7 +464,7 @@ class HotfixRecordChecks(unittest.TestCase):
     def test_missing_input_is_readable_not_traceback(self):
         for name, files in {
             '空任务目录': {STA: STATUS, H + 'tasks/.keep': ''},
-            '没有 harness': {'readme.txt': 'x\n'},
+            '没有 piton': {'readme.txt': 'x\n'},
         }.items():
             with self.subTest(name):
                 code, _, out = run(files)

@@ -20,7 +20,7 @@ else:
 class Context(RecordContext):
     def __init__(self, root, loc, today):
         super().__init__(root.resolve(), loc, today)
-        self.project_path = self.root / 'harness' / loc['path']['project']
+        self.project_path = self.root / 'piton' / loc['path']['project']
         self.project = self.doc(self.project_path, 'F17') if self.project_path.exists() else None
         self.prds = None
         self.decision_docs = {}
@@ -216,7 +216,7 @@ def check_project_overview(ctx):
     F = ctx.F
     prds = {doc['path'] for doc in prd_records(ctx)}
     project_tier = {rec['path'] for rec in ctx.recs.values() if ctx.tier(rec) == ctx.tiers['project']}
-    path = ctx.root / 'harness' / ctx.loc['path']['project_overview']
+    path = ctx.root / 'piton' / ctx.loc['path']['project_overview']
     if not path.exists() and not prds and not project_tier:
         return
     overview = ctx.doc(path, 'F19')
@@ -341,7 +341,7 @@ def trace_endpoint(ctx, matrix, row, id_key, link_key, where):
 def check_trace_links(ctx):
     '''C2：核对矩阵两端的编号与定位，并保留孤儿项处置入口。'''
     F = ctx.F
-    path = ctx.root / 'harness' / ctx.loc['path']['traceability']
+    path = ctx.root / 'piton' / ctx.loc['path']['traceability']
     if not path.exists():
         records = [*prd_records(ctx), *ctx.recs.values()]
         if any(ctx.entries(doc, F['requirements']) for doc in records):
@@ -613,9 +613,9 @@ def check(root, loc, today, *, selections=(), decisions=()):
     ctx = Context(root, loc, today)
     registered = ('project', 'project_overview', 'traceability')
     if not (ctx.recs or selections or decisions
-            or any((ctx.root / 'harness' / loc['path'][key]).exists() for key in registered)
+            or any((ctx.root / 'piton' / loc['path'][key]).exists() for key in registered)
             or ctx.errs['F9']):
-        ctx.err('输入', 'harness/ 下没有项目、任务、总览或追溯记录')
+        ctx.err('输入', 'piton/ 下没有项目、任务、总览或追溯记录')
     check_experience(ctx)
     check_prd(ctx)
     check_project_overview(ctx)

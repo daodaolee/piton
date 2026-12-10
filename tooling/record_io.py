@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 KIT_ROOT = Path(__file__).resolve().parents[1]
+WORKSPACE_DIR = 'piton'
 FIELD = re.compile(r'^(\S[^=]*?)\s*=\s*(.*)$')
 SUB = re.compile(r'^\s+(\S[^=]*?)\s*=\s*(.*)$')
 ANCHOR = re.compile(r'^<a\s+(?:id|name)=["\']([^"\']+)["\']\s*>\s*</a>$')
@@ -185,7 +186,7 @@ def load_locale(root, locale):
     if locale:
         locale_path = Path(locale)
     else:
-        directories = (root / 'harness' / 'locales', root / 'locales')
+        directories = (root / WORKSPACE_DIR / 'locales', root / 'locales')
         candidates = (directory / 'zh.json' for directory in directories)
         locale_path = next((path for path in candidates if path.is_file()), None)
         if locale_path is None:
@@ -287,9 +288,9 @@ def current_tier(rec, loc):
 
 
 def read_tasks(root, names, log_fields):
-    '''读 harness/tasks/<编号>.md，返回 ({编号: 记录}, 问题列表)。'''
+    '''读 piton/tasks/<编号>.md，返回 ({编号: 记录}, 问题列表)。'''
     recs, problems = {}, []
-    tasks = root / 'harness' / 'tasks'
+    tasks = root / WORKSPACE_DIR / 'tasks'
     paths = sorted((p for p in tasks.glob('*.md') if p.stem.isdigit()), key=lambda p: int(p.stem)) if tasks.is_dir() else []
     for path in paths:
         try:
@@ -302,10 +303,10 @@ def read_tasks(root, names, log_fields):
 
 
 def read_status(root):
-    '''读 harness/status.md，返回 (表头, 行, 问题或 None, 原文)。'''
-    path = root / 'harness' / 'status.md'
+    '''读 piton/status.md，返回 (表头, 行, 问题或 None, 原文)。'''
+    path = root / WORKSPACE_DIR / 'status.md'
     if not path.is_file():
-        return [], [], 'harness/status.md 不存在', ''
+        return [], [], 'piton/status.md 不存在', ''
     try:
         text = path.read_bytes().decode('utf-8-sig')
     except (OSError, UnicodeError) as error:

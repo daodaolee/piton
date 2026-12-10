@@ -48,9 +48,9 @@ RECORD = '''任务编号 = 1
 
 def base():
     return {
-        'harness/status.md': STATUS,
-        'harness/tasks/1.md': RECORD,
-        'harness/logs/1.txt': 'ok\n',
+        'piton/status.md': STATUS,
+        'piton/tasks/1.md': RECORD,
+        'piton/logs/1.txt': 'ok\n',
     }
 
 
@@ -60,8 +60,8 @@ def sub(files, path, old, new):
     return files
 
 
-REC = 'harness/tasks/1.md'
-STA = 'harness/status.md'
+REC = 'piton/tasks/1.md'
+STA = 'piton/status.md'
 
 
 def c_f1_empty():
@@ -99,7 +99,7 @@ def dup_row():
 def c_f9_wrong_link():
     files = base()
     files[STA] += '| 2 | 小改动 | 进行中 | [另一任务](tasks/1.md) |\n'
-    files['harness/tasks/2.md'] = RECORD.replace('任务编号 = 1', '任务编号 = 2').replace('当前状态 = 已交付', '当前状态 = 进行中')
+    files['piton/tasks/2.md'] = RECORD.replace('任务编号 = 1', '任务编号 = 2').replace('当前状态 = 已交付', '当前状态 = 进行中')
     return files
 
 
@@ -205,7 +205,7 @@ def p_bom():
 
 def p_non_task_file():
     files = base()
-    files['harness/tasks/notes.md'] = '随手记\n'
+    files['piton/tasks/notes.md'] = '随手记\n'
     return files
 
 
@@ -245,7 +245,7 @@ DEFER = '  状态 = 已延期\n  新到期日 = 2026-12-20\n  延期批准人 = 
 
 def exc(old=None, new=''):
     files = sub(base(), REC, '例外登记 = 无\n', EXC)
-    files['harness/logs/reply.txt'] = 'approved\n'
+    files['piton/logs/reply.txt'] = 'approved\n'
     return sub(files, REC, old, new) if old else files
 
 
@@ -275,13 +275,13 @@ def linked_verification(evidence=LINKED_EVIDENCE):
     files = base()
     start, end = RECORD.index('验证结果\n'), RECORD.index('例外登记 = 无')
     files[REC] = RECORD[:start] + '验证结果 = [验证记录](../evidence/1/verification.md)\n' + RECORD[end:]
-    files['harness/evidence/1/verification.md'] = evidence
+    files['piton/evidence/1/verification.md'] = evidence
     return files
 
 
 def linked_exception():
     files = sub(base(), REC, '例外登记 = 无', '例外登记 = [例外登记](../exceptions/1/register.md)')
-    files['harness/exceptions/1/register.md'] = LINKED_EXCEPTION
+    files['piton/exceptions/1/register.md'] = LINKED_EXCEPTION
     return files
 
 
@@ -304,7 +304,7 @@ def c_f11_linked_dead():
 
 
 def add_task(files, record, tier='小改动'):
-    files['harness/tasks/2.md'] = record.replace('任务编号 = 1', '任务编号 = 2', 1)
+    files['piton/tasks/2.md'] = record.replace('任务编号 = 1', '任务编号 = 2', 1)
     files[STA] += f'| 2 | {tier} | 已交付 | [另一任务](tasks/2.md) |\n'
     return files
 
@@ -327,7 +327,7 @@ def c_f4_repro_counts():
 
 def p_m5_rule_from_basis():
     files = linked_exception()
-    path = 'harness/exceptions/1/register.md'
+    path = 'piton/exceptions/1/register.md'
     sub(files, path, '- 哪条规则 = C6\n  为什么', '- 为什么')
     files[path] += files[path].split('\n', 1)[1] + '\n依据\n哪条规则 = C6\n'
     return files
@@ -335,7 +335,7 @@ def p_m5_rule_from_basis():
 
 def p_f9_chinese_log():
     files = linked_verification()
-    path = 'harness/evidence/1/verification.md'
+    path = 'piton/evidence/1/verification.md'
     sub(files, path, '  输出 = 1 passed', '  输出 = 1 passed\n    <错误> != <正确>')
     return sub(files, path, '  命令 = python3', '  命令 = <参数> python3')
 
@@ -411,7 +411,7 @@ BLOCK = [
     ('M5', '答复链接打不开', lambda: exc('../logs/reply.txt', '../logs/none.txt'), '打不开', '2026-12-09'),
     ('M5', '状态不在取值表内', lambda: exc(ACTIVE, '  状态 = 搁置\n'), '须是', '2026-12-09'),
     ('F1', '档位写成小节，绕过其余检查', c_f1_section_form, '须写成单行'),
-    ('F9', '总览链接指到非任务记录的文件', c_f9_link_not_task, '应指向 harness/tasks/1.md'),
+    ('F9', '总览链接指到非任务记录的文件', c_f9_link_not_task, '应指向 piton/tasks/1.md'),
     ('F10', '补记时间不是真实日期', c_f10_bad_stamp, '应写成'),
     ('F10', '来源写「无」又没有缺失说明', c_f10_source_none, '补记没有'),
     ('F11', '链接含 %00 不崩溃', c_f11_nul_link, '无法解析'),
@@ -424,17 +424,17 @@ BLOCK = [
     ('M5', '不同锚点共享例外入口',
      lambda: shared_entry(linked_exception, '../exceptions/1/register.md'), '任务 1、2'),
     ('M5', '例外入口只有标题',
-     lambda: sub(linked_exception(), 'harness/exceptions/1/register.md', LINKED_EXCEPTION, '例外登记\n'),
+     lambda: sub(linked_exception(), 'piton/exceptions/1/register.md', LINKED_EXCEPTION, '例外登记\n'),
      '确无例外请写成「例外登记 = 无」'),
     ('M5', '例外入口只链接到自身且无条目',
      lambda: sub(base(), REC, '例外登记 = 无', '例外登记 = [登记](1.md#例外登记)'),
      '确无例外请写成「例外登记 = 无」'),
     ('M5', '例外入口缺标题',
-     lambda: sub(linked_exception(), 'harness/exceptions/1/register.md', LINKED_EXCEPTION, '无\n'),
+     lambda: sub(linked_exception(), 'piton/exceptions/1/register.md', LINKED_EXCEPTION, '无\n'),
      '缺「例外登记」'),
     ('M5', '缺条目规则编号时不能读取引用方文件的依据',
      lambda: sub(sub(linked_exception(), REC, '待办\n', '依据\n哪条规则 = C6\n待办\n'),
-                 'harness/exceptions/1/register.md', '- 哪条规则 = C6\n  为什么', '- 为什么'),
+                 'piton/exceptions/1/register.md', '- 哪条规则 = C6\n  为什么', '- 为什么'),
      '缺「哪条规则」'),
     ('F9', '非小改动的验证入口缺三栏之一', c_f9_feature_missing_columns, '缺验证结果栏「已知问题」'),
     ('F4', '最小复现改前与改后数量不等', c_f4_repro_counts, '改前 2 条、改后 1 条'),
@@ -506,7 +506,7 @@ class SmallChangeChecks(unittest.TestCase):
 
     def test_project_locale_is_used(self):
         files = base()
-        files['harness/locales/zh.json'] = '{"field": {}}'
+        files['piton/locales/zh.json'] = '{"field": {}}'
         code, failed, out = run(files)
         self.assertEqual((code, failed), (0, set()), out)
         self.assertTrue(out.startswith('提示｜项目 locale '), out)
@@ -547,7 +547,7 @@ class SmallChangeChecks(unittest.TestCase):
         del locale['field']['repro']
         del locale['yes']
         files = base()
-        files['harness/locales/zh.json'] = json.dumps(locale)
+        files['piton/locales/zh.json'] = json.dumps(locale)
         code, failed, out = run(files)
         self.assertEqual((code, failed), (0, set()), out)
         self.assertTrue(out.startswith('提示｜项目 locale '), out)

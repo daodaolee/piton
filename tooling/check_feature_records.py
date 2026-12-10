@@ -3,7 +3,7 @@
 并含各档共用的索引、状态与验证检查（F9、F10、F11）。
 
 用法：python3 tooling/check_feature_records.py [项目目录] [--locale 文件] [--today YYYY-MM-DD]
-项目目录里读 harness/status.md、harness/tasks/<编号>.md 及其链接到的确认、规格、场景、送审、评审、验证、小闭环记录。
+项目目录里读 piton/status.md、piton/tasks/<编号>.md 及其链接到的确认、规格、场景、送审、评审、验证、小闭环记录。
 栏目名与取值取自 locale。只查有没有、齐不齐、对不对得上、链接能否定位，不判断内容写得好不好。
 按当前状态执行：未走到的确认、送审、结论、交付记录不要求提前填写。
 有歧义的判据按宪法 M1 输出「缺席」，不判通过也不判失败。
@@ -254,7 +254,7 @@ def check_index(ctx):
     '''F9：总览行唯一，链接指向同编号任务，六项必填栏目齐备。'''
     F = ctx.F
     id_col, tier_col, state_col, link_col = F['task_id'], F['overview_tier'], F['status'], F['overview_link']
-    status_file = ctx.root / 'harness' / 'status.md'
+    status_file = ctx.root / 'piton' / 'status.md'
     if ctx.status_problem:
         ctx.err('F9', ctx.status_problem)
     else:
@@ -275,8 +275,8 @@ def check_index(ctx):
             ctx.err('F9', f'任务 {tid} 的总览行：{problem}')
         if not tid.isdigit():
             ctx.err('F9', f'总览里的任务编号「{tid}」应为纯数字')
-        elif targets and targets[0] != (ctx.root / 'harness' / 'tasks' / f'{tid}.md').resolve():
-            ctx.err('F9', f'任务 {tid} 的总览链接应指向 harness/tasks/{tid}.md')
+        elif targets and targets[0] != (ctx.root / 'piton' / 'tasks' / f'{tid}.md').resolve():
+            ctx.err('F9', f'任务 {tid} 的总览链接应指向 piton/tasks/{tid}.md')
         rec = next((r for r in ctx.recs.values() if targets and r['path'] == targets[0]), None)
         if rec is not None:
             actual = rec['fields'].get(id_col) or '无编号'
@@ -501,8 +501,8 @@ def check_material_refs(ctx, rule, where, doc, tid, need_declared=('specificatio
         ctx.locate(tdoc, ref['fragment'], rule, label)
         actual = clean(tdoc['fields'].get(F['material_version'], ''))
         listed = ref['tail']
-        if kind in ('specification', 'scenarios') and target.parent != ctx.root / 'harness' / 'tasks' / tid:
-            ctx.err(rule, f'{label}：{ctx.rel(target)} 不在 harness/tasks/{tid}/ 下')
+        if kind in ('specification', 'scenarios') and target.parent != ctx.root / 'piton' / 'tasks' / tid:
+            ctx.err(rule, f'{label}：{ctx.rel(target)} 不在 piton/tasks/{tid}/ 下')
         if actual:
             if not listed:
                 ctx.err(rule, f'{label}没有写版本，目标「{F["material_version"]}」是 {actual}')
@@ -519,7 +519,7 @@ def check_material_refs(ctx, rule, where, doc, tid, need_declared=('specificatio
 
 def prd_places(ctx, tid):
     '''可作为 F7 材料的 PRD 位置：本任务目录下的 prd.md 或项目级 prd.md。'''
-    name, home = ctx.loc['path']['prd'], ctx.root / 'harness'
+    name, home = ctx.loc['path']['prd'], ctx.root / 'piton'
     return {home / 'tasks' / tid / name, home / name}
 
 
@@ -544,7 +544,7 @@ def check_feature_confirmation(ctx):
             if 'specification' not in kinds:
                 name = paths['specification']
                 ctx.err('F7', f'{where}没有链接到本次{materials["specification"]}（任务目录下的 {name}）')
-                path = ctx.root / 'harness' / 'tasks' / tid / name
+                path = ctx.root / 'piton' / 'tasks' / tid / name
                 spec = ctx.doc(path, 'C12')
                 if spec is not None:
                     check_spec_change(ctx, path, spec)
@@ -1006,7 +1006,7 @@ def check(root, loc, today):
 def main(argv=None):
     parser = argparse.ArgumentParser(description='只读校验新功能档与新项目档的确认、评审、小闭环记录')
     parser.add_argument('project', nargs='?', default='.', help='用户项目目录，默认当前目录')
-    parser.add_argument('--locale', help='locale 文件。默认依次找项目内 harness/locales/zh.json、locales/zh.json，'
+    parser.add_argument('--locale', help='locale 文件。默认依次找项目内 piton/locales/zh.json、locales/zh.json，'
                         '都没有则用套件自带的。缺的键用套件自带的值补上')
     parser.add_argument('--today', help='按这一天判断时间类检查（YYYY-MM-DD），默认取系统日期')
     args = parser.parse_args(argv)

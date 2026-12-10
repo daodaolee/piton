@@ -2,7 +2,7 @@
 '''只读校验紧急修复档的恢复记录与缺项跟踪（F5、F6），并复用新功能档脚本里的索引、状态、验证与关口检查（F9、F10、F11、F12）。
 
 用法：python3 tooling/check_hotfix_records.py [项目目录] [--locale 文件] [--today 日期或时刻]
-项目目录里读 harness/status.md、harness/tasks/<编号>.md 及其链接到的证据、恢复报告（事故记录）。
+项目目录里读 piton/status.md、piton/tasks/<编号>.md 及其链接到的证据、恢复报告（事故记录）。
 栏目名与取值取自 locale。只查有没有、齐不齐、对不对得上、链接能否定位，不判断内容写得好不好。
 按当前状态执行：任务还没走到恢复之后，未写的回滚结果、恢复报告不要求提前填写。
 有歧义的判据按宪法 M1 输出「缺席」，不判通过也不判失败。
@@ -310,7 +310,7 @@ def check(root, loc, today):
 def main(argv=None):
     parser = argparse.ArgumentParser(description='只读校验紧急修复档的恢复记录与缺项跟踪')
     parser.add_argument('project', nargs='?', default='.', help='用户项目目录，默认当前目录')
-    parser.add_argument('--locale', help='locale 文件。默认依次找项目内 harness/locales/zh.json、locales/zh.json，'
+    parser.add_argument('--locale', help='locale 文件。默认依次找项目内 piton/locales/zh.json、locales/zh.json，'
                         '都没有则用套件自带的。缺的键用套件自带的值补上')
     parser.add_argument('--today', help='按这一刻判断缺项是否到期，写 YYYY-MM-DD 或 ISO 8601 时刻（如 2026-12-07T10:00:00+08:00），默认取系统当前时刻')
     args = parser.parse_args(argv)

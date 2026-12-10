@@ -1,5 +1,5 @@
 exit=0
-args=--today 2026-12-07 --selection harness/tasks/1/decisions/1.md --decision 调度入口 harness/tasks/1/decisions/1.md
+args=--today 2026-12-07 --selection piton/tasks/1/decisions/1.md --decision 调度入口 piton/tasks/1/decisions/1.md
 contains=通过｜F17
 contains=通过｜F18
 contains=通过｜F19

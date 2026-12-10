@@ -1,4 +1,4 @@
-> 放在 `harness/tasks/<项目任务号>/confirmations/` 下。按关口分别存为 `tier.md`、`intent.md` 或 `tech.md`，将当前关口设为「档位」「意图与边界」或「关键技术决策」。收到人工答复后再填来源类型及其后的答复字段。
+> 放在 `piton/tasks/<项目任务号>/confirmations/` 下。按关口分别存为 `tier.md`、`intent.md` 或 `tech.md`，将当前关口设为「档位」「意图与边界」或「关键技术决策」。收到人工答复后再填来源类型及其后的答复字段。
 
 当前关口 = 档位
 关口状态 = 待确认
