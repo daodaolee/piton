@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/assets/piton-logo.png" alt="A hand-drawn climbing piton" width="260" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/piton-logo-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/piton-logo.png" />
+    <img src="docs/assets/piton-logo.png" alt="A hand-drawn climbing piton" width="180" />
+  </picture>
 </p>
 
 # piton
@@ -11,6 +15,12 @@ Piton is a workflow and Agent Skill for shipping software with AI. It helps you 
 Piton scales the process to the risk of the work. A small change gets a short record and verification. A new feature gets a confirmed scope, acceptance scenarios, and an independent review. A new project starts by agreeing on its goals and boundaries. An urgent fix prioritizes recovery and captures the evidence afterward.
 
 ## Quick start
+
+**Start with one sentence to your AI.** Paste this into your coding agent if you do not want to run commands by hand:
+
+> Install and follow the `piton` skill from https://github.com/daodaolee/piton (use `piton` for English or `piton-zh` for Simplified Chinese), then assess this project or refine my idea before changing any code.
+
+Once the Skill is installed, trigger it with a single sentence such as *"Use piton to assess this repo before we code"* or *"Use piton for this new feature: ..."*.
 
 **Use Piton as an Agent Skill** with a compatible agent.
 

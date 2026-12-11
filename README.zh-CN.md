@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/assets/piton-logo.png" alt="piton — hand-drawn climbing piton logo" width="260" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/piton-logo-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/piton-logo.png" />
+    <img src="docs/assets/piton-logo.png" alt="piton — hand-drawn climbing piton logo" width="180" />
+  </picture>
 </p>
 
 # piton
@@ -63,6 +67,16 @@ AI 按风险定档并写一句理由。新项目的档位由你确认。
 ## 怎么用
 
 项目安装和升级沿用同一语言。英文版用 `--lang en`，其中的市场 Skill 名为 `piton`。详见[本地化说明](docs/localization.md)。
+
+### 一句话让 AI 开始用
+
+不想手动敲命令时，直接把这句话发给你的 AI：
+
+> 请按 https://github.com/daodaolee/piton 的说明安装并使用 `piton-zh`（简体中文）或 `piton`（英文）Skill，先用它评估当前项目或帮我梳理新想法，未确认前不要直接改代码。
+
+装好 Skill 后，日常只需一句话唤起：*「用 piton 评估一下当前项目再动手」* 或 *「用 piton 跑这个新功能：……」*。
+
+### 手动安装到已有项目
 
 在本仓库根目录运行安装器，指定一个已经存在的项目目录。
 
