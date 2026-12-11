@@ -50,12 +50,12 @@ AI 按风险定档并写一句理由；命中风险类别不得停留在小改�
 
 ## 常用检查命令
 
-在项目根目录运行（将 `PITON_KIT` 设为本机 `piton` 仓库或 Skill 路径）：
+将 `PITON_SCRIPTS` 设为本机 `piton` 仓库的 `tooling/` 或已安装 Skill 的 `scripts/`。在项目根目录运行下列命令。
 
 ```sh
 export PYTHONDONTWRITEBYTECODE=1
-python3 -B "$PITON_KIT/tooling/check_small_change.py" .
-python3 -B "$PITON_KIT/tooling/check_feature_records.py" .
-python3 -B "$PITON_KIT/tooling/check_hotfix_records.py" .
-python3 -B "$PITON_KIT/tooling/check_discovery_records.py" .
+python3 -B "$PITON_SCRIPTS/check_small_change.py" .
+python3 -B "$PITON_SCRIPTS/check_feature_records.py" .
+python3 -B "$PITON_SCRIPTS/check_hotfix_records.py" .
+python3 -B "$PITON_SCRIPTS/check_discovery_records.py" .
 ```

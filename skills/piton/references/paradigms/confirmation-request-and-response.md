@@ -1,75 +1,46 @@
-# 确认请求与答复
-把当前关口的问题、所用材料和逐项答复留在任务记录中。
+# Confirmation requests and replies
 
-## 何时写
+Capture the question and human reply for the current gate (F8, F12–F14). Use also for irreversible actions (C8). Preserve a partial reply and leave unanswered questions pending.
 
-新功能送确认、新项目到各确认点、紧急修复恢复后需补确认，或各档遇到操作授权、规格方向变更及确认材料变更时，按 [F5、F7、F8](../flow/lifecycle.md)、[F12 至 F14](../flow/gates.md)、[M3、C8、C12](../constitution/constitution.md) 记录适用事项。
+## Required fields
 
-## 必填栏目
+- **Current gate** and **Gate status** name this checkpoint and its actual state. For New project, attach the [tier rationale](tier-rationale-and-reassessment.md), [intent and boundaries](project-intent-and-boundaries.md), or [decision record](decision-record.md).
+- **Material version** identifies each document. Put `Material version = v1` in the document and list its link and version in the gate record.
+- **Question** captures individually addressable questions, scope, and delivery impact. Give options and a recommendation when useful. Link unanswered questions directly from Pending decisions in the [task record](task-record.md).
+- Record **Source type**, **Confirmer**, **Confirmed scope**, **Reply link**, and **Original message** per reply. Human reply can clear a gate. Preserve System receipt as evidence only.
+- **Change item** links the original confirmation and applicable reply and states what survives. For wording-only edits, distinguish Approved version and Current wording version. Identify gates that must be repeated for a Direction change under C12.
+- **Backup evidence** links a restorable backup or revision before the authorized operation under C8.
 
-| 栏目 | 要求 | 来源规则 |
-| --- | --- | --- |
-| 当前关口 | 写本次确认点。新项目按实际关口附[档位理由](tier-rationale-and-reassessment.md)、[意图与边界](project-intent-and-boundaries.md)或[关键技术决策](decision-record.md)。 | F1、F8、F12 |
-| 材料版本 | 材料内写「材料版本 = `<材料版本>`」。引用材料时逐份用材料名作链接文字，紧接该份版本，见下方示例。新功能列本次[规格增量](specification-increment.md)与[行为场景](behavior-scenarios.md)，新项目定档列[档位与理由](tier-rationale-and-reassessment.md)。 | F1、F7、F8、F13 |
-| 所问事项 | 保存原问题、所涉范围和交付影响，有选项时附影响及建议，逐项关联答复。「等待项」是所问事项中可定位的未答条目，由[任务记录](task-record.md)顶部的「待决定项」直接指向。 | F12、F13 |
-| 确认人 | 写答复人和身份，与其所答事项对应。 | F13 |
-| 来源类型 | 人的明确答复记「人工答复」，自动消息记「系统回执」。F12 只以人工答复作为关口通过依据。 | F12 |
-| 答复链接 | 指向人的原答复，逐项关联实际答复的事项及其所指材料版本。系统回执的链接留在对应的原消息条目。 | F10、F12、F13 |
-| 获确认的范围 | 逐项写明答复覆盖的行为或决定。答复未覆盖的事项继续保留为等待项。 | F13 |
-| 变更条目 | 材料改版时追加原确认链接、仍适用的部分、变更内容和适用答复链接。发生文字修订时分别写获批版本与现行文字版本，关联原答复和修订记录。需要重办时在此条目标明相关关口。 | F14、C12 |
-| 备份证据 | 涉及 C8 的操作授权时，链接动手前可核对的备份或版本控制证据，须能恢复获批的操作对象。 | C8 |
-
-MUST 例外附[例外登记](exception-register.md)。
-
-## 最小示例
+## Minimal example
 
 ```text
-小林已确认按两期提醒客户，给她的邮件副本仍待确认。
+Current gate = Pre-implementation feature confirmation
+Gate status = Confirmed
 
-当前关口 = 新功能实现前确认
-材料版本
-- [规格增量](<记录位置>)，<规格材料版本（获批时）>
-- [行为场景](<记录位置>)，<场景材料版本>
-当前状态 = 待确认
+## Material version
 
-所问事项（Q1）= 分期尾款是否按首期、末期各提醒一次？客户表新增「期数」「当期到期日」列，旧行按一期。
-确认人 = 小林（项目负责人）
-来源类型 = 人工答复
-答复链接 = [确认按两期提醒](<记录位置>)，对应分期事项及 <规格材料版本（获批时）>、<场景材料版本>
-获确认的范围 = 两期分别提醒，旧行按一期。
+- [Specification increment](specification.md), v1
+- [Behavior scenarios](scenarios.md), v1
 
-变更条目 = 小林在实现中要求提醒同时发她一份，提醒对象由客户扩大到客户和小林。[原确认](<记录位置>)仍覆盖按期提醒客户，[适用答复](<记录位置>)。新增的副本需重新确认，见下方等待项。
-所问事项（Q2）= 提醒是否同时发小林一份？（等待小林选择）只发客户，发信失败时小林不会知道。同时发小林会多一封邮件。建议同时发。
-来源类型 = 系统回执
-原消息 = [请求已送达](<记录位置>)。
+## Question
 
-文字修订 = 提醒邮件里的付款账号改为新卡号，不改行为，无需重新确认。
-获批版本 = <规格材料版本（获批时）>、<场景材料版本>，见原答复。
-现行文字版本 = <规格材料版本（现行）>，见[修订记录](<记录位置>)。
-
-操作授权摘录（11-12 清理旧客户行）：小林同意把已结清的旧客户行移到归档文件，不再参与提醒。
-来源类型 = 人工答复
-答复链接 = [小林批准归档的原答复](<记录位置>)，对象为 <归档批次>。
-备份证据 = [归档前 customers.csv 的版本记录](<记录位置>)，可恢复 <归档批次>。
-
-依据 F7、F12、F13、F14、C8
+<a id="Q1"></a>
+- Q1 Approve generating reminder text for eligible clients in this release?
+  Source type = Human reply
+  Confirmer = Lin (owner)
+  Confirmed scope = Generate text only
+  Reply link = [Lin's reply](evidence/reply.md)
+  Original message = Yes, generate the text only.
 ```
 
-## 检查
+## Checks
 
-- F1 [脚本] 读新项目档位确认链接及[档位与理由](tier-rationale-and-reassessment.md)。[评审] 核对定档事实。
-- F7 [脚本] 读规格增量、行为场景链接及材料版本，与确认记录核对。[评审] 核对时序和范围。
-- F8 [脚本] 读各确认点的材料、答复链接和关联功能任务的项目确认与验证证据入口。[评审] 核对顺序及适用性。
-- F12 [脚本] 读当前关口、所问事项中的等待项、当前状态、来源类型与答复链接。[评审] 核对答复来源及实施时点。
-- F13 [人] 核对所问事项、材料版本和逐项答复的覆盖。
-- F14 [脚本] 读变更条目、原确认与适用答复链接，核对答复所指材料版本。[评审] 核对仍适用的范围及重办顺序。
-- C8 [人] 核对不可逆操作确认。[脚本] 查备份证据。
-- C12 [脚本] 沿材料链接读规格变更标注，供契约与实现一致性检查。[评审] [人] 核对兼容性及方向判断。
+Scripts check resolvable links, scope references, and matching versions (F1, F7, F8, F12, F14). Human confirmation under F13 covers all questions at the gate. Independent review checks timing and applicability. For archiving paid rows, link a restorable copy of the CSV before rewriting it.
 
-## 常见错误
+## Common mistakes
 
-- 发确认请求时省略材料版本、选项和交付影响。（场景 21）
-- 收到一项答复后将其他事项一并记为已确认。（场景 22）
-- 把自动回执记为人工答复。（场景 23）
-- 用新版覆盖原确认，导致旧答复的适用范围无法核对。（场景 24）
-- 只记录不可逆操作的授权，漏记可恢复获批对象的备份证据。（场景 25）
+- Ask for confirmation without versions, options, or delivery effects. (Scenario 21)
+- Mark every question confirmed after receiving an answer to one. (Scenario 22)
+- Record an automatic receipt as a human reply. (Scenario 23)
+- Overwrite the original confirmation and lose the scope of the earlier reply. (Scenario 24)
+- Record authorization for an irreversible action without a backup that restores the approved data. (Scenario 25)

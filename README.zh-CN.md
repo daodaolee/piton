@@ -10,7 +10,7 @@
 
 这套规则帮一个人借助 AI 把想法整理成需求，再开发和交付。没有产品或开发经验也能用，AI 会调整问法，项目决定始终由你做出。
 
-> **状态：v0.2.0。** 详见[项目状态](#项目状态)与 [CHANGELOG](CHANGELOG.md)。
+> **状态：v0.3.0。** 详见[项目状态](#项目状态)与 [CHANGELOG](CHANGELOG.md)。
 
 ## 它能帮你做什么
 
@@ -47,7 +47,7 @@
 | L0 宪法（道） | 适用于需求和开发的约定，由人修订 | [宪法正文](zh/constitution/constitution.md) |
 | L1 流程（法） | 规定各档的步骤、确认和收尾 | [流程](zh/flow/) 5 个文件，F1 到 F22 |
 | L2 范式（术） | 给出各环节的记录写法和示例 | [范式](zh/paradigms/) 18 页 |
-| L3 落地（器） | 安装模板，检查项目记录，提供通用能力索引 | [检查覆盖表](tooling/coverage.md)、[能力索引](zh/profiles/README.md) |
+| L3 落地（器） | 安装模板，检查项目记录，提供通用能力索引 | [检查覆盖表](tooling/coverage.zh-CN.md)、[能力索引](zh/profiles/README.md) |
 
 AI 按风险定档并写一句理由。新项目的档位由你确认。
 
@@ -61,6 +61,8 @@ AI 按风险定档并写一句理由。新项目的档位由你确认。
 规则里的检查标记：`[脚本]` 由工具检查，`[评审]` 由未参与实现的 AI 在新上下文检查，`[人]` 由你核对。检查手段不存在时，记「该检查缺席」。
 
 ## 怎么用
+
+项目安装和升级沿用同一语言。英文版用 `--lang en`，其中的市场 Skill 名为 `piton`。详见[本地化说明](docs/localization.md)。
 
 在本仓库根目录运行安装器，指定一个已经存在的项目目录。
 
@@ -86,17 +88,17 @@ python3 -B tooling/install.py --lang zh --upgrade <项目目录>
 
 ### 作为标准 Agent Skill 安装（Skill 市场 / 本地导出）
 
-本仓库在 `skills/piton/` 维护与主仓源码字节级一致的标准 [agentskills.io](https://agentskills.io/specification) 自包含 Skill（含 `SKILL.md`、`scripts/`、`references/`、`assets/`，零绝对路径，由 CI 校验零漂移）：
+本仓库在 `skills/piton-zh/` 维护与主仓源码字节级一致的标准 [agentskills.io](https://agentskills.io/specification) 自包含 Skill（含 `SKILL.md`、`scripts/`、`references/`、`assets/`，零绝对路径，由 CI 校验零漂移）：
 
 ```sh
 # 方式一：通过 Skill CLI 安装
-npx skills add daodaolee/piton
+npx skills add daodaolee/piton --skill piton-zh
 
 # 方式二：从本地仓库导出到本机全局 Skill 目录
 export PYTHONDONTWRITEBYTECODE=1
-python3 -B tooling/export_skill.py --lang zh ~/.agents/skills/piton --force
+python3 -B tooling/export_skill.py --lang zh ~/.agents/skills/piton-zh --force
 # 校验已导出目录是否与主仓源码保持一致（防漂移）：
-python3 -B tooling/export_skill.py --lang zh --check ~/.agents/skills/piton
+python3 -B tooling/export_skill.py --lang zh --check ~/.agents/skills/piton-zh
 # 构建对外发布归档（tar.gz + zip + sha256，不自动 git tag / push）：
 python3 -B maintenance/release.py --lang zh --tag v$(cat VERSION)
 ```
@@ -123,7 +125,7 @@ python3 -B maintenance/release.py --lang zh --tag v$(cat VERSION)
 AGENTS.md                本仓库维护入口（面向维护本仓的 AI）
 VERSION / CHANGELOG.md   统一版本源与对外变更日志
 docs/                    架构双产线说明、维护交付规范与品牌 Logo
-skills/piton/            同步的标准 Agent Skill 发布目录（供 Skill 市场直装）
+skills/piton-zh/            同步的标准 Agent Skill 发布目录（供 Skill 市场直装）
 zh/
   constitution/          L0 正文
   flow/                  L1 流程
@@ -159,7 +161,7 @@ decisions.md             决策日志
 已知局限
 
 - 紧急修复（F5、F6）尚未在真实线上故障中试跑。
-- 各项记录检查、项目门禁与未覆盖项见 [检查覆盖表](tooling/coverage.md)。
+- 各项记录检查、项目门禁与未覆盖项见 [检查覆盖表](tooling/coverage.zh-CN.md)。
 - 24 小时的事故追补期限、风险信号路径、档位判据松紧都是暂定值。
 - L1 待处理的问题见 `decisions.md`，包括同一任务同时处于「待补」和「待确认」时的记录写法。
 

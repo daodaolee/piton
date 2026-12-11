@@ -1,45 +1,34 @@
-# 项目总览
-给用户一屏「我要什么、我缺什么、怎么办」。它写的是项目整体，每个任务一行的进展索引见[状态总览](status-overview.md)。
+# Project overview
 
-## 何时写
+Keep a one-screen update for the user in New project and PRD-led work. Present it at confirmation points and on request (F19).
 
-新项目或按 F18 写了需求文档的任务开始时写，每个确认点前和用户询问时呈现，内容变化时更新（[F19](../flow/discovery.md)、[F10](../flow/record.md)）。
+## Required fields
 
-## 必填栏目
+- **What I want** states the goal, success criteria, and links the [PRD](product-requirements.md).
+- **What I need** lists open questions and missing information, access, skills, or resources. Give a proposed way to close each gap, its cost, and who will do it. Keep **Pending decisions** consistent with the [task record](task-record.md).
+- **How to proceed** states the current approach, chosen option, alternative costs, and smallest next step.
+- **Awaiting your decision** identifies human decisions and distinguishes any independent reversible work already in progress under F12. Link [status](status-overview.md) for detail.
 
-| 栏目 | 要求 | 来源规则 |
-| --- | --- | --- |
-| 我要什么 | 写目标和成功标准，链接[需求文档](product-requirements.md)。 | F19 |
-| 我缺什么 | 逐条写未决问题，以及缺少的信息、权限、技能或资源。每条写建议补法、代价和由谁办，其中等用户决定的条目与[任务记录](task-record.md)的待决定项一致。 | F19、F10 |
-| 怎么办 | 写当前思路、已选方案及备选的代价、改动面最小的下一步。 | F19 |
-| 等你决定 | 写等用户答复的事项，另列已先行的可逆事项。 | F19、F12 |
-| 任务进展 | 链接[状态总览](status-overview.md)，不复述。 | F19 |
-
-## 最小示例
+## Minimal example
 
 ```text
-现在等你选发信邮箱，选定后在本机设置授权。生成提醒文本不受影响，先做着。
+What I want = [Email reminders for outstanding balances](prd.md). Verify the eligible rows against the send log.
 
-我要什么 = 到期前一天自动提醒没付尾款的客户，已付款的不再提醒。见[需求文档](<记录位置>)
-我缺什么
-- 发信邮箱：用哪一个，等你决定，见[待决定项](<记录位置>)。建议先用你现有的邮箱，不另申请服务，被限速再换。
-- 发信授权：选定邮箱后由你在本机设置，不发给我。设置前我只能生成提醒文本。
-怎么办 = 先做不发真实邮件的版本，只生成提醒文本给你看，你确认后再接真实发送。备选是直接发送，代价是发错无法撤回。
-等你决定 = 发信邮箱。已先行：生成提醒文本，可随时删除。
-任务进展 = [状态总览](<记录位置>)
+## What I need
 
-依据 F10、F12、F19
+- Pending decisions = [Choose the sending address](tasks/1/confirmations/intent.md#Q1)
+- Lin can use her existing business address if the provider permits it.
+
+How to proceed = Start with local text generation from the CSV. A database would add upkeep for one editor.
 ```
 
-## 检查
+## Checks
 
-- F19 [脚本] 读三部分是否非空、「我缺什么」与待决定项是否一致、是否链接需求文档。[评审] 核对缺口是否完整、建议是否可办、下一步改动面是否最小。
-- F10 [脚本] 核对内容变化后随记录同步。
-- F12 [脚本] 读等待项与总览状态是否一致。
+Scripts check nonempty sections, the PRD link, and agreement with the task's pending decisions. Review that the gaps, proposed solutions, and next step reflect actual progress.
 
-## 常见错误
+## Common mistakes
 
-- 用任务索引代替项目总览。（场景 69）
-- 只列缺口，漏掉补法和代价。（场景 70）
-- 总览遗漏任务记录中的待决定项。（场景 71）
-- 把每天的进展流水写入总览。（场景 72）
+- Use the task index as the project overview. (Scenario 69)
+- List gaps without proposed remedies and their costs. (Scenario 70)
+- Omit a pending decision recorded in the task. (Scenario 71)
+- Turn the overview into a daily progress log. (Scenario 72)

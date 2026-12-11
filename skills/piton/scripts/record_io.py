@@ -7,13 +7,18 @@ from itertools import chain
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+if __package__:
+    from .messages import tr, use_language
+else:
+    from messages import tr, use_language
+
 KIT_ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE_DIR = 'piton'
 FIELD = re.compile(r'^(\S[^=]*?)\s*=\s*(.*)$')
 SUB = re.compile(r'^\s+(\S[^=]*?)\s*=\s*(.*)$')
 ANCHOR = re.compile(r'^<a\s+(?:id|name)=["\']([^"\']+)["\']\s*>\s*</a>$')
-# 模板占位使用含中文的尖括号。
-PLACEHOLDER = re.compile(r'<[^<>\n]*[一-鿿][^<>\n]*>')
+# English placeholders use an explicit marker so HTML and command examples stay valid.
+PLACEHOLDER = re.compile(r'<(?:TODO:[^<>\n]+|[^<>\n]*[一-鿿][^<>\n]*)>')
 LINK = re.compile(r'\[[^\]]*\]\(\s*(?:<([^<>]*)>|([^\s()]+))\s*\)')
 STAMP = re.compile(r'^(\d{4}-\d{2}-\d{2})(?: ([01]\d|2[0-3]):[0-5]\d)?$')
 SEPARATOR = re.compile(r':?-{3,}:?')
@@ -119,24 +124,30 @@ def valid_stamp(value):
     return True
 
 
+def split_link_target(destination, angle_wrapped):
+    if angle_wrapped and destination.startswith('TODO:'):
+        raise ValueError('Template link placeholder')
+    return urlsplit(destination)
+
+
 def link_targets(text, base, root):
     '''返回文本里的相对链接目标与问题；外部链接不核对。'''
     targets, problems = [], []
     for match in LINK.finditer(text):
         dest = unquote((match.group(1) or match.group(2) or '').strip())
         try:
-            parts = urlsplit(dest)
+            parts = split_link_target(dest, match.group(1) is not None)
             if parts.scheme or parts.netloc or not parts.path:
                 continue
             target = (base / parts.path).resolve()
         except (ValueError, OSError):
-            problems.append(f'链接 {dest!r} 无法解析')
+            problems.append(tr('链接 {0} 无法解析', f'{dest!r}'))
             continue
         targets.append(target)
         if root != target and root not in target.parents:
-            problems.append(f'链接 {dest} 指到项目目录之外')
+            problems.append(tr('链接 {0} 指到项目目录之外', dest))
         elif not target.is_file():
-            problems.append(f'链接 {dest} 打不开')
+            problems.append(tr('链接 {0} 打不开', dest))
     return targets, problems
 
 
@@ -156,7 +167,7 @@ def parse_today(value):
 def read_locale(path):
     locale = json.loads(path.read_bytes().decode('utf-8-sig'))
     if not isinstance(locale, dict):
-        raise ValueError('locale 顶层须为 JSON 对象')
+        raise ValueError(tr('locale 顶层须为 JSON 对象'))
     return locale
 
 
@@ -168,7 +179,7 @@ def merge_locale(defaults, project, prefix=''):
         if key not in project:
             missing.append(path)
         elif isinstance(value, dict) != isinstance(project[key], dict):
-            raise ValueError(f'locale 键 {path} 的值类型与套件自带的不一致')
+            raise ValueError(tr('locale 键 {0} 的值类型与套件自带的不一致', path))
         elif isinstance(value, dict):
             merged[key], nested_missing = merge_locale(value, project[key], f'{path}.')
             missing.extend(nested_missing)
@@ -180,14 +191,25 @@ def default_locales_dir():
     return direct if direct.is_dir() else KIT_ROOT / 'assets' / 'locales'
 
 
-def load_locale(root, locale):
-    '''读取并回填语言配置，无法读取时配置返回 None。'''
-    kit_locale_path = default_locales_dir() / 'zh.json'
+def load_locale(root, locale, *, cli=False):
+    """Read a project locale and fill missing keys from its bundled edition."""
+    defaults = default_locales_dir()
+    workspace = root / WORKSPACE_DIR
+    try:
+        manifest = read_locale(workspace / '.piton-manifest.json')
+    except (OSError, UnicodeError, ValueError):
+        manifest = {}
+    installed_lang = manifest.get('lang')
+    fallback_lang = installed_lang if installed_lang in ('en', 'zh') else 'zh'
+    kit_locale_path = defaults / f'{fallback_lang}.json'
+    if installed_lang not in ('en', 'zh') and not kit_locale_path.is_file():
+        fallback_lang = 'en'
+        kit_locale_path = defaults / f'{fallback_lang}.json'
+    directories = (workspace / 'locales', root / 'locales')
     if locale:
         locale_path = Path(locale)
     else:
-        directories = (root / WORKSPACE_DIR / 'locales', root / 'locales')
-        candidates = (directory / 'zh.json' for directory in directories)
+        candidates = (directory / f'{fallback_lang}.json' for directory in directories)
         locale_path = next((path for path in candidates if path.is_file()), None)
         if locale_path is None:
             locale_path = kit_locale_path
@@ -196,20 +218,25 @@ def load_locale(root, locale):
                 if len(matches) == 1:
                     locale_path = matches[0]
                     break
-    matching_kit_locale = kit_locale_path.with_name(locale_path.name)
-    if matching_kit_locale.is_file():
-        kit_locale_path = matching_kit_locale
     missing = []
+    if cli:
+        use_language(locale_path.stem if locale_path.stem in ('en', 'zh') else kit_locale_path.stem)
     try:
         loc = read_locale(locale_path)
+        lang = loc.get('lang')
+        matching_kit_locale = defaults / f'{lang}.json' if lang in ('zh', 'en') else defaults / locale_path.name
+        if lang in ('en', 'zh') or matching_kit_locale.is_file():
+            kit_locale_path = matching_kit_locale
+        if cli:
+            use_language(lang if lang in ('en', 'zh') else kit_locale_path.stem)
         if locale_path.resolve() != kit_locale_path.resolve():
             loc, missing = merge_locale(read_locale(kit_locale_path), loc)
     except (OSError, UnicodeError, ValueError) as error:
-        print(f'失败｜locale {locale_path} 无法读取：{error!r}')
+        print(tr('失败｜locale {0} 无法读取：{1}', locale_path, f'{error!r}'))
         return locale_path, None
     if missing:
-        shown = '、'.join(missing[:5]) + (' 等' if len(missing) > 5 else '')
-        print(f'提示｜项目 locale {locale_path} 缺少 {len(missing)} 个键，已用套件自带的值补上：{shown}')
+        shown = tr('、').join(missing[:5]) + (tr(' 等') if len(missing) > 5 else '')
+        print(tr('提示｜项目 locale {0} 缺少 {1} 个键，已用套件自带的值补上：{2}', locale_path, len(missing), shown))
     return locale_path, loc
 
 
@@ -229,7 +256,7 @@ def entry_refs(text, base, root):
             }
             refs.append(ref)
             try:
-                parts = urlsplit(dest)
+                parts = split_link_target(dest, match.group(1) is not None)
                 if parts.scheme or parts.netloc:
                     ref['kind'] = 'external'
                 elif not parts.path:
@@ -237,15 +264,15 @@ def entry_refs(text, base, root):
                 else:
                     ref.update(target=(base / parts.path).resolve(), fragment=parts.fragment)
             except (ValueError, OSError):
-                ref.update(kind='invalid', problem=f'链接 {dest!r} 无法解析')
+                ref.update(kind='invalid', problem=tr('链接 {0} 无法解析', f'{dest!r}'))
                 continue
             target = ref['target']
             if target is None:
                 continue
             if root != target and root not in target.parents:
-                ref['problem'] = f'链接 {dest} 指到项目目录之外'
+                ref['problem'] = tr('链接 {0} 指到项目目录之外', dest)
             elif not target.is_file():
-                ref['problem'] = f'链接 {dest} 打不开'
+                ref['problem'] = tr('链接 {0} 打不开', dest)
     return refs
 
 
@@ -296,7 +323,7 @@ def read_tasks(root, names, log_fields):
         try:
             text = path.read_bytes().decode('utf-8-sig')
         except (OSError, UnicodeError) as error:
-            problems.append(f'{path} 读取失败：{error}')
+            problems.append(tr('{0} 读取失败：{1}', path, error))
             continue
         recs[path.stem] = dict(path=path.resolve(), **parse_record(text, names, log_fields))
     return recs, problems
@@ -306,10 +333,10 @@ def read_status(root):
     '''读 piton/status.md，返回 (表头, 行, 问题或 None, 原文)。'''
     path = root / WORKSPACE_DIR / 'status.md'
     if not path.is_file():
-        return [], [], 'piton/status.md 不存在', ''
+        return [], [], tr('piton/status.md 不存在'), ''
     try:
         text = path.read_bytes().decode('utf-8-sig')
     except (OSError, UnicodeError) as error:
-        return [], [], f'{path} 读取失败：{error}', ''
+        return [], [], tr('{0} 读取失败：{1}', path, error), ''
     header, rows = parse_table(text)
     return header, rows, None, text

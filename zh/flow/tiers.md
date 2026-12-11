@@ -1,7 +1,7 @@
 # 档位判断
 
 本文规定执行任务的 agent 如何为每项任务选定流程，以及发现新证据后如何调整。
-约束强度与检查标记沿用[宪法](../constitution/constitution.md) M1，F 条默认 MUST，规则证据见 [maintenance/trace.md](../../maintenance/flow/trace.md)。
+约束强度与检查标记沿用[宪法](../constitution/constitution.md) M1，F 条默认 MUST，规则证据见 主仓的 `maintenance/flow/trace.md`。
 
 **F1 按任务定档。** 执行 agent 在实现前按每项任务的目的和实际影响选定流程，并留下一句可复核的理由。
 - 同一请求包含可独立验收的多个目的时，分别建任务并定档；可独立推进的任务走自己的流程。

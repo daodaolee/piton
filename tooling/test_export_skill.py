@@ -27,7 +27,7 @@ class ExportSkillTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(prefix='export-skill-')
         self.addCleanup(temporary.cleanup)
         self.base = Path(temporary.name)
-        self.out = self.base / 'piton'
+        self.out = self.base / 'piton-zh'
 
     def export(self, lang='zh', output=None, force=False, check=False):
         command = [sys.executable, '-B', str(TOOLING / 'export_skill.py'), '--lang', lang]
@@ -45,6 +45,7 @@ class ExportSkillTests(unittest.TestCase):
         (source / 'tooling').mkdir()
         for script in TOOLING.glob('*.py'):
             shutil.copyfile(script, source / 'tooling' / script.name)
+        shutil.copyfile(TOOLING / 'messages.en.json', source / 'tooling/messages.en.json')
         noise = ('templates/zh/feature/.DS_Store', 'zh/flow/.DS_Store', 'zh/profiles/.DS_Store')
         for relative in noise:
             (source / relative).write_bytes(b'Finder metadata')
@@ -82,7 +83,7 @@ class ExportSkillTests(unittest.TestCase):
         self.assertTrue(skill_md.is_file())
         text = skill_md.read_text(encoding='utf-8')
         self.assertTrue(text.startswith('---\n'))
-        self.assertIn('name: piton\n', text)
+        self.assertIn('name: piton-zh\n', text)
         self.assertIn('description:', text)
         self.assertIn('license: MIT\n', text)
         self.assertIn('compatibility:', text)
@@ -115,7 +116,22 @@ class ExportSkillTests(unittest.TestCase):
         self.assertTrue((project / 'piton/constitution/constitution.md').is_file())
         self.assertTrue((project / 'piton/profiles/react.md').is_file())
         self.assertFalse((project / 'piton/profiles/java.md').exists())
-        self.assertTrue((project / 'piton/templates/AGENTS.md').is_file())
+        agents = (project / 'piton/templates/AGENTS.md').read_text(encoding='utf-8')
+        commands = re.findall(r'"\$PITON_SCRIPTS/(check_\w+\.py)"', agents)
+        self.assertEqual(set(commands), {p.name for p in (self.out / 'scripts').glob('check_*.py')})
+        self.assertEqual(len(commands), 4)
+        install_help = subprocess.run(
+            [sys.executable, '-B', str(self.out / 'scripts/install.py'), '--help'],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(install_help.returncode, 0, install_help.stdout + install_help.stderr)
+        self.assertIn('安装或安全升级 Piton', install_help.stdout)
+        help_text = subprocess.run(
+            [sys.executable, '-B', str(self.out / 'scripts/check_small_change.py'), '--help'],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(help_text.returncode, 0, help_text.stdout + help_text.stderr)
+        self.assertIn('只读校验小改动档', help_text.stdout)
         manifest = json.loads((project / 'piton/.piton-manifest.json').read_text(encoding='utf-8'))
         self.assertEqual(manifest['kit_version'], (ROOT / 'VERSION').read_text(encoding='utf-8').strip())
         self.assertEqual(manifest['profiles'], ['react'])
@@ -171,13 +187,19 @@ class ExportSkillTests(unittest.TestCase):
         self.assertEqual(conflict.returncode, 2)
 
     def test_invalid_lang_or_repo_root_is_rejected(self):
-        bad_lang = self.export(lang='en')
+        bad_lang = self.export(lang='invalid')
         self.assertEqual(bad_lang.returncode, 2)
         self.assertFalse(self.out.exists())
 
         bad_root = self.export(output=ROOT, force=True)
         self.assertEqual(bad_root.returncode, 2)
         self.assertIn('根目录', bad_root.stderr)
+
+        wrong_name = self.base / 'piton'
+        rejected = self.export(output=wrong_name)
+        self.assertEqual(rejected.returncode, 2)
+        self.assertIn('piton-zh', rejected.stderr)
+        self.assertFalse(wrong_name.exists())
 
     def test_derived_entrypoints_keep_core_invariants(self):
         """派生入口哨兵校验：确保业务项目模板、Skill 入口与速查未丢失源规则关键不变量。"""

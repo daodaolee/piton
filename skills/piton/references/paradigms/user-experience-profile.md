@@ -1,43 +1,32 @@
-# 用户经验判断
-记下用户的产品经验和开发经验，决定后面怎样提问和解释。
+# User experience assessment
 
-## 何时写
+Adjust discovery questions to what the user knows while keeping decision ownership with the user (F17).
 
-开始需求沟通前写，用户更正或出现新事实时更新，按 [F17](../flow/discovery.md)。记在项目记录靠前处。
+## Required fields
 
-## 必填栏目
+- **Product experience** is Limited when the user cannot yet identify users or problems, Intermediate when they can explain both but have not written a PRD, or Proficient when they can write requirements and acceptance criteria.
+- **Development experience** is Limited when the user has not coded or deployed, Intermediate when they can read or modify scripts without deploying independently, or Proficient when they can debug, test, and deploy.
+- **Assessment basis** links self-reported experience or a specific answer. Ask one concrete question when evidence is weak.
+- State how questions will be asked and when the assessment was shared. **User correction** records the correction, timing, and updated assessment or None.
 
-| 栏目 | 要求 | 来源规则 |
-| --- | --- | --- |
-| 产品经验 | 写「缺乏」「一般」「熟练」之一。缺乏指说不清给谁用、解决什么问题；一般指能说清但没写过需求文档；熟练指能自己写需求和验收标准。 | F17 |
-| 开发经验 | 写「缺乏」「一般」「熟练」之一。缺乏指没写过代码或没部署过；一般指能读懂、改过脚本但没自己部署；熟练指能自己调试、测试和部署。 | F17 |
-| 判断依据 | 写用户自述或对具体问题的答复，附出处链接。 | F17 |
-| 沟通方式 | 写据此采用的提问与解释方式。无论经验高低，决定都由用户做。 | F17 |
-| 已告知用户 | 写向用户说明这条判断的时间和用户的答复链接。 | F17 |
-| 用户更正 | 写更正内容、时间和更新后的判断，没有更正写「无」。 | F17 |
-
-## 最小示例
+## Minimal example
 
 ```text
-小林的产品经验判为一般、开发经验判为缺乏，后续用日常语言逐项提问。
-
-产品经验 = 一般
-开发经验 = 缺乏
-判断依据 = 她说「手头有二十来位客户，但不知道需求文档怎么写」。被问到是否部署过服务时答「没有」。见[首次沟通](<记录位置>)
-已告知用户 = 11-02 用一句话告诉她这个判断，她回复「对」，见[她的答复](<记录位置>)
-沟通方式 = 日常语言，术语首次出现就解释；每次只问一个决定并给建议。
-用户更正 = 无
-
-依据 F17
+Product experience = Intermediate
+Development experience = Limited
+Assessment basis = [Lin's description](evidence/discovery.md). She knows her customers and prices and has never written a PRD or code.
+User correction = None
 ```
 
-## 检查
+Explain the proposed reminder in everyday language and ask when it should be sent before asking about the channel.
 
-- F17 [脚本] 读两个维度的判断、依据和更正入口。[评审] 核对依据来自用户答复、沟通随判断调整、没有替用户做决定。
+## Checks
 
-## 常见错误
+Scripts check both ratings, their basis, and the correction field. Review evidence and whether language changes with experience while gate requirements remain in force.
 
-- 用「新手」概括产品和开发经验。（场景 60）
-- 漏记经验判断的依据。（场景 61）
-- 以用户经验不足为由替用户决定。（场景 62）
-- 用户更正后仍沿用旧判断。（场景 63）
+## Common mistakes
+
+- Use “beginner” as a single rating for product and development experience. (Scenario 60)
+- Omit the basis for the assessment. (Scenario 61)
+- Make the decision on the user's behalf because they have limited experience. (Scenario 62)
+- Continue to use the previous assessment after a correction. (Scenario 63)

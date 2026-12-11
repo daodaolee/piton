@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把四档模板、locale、规则和按需能力条目安装或安全升级到已有项目。"""
+"""Install or upgrade Piton rules, templates, and selected profiles."""
 
 import argparse
 import hashlib
@@ -11,6 +11,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 
+if __package__:
+    from .messages import localized_cli, tr, use_language
+else:
+    from messages import localized_cli, tr, use_language
+
 ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE_DIR = 'piton'
 MANIFEST_NAME = '.piton-manifest.json'
@@ -21,6 +26,10 @@ TIER_EXAMPLES = (
     ('紧急修复', ('recovery-report-and-incident-tracking.md',)),
     ('新项目', ('project-intent-and-boundaries.md', 'confirmation-request-and-response.md')),
 )
+
+
+def available_languages():
+    return tuple(lang for lang in ('en', 'zh') if resolve_layout(lang)[0].is_file())
 
 
 def sha256_bytes(data):
@@ -94,7 +103,7 @@ def source_files(directory):
 def resolve_profiles(spec, profiles_dir, parser):
     value = spec.strip()
     if not value:
-        parser.error('--profiles 不能为空；可用 none、all 或逗号分隔的能力名。')
+        parser.error(tr('--profiles 不能为空；可用 none、all 或逗号分隔的能力名。'))
     if value == 'none':
         return []
     if value == 'all':
@@ -107,9 +116,9 @@ def resolve_profiles(spec, profiles_dir, parser):
     }
     raw_names = [part.strip() for part in value.split(',')]
     if any(not name for name in raw_names):
-        parser.error(f'--profiles 包含空项：{spec}')
+        parser.error(tr('--profiles 包含空项：{0}', spec))
     if any(name in ('none', 'all') for name in raw_names):
-        parser.error('--profiles 的 none/all 不能与具体能力名混用。')
+        parser.error(tr('--profiles 的 none/all 不能与具体能力名混用。'))
 
     selected = []
     seen = set()
@@ -122,7 +131,7 @@ def resolve_profiles(spec, profiles_dir, parser):
             selected.append(available[name])
     if unknown:
         choices = ', '.join(sorted(available))
-        parser.error(f'未知能力条目：{", ".join(unknown)}；可选：{choices}')
+        parser.error(tr('未知能力条目：{0}；可选：{1}', ', '.join(unknown), choices))
     return selected
 
 
@@ -174,35 +183,41 @@ def collect_install_files(lang, profile_files):
     return user_files, managed_files
 
 
+@localized_cli
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--lang', choices=('zh',), required=True)
+    parser = argparse.ArgumentParser(description=tr('安装或安全升级 Piton 规则、模板与能力条目'))
+    parser.add_argument('--lang', choices=available_languages(), required=True)
     parser.add_argument(
         '--profiles',
         default=None,
-        help='要安装的能力条目：none（默认）、all，或逗号分隔的能力名（如 react,nodejs）；升级时省略则沿用已装条目',
+        help=tr('要安装的能力条目：none（默认）、all，或逗号分隔的能力名（如 react,nodejs）；升级时省略则沿用已装条目'),
     )
     parser.add_argument(
         '--upgrade',
         action='store_true',
-        help='安全升级托管的只读规则、模板与 locale；绝不覆盖 status.md 及本地已修改文件',
+        help=tr('安全升级托管的只读规则、模板与 locale；绝不覆盖 status.md 及本地已修改文件'),
     )
     parser.add_argument(
         '--force-upgrade',
         action='store_true',
-        help='配合 --upgrade 使用，强制覆盖本地已修改的托管只读文件（仍绝不覆盖 status.md）',
+        help=tr('配合 --upgrade 使用，强制覆盖本地已修改的托管只读文件（仍绝不覆盖 status.md）'),
     )
-    parser.add_argument('project', type=Path, help='已有项目目录')
+    parser.add_argument('project', type=Path, help=tr('已有项目目录'))
     args = parser.parse_args()
+    use_language(args.lang)
     if args.force_upgrade and not args.upgrade:
-        parser.error('--force-upgrade 须与 --upgrade 同时使用。')
+        parser.error(tr('--force-upgrade 须与 --upgrade 同时使用。'))
     if not args.project.is_dir():
-        parser.error(f'项目目录不存在或不是目录：{args.project}')
+        parser.error(tr('项目目录不存在或不是目录：{0}', args.project))
 
     _, _, content_root = resolve_layout(args.lang)
     profiles_dir = content_root / 'profiles'
     workspace = args.project / WORKSPACE_DIR
     old_manifest = read_manifest(workspace)
+    other_lang = 'zh' if args.lang == 'en' else 'en'
+    if ((old_manifest and old_manifest.get('lang') == other_lang)
+            or (workspace / 'locales' / f'{other_lang}.json').is_file()):
+        parser.error(tr('此项目已使用 {0}。请用 --lang {0} 保留记录格式。', other_lang))
     old_hashes = old_manifest.get('managed_files', {}) if old_manifest and isinstance(old_manifest.get('managed_files'), dict) else {}
 
     if args.profiles is not None:
@@ -227,14 +242,15 @@ def main():
         except FileExistsError:
             if not tasks.is_dir():
                 raise
-            print(f'跳过（已存在） {WORKSPACE_DIR}/tasks/')
+            print(tr('跳过（已存在） {0}/tasks/', WORKSPACE_DIR))
         else:
-            print(f'已创建 {WORKSPACE_DIR}/tasks/')
+            print(tr('已创建 {0}/tasks/', WORKSPACE_DIR))
 
         # 用户数据文件（如 status.md）任何模式下均只创建不覆盖
         for source, relative in user_files:
             copied = copy_if_absent(source, workspace / relative)
-            print(f'{"已安装" if copied else "跳过（已存在）"} {Path(WORKSPACE_DIR) / relative}')
+            action = tr('已安装' if copied else '跳过（已存在）')
+            print(f'{action} {Path(WORKSPACE_DIR) / relative}')
 
         # 托管只读层文件（规则、模板、locale、能力条目）
         for source, relative in managed_files:
@@ -245,7 +261,8 @@ def main():
 
             if not args.upgrade:
                 copied = copy_if_absent(source, destination)
-                print(f'{"已安装" if copied else "跳过（已存在）"} {Path(WORKSPACE_DIR) / relative}')
+                action = tr('已安装' if copied else '跳过（已存在）')
+                print(f'{action} {Path(WORKSPACE_DIR) / relative}')
                 if copied:
                     new_hashes[rel_key] = source_hash
                 elif destination.is_file() and rel_key not in new_hashes:
@@ -256,7 +273,8 @@ def main():
 
             if not lexists(destination):
                 copied = copy_if_absent(source, destination)
-                print(f'{"已安装" if copied else "跳过（已存在）"} {Path(WORKSPACE_DIR) / relative}')
+                action = tr('已安装' if copied else '跳过（已存在）')
+                print(f'{action} {Path(WORKSPACE_DIR) / relative}')
                 if copied:
                     new_hashes[rel_key] = source_hash
                 continue
@@ -264,7 +282,7 @@ def main():
             dest_bytes = destination.read_bytes()
             dest_hash = sha256_bytes(dest_bytes)
             if dest_hash == source_hash:
-                print(f'已是最新 {Path(WORKSPACE_DIR) / relative}')
+                print(tr('已是最新 {0}', Path(WORKSPACE_DIR) / relative))
                 new_hashes[rel_key] = source_hash
                 continue
 
@@ -272,26 +290,26 @@ def main():
             if (recorded_hash is not None and dest_hash == recorded_hash) or args.force_upgrade:
                 atomic_replace(source_bytes, destination)
                 new_hashes[rel_key] = source_hash
-                action = '已强制升级' if (args.force_upgrade and dest_hash != recorded_hash) else '已升级'
+                action = tr('已强制升级') if (args.force_upgrade and dest_hash != recorded_hash) else tr('已升级')
                 print(f'{action} {Path(WORKSPACE_DIR) / relative}')
             else:
                 skipped_modified.append(rel_key)
-                print(f'跳过（本地已修改，保留原文件） {Path(WORKSPACE_DIR) / relative}')
+                print(tr('跳过（本地已修改，保留原文件） {0}', Path(WORKSPACE_DIR) / relative))
 
         existing_profiles = old_manifest.get('profiles', []) if old_manifest and isinstance(old_manifest.get('profiles'), list) else []
         merged_profiles = ['all'] if ('all' in existing_profiles or 'all' in profile_names) else sorted(set(existing_profiles) | set(profile_names))
         write_manifest(workspace, args.lang, merged_profiles, new_hashes)
     except OSError as error:
-        parser.exit(1, f'安装失败：{error}\n')
+        parser.exit(1, tr('安装失败：{0}\n', error))
 
     if skipped_modified:
-        print(f'提示｜有 {len(skipped_modified)} 个托管文件与上次安装不一致已保护跳过；确认备份后可加 --force-upgrade 强制覆盖。')
+        print(tr('提示｜有 {0} 个托管文件与上次安装不一致已保护跳过；确认备份后可加 --force-upgrade 强制覆盖。', len(skipped_modified)))
     for tier, pages in TIER_EXAMPLES:
-        links = '、'.join(f'{WORKSPACE_DIR}/paradigms/{page}#最小示例' for page in pages)
-        print(f'{tier}的记录示例见 {links}')
+        links = tr('、').join(tr('{0}/paradigms/{1}#最小示例', WORKSPACE_DIR, page) for page in pages)
+        print(tr('{0}的记录示例见 {1}', tr(tier), links))
     if not profile_files and not (args.upgrade and merged_profiles):
-        print('未安装能力条目；选型后可按需使用 --profiles <名称,...> 或 --profiles all 补装。')
-    print(f'可按需将 {WORKSPACE_DIR}/templates/AGENTS.md 复制到项目根目录。')
+        print(tr('未安装能力条目；选型后可按需使用 --profiles <名称,...> 或 --profiles all 补装。'))
+    print(tr('可按需将 {0}/templates/AGENTS.md 复制到项目根目录。', WORKSPACE_DIR))
 
 
 if __name__ == '__main__':

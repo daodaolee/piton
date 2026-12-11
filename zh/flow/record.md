@@ -1,7 +1,7 @@
 # 任务留痕
 
 本文规定任务记录如何保存过程与证据，以及状态总览如何索引各任务。
-约束强度与检查标记沿用[宪法](../constitution/constitution.md) M1，F 条默认 MUST，规则证据见 [maintenance/trace.md](../../maintenance/flow/trace.md)。
+约束强度与检查标记沿用[宪法](../constitution/constitution.md) M1，F 条默认 MUST，规则证据见 主仓的 `maintenance/flow/trace.md`。
 
 **F9 每项任务对应一份记录和一条总览。** 执行 agent 建任务时创建任务记录和总览索引，供人复核和接手者定位。
 - 任务记录必含档位与理由、当前状态、做了什么、验证结果、例外登记和待办。验证结果三栏按 C10；确认与评审的材料、答复和证据可从该任务记录查到，具体要求见 F13 至 F16。

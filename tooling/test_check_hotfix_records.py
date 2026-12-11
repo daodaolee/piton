@@ -482,7 +482,7 @@ class HotfixRecordChecks(unittest.TestCase):
     def test_missing_project_directory(self):
         result = subprocess.run([sys.executable, '-B', str(SCRIPT), '/nonexistent/e4-project'], capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(result.returncode, 2)
-        self.assertIn('不存在', result.stdout)
+        self.assertIn('Project directory does not exist', result.stdout)
         self.assertNotIn('Traceback', result.stdout + result.stderr)
 
     def test_today_forms(self):

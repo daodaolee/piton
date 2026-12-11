@@ -1,7 +1,7 @@
 # 各档流程
 
 本文规定各档从开始到收尾需要经过的步骤与可省略的环节。
-约束强度与检查标记沿用[宪法](../constitution/constitution.md) M1，F 条默认 MUST，规则证据见 [maintenance/trace.md](../../maintenance/flow/trace.md)。
+约束强度与检查标记沿用[宪法](../constitution/constitution.md) M1，F 条默认 MUST，规则证据见 主仓的 `maintenance/flow/trace.md`。
 
 ## 小改动
 

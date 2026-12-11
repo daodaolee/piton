@@ -1,43 +1,32 @@
-# 小闭环与主线契约
-约定每项任务的主线目标、当前小目标和每轮读取范围，防止做偏，也防止上下文被塞满。
+# Main goal and verifiable milestones
 
-## 何时写
+Keep each implementation milestone linked to the confirmed outcome (F21). Use this for New feature and New project. Small change uses its F4 completion criteria.
 
-新功能和新项目档的任务在开始实现前写，每个小闭环结束时更新（[F21](../flow/discovery.md)）。小改动用完成标准，不另写。
+## Required fields
 
-## 必填栏目
+- **Main goal** links a requirement ID in the PRD or confirmed specification increment.
+- **Current milestone** describes one observable result with a rerun command, achievable and verifiable within a session.
+- Read the goal, milestone, relevant requirements and scenarios, and task record. Add contracts, decision records, or pending material only as needed.
+- Record out-of-scope findings and locations in the task's To do. Finish the current milestone and write back progress before starting another.
+- When authorized to continue autonomously, keep work in confirmed scope and evidence per milestone. Stop on M3 or F14 direction changes.
 
-| 栏目 | 要求 | 来源规则 |
-| --- | --- | --- |
-| 主线目标 | 链接需求编号，没有需求文档时链接已确认的规格增量。 | F21 |
-| 当前小目标 | 写一个可观察的结果和验证命令，一次会话内能完成并验证。 | F21 |
-| 本轮读取 | 默认只列主线目标、当前小目标、相关需求与场景、任务记录，不通读全部文档；涉及契约、选型或等待项时再加对应记录。 | F21 |
-| 小目标之外的发现 | 记入[任务记录](task-record.md)的待办并写位置，不并入当前小目标。 | F21、C7 |
-| 自主推进范围 | 用户要求自主推进时，写已确认的范围，以及必须停下问用户的情形。 | F21、M3 |
-
-## 最小示例
+## Minimal example
 
 ```text
-本轮验证明天到期的未付款客户能生成提醒文本，暂不发真实邮件。
+## Main goal and current milestone
 
-主线目标 = R1、R2，见[需求文档](<记录位置>)
-当前小目标 = 给一位测试客户，到期前一天生成提醒文本，已付款的客户不生成。验证：`python -m pytest tests/test_reminder.py`
-本轮读取 = 需求 R1、R2，场景「到期前一天发出」「刚标记已付款当天不发」，任务记录。
-小目标之外的发现 = 客户表的日期格式不统一，已记入待办，见[待办](<记录位置>)
-自主推进范围 = 小林要求先做完 R1、R2。可连续推进，遇到真实发送或范围变化时停下问她。
-
-依据 F21、C7、M3
+- Main goal = [R1](prd.md#R1) Generate a reminder for each unpaid balance due tomorrow.
+- Current milestone = Generate one reminder from a test CSV without sending mail. Verify with python3 -B -m unittest tests.test_reminder.
 ```
 
-## 检查
+## Checks
 
-- F21 [脚本] 读主线目标、当前小目标和已完成小闭环的验证证据。[评审] 核对小目标是否可观察且足够小，当前工作是否仍服务于主线目标。
-- C7 [脚本] 核对改动的文件与范围声明是否相符。
+Scripts look for the goal link, requirement ID, milestone, and verification for completed items. Review assesses size and relevance. A component name alone gives neither a user outcome nor a test.
 
-## 常见错误
+## Common mistakes
 
-- 只写「做提醒功能」，缺少可验证的小目标。（场景 73）
-- 每轮重读全部材料。（场景 74）
-- 把范围外的发现并入本轮改动。（场景 75）
-- 自主推进时漏写范围和停问条件。（场景 76）
-- 小闭环结束后漏记进展。（场景 77）
+- Use “build reminders” without defining a verifiable milestone. (Scenario 73)
+- Reread all project material at every milestone. (Scenario 74)
+- Fold out-of-scope findings into the current change. (Scenario 75)
+- Proceed autonomously without recording the agreed scope and when to stop. (Scenario 76)
+- Complete a milestone without updating its record. (Scenario 77)

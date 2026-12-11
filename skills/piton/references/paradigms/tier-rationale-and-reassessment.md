@@ -1,62 +1,35 @@
-# 档位理由与重判
-把定档依据和后来改变判断的证据留在同一任务记录里。
+# Tier rationale and reassessment
 
-## 何时写
+Record the evidence behind each [tier choice](../flow/tiers.md), then preserve changes and update the overview and delivery check (F1–F3).
 
-各档初判时写；出现触发重判的新证据时追加，按 [F1 至 F3](../flow/tiers.md)。新项目定档确认见 [F8](../flow/lifecycle.md)。
+## Required fields
 
-## 必填栏目
+- **Tier and rationale** starts with Small change, Hotfix, New feature, or New project, followed by the facts about scope and risk. Link requests for a stricter tier and the New project tier confirmation.
+- **Category** uses F2 categories: data structure or migration, public interfaces, dependencies, permissions and authentication, security configuration, irreversible actions, or cross-module changes. **Related scope** identifies the affected path, module, or data and its evidence.
+- Under **Tier reassessments**, append **Discovery time**, **Original tier**, **Trigger evidence**, **Current tier**, and **Remaining steps**. Separate completed work with evidence from work that needs the new workflow. For downgrade, explain why earlier risk is gone, preserve prior confirmation, and retain applicable scenarios.
 
-| 栏目 | 要求 | 来源规则 |
-| --- | --- | --- |
-| 档位与理由 | 一句话写所选档位、核实的影响和决定性事实。用户要求走较严流程时附原答复；新项目附档位确认链接。 | F1、F8、F9 |
-| 类别 | 为已识别的风险使用下列取值。 | F2 |
-| 关联范围 | 写风险所及的入口、模块或数据，并指出证据位置。 | F2 |
-| 重判记录 | 保留初判，每次重判追加一条。 | F3 |
-| 发现时点 | 写发现新证据的时间。 | F3 |
-| 原档位 | 写重判前的档位。 | F3 |
-| 触发证据 | 写新证据及位置。降档时指出原升档依据为何消失，并核对仍适用的风险和用户要求。 | F3 |
-| 当前档位 | 写此次重判选定的档位。 | F3 |
-| 剩余步骤 | 写所余流程，注明独立可验收的已做部分及证据、并入新档的改动。降档时附原确认链接、仍适用的验收场景。 | F3 |
-
-档位取值为「小改动」「紧急修复」「新功能」「新项目」（F1）。初判后发生重判时，最新条目的「当前档位」供[状态总览](status-overview.md)与[收尾节](verification-and-delivery.md)核对；没有重判时取初判档位。
-
-类别取值为「数据结构或迁移」「公共接口」「依赖」「权限与认证」「安全配置」「不可逆操作」「跨模块改动」（F2）。
-
-## 最小示例
+## Minimal example
 
 ```text
-任务 1 定为新项目；任务 3 核对发现真实邮件无法撤回，由小改动升为新功能。
+Tier and rationale = Small change. The existing local text generation can be verified without sending.
 
-任务 1：
-档位与理由 = 新项目。小林要的是一个全新的独立小工具，不属于现有系统。
-档位确认 = [小林的答复](<记录位置>)
+## Tier reassessments
 
-任务 3：
-档位与理由 = 小改动。初查只看到把生成的提醒文本交给现有发信函数。
-重判记录
-- 发现时点 = 2026-11-16 10:20，只读核对发信函数时
-  原档位 = 小改动
-  触发证据 = [发信函数真实投递邮件的位置](<记录位置>)
-  类别 = 不可逆操作
-  关联范围 = 提醒邮件的发送，所有收件客户
-  当前档位 = 新功能
-  剩余步骤 = 未改实现。补齐发送失败的场景和备份，向小林确认后实现、验证并送审。
-
-依据 F1、F2、F3、F8
+- Real sending requested
+  Discovery time = 2026-11-16
+  Original tier = Small change
+  Trigger evidence = A sent email cannot be recalled. The first live batch includes three customers.
+  Current tier = New feature
+  Remaining steps = Retain text-generation evidence. Confirm live-send scope and scenarios, implement, verify, and independently review.
 ```
 
-## 检查
+## Checks
 
-- F1 [脚本] 读档位与理由及新项目档位确认链接。[评审] 核对理由的事实依据。
-- F2 [脚本] 读类别、关联范围及当前档位；风险信号取落地配置。[评审] 核对已识别风险及其范围。
-- F3 [脚本] 读原档位、当前档位、触发证据与剩余步骤，核对总览与交付检查记录。[评审] 核对重判依据和剩余范围。
-- F8 [脚本] 沿项目记录读各确认点的材料和答复链接，以及关联功能任务的项目确认与验证入口。[评审] 核对确认顺序和适用范围。
-- F9 [脚本] 读档位与理由及其任务索引。
+Check evidence fields, current tier agreement, and New project confirmation [Script]. Review whether risk justifies the selection and evidence covers the remaining work [Review].
 
-## 常见错误
+## Common mistakes
 
-- 用改动行数代替共享配置的影响。（场景 9）
-- 按用户要求走较严档位时漏记原答复。（场景 10）
-- 重判时覆盖旧档位，丢失定档经过。（场景 11）
-- 降档时漏记原风险消失的依据和仍适用的场景。（场景 12）
+- Use line count to judge impact on shared configuration. (Scenario 9)
+- Omit the original reply requesting a stricter tier. (Scenario 10)
+- Replace the original tier and lose the rationale history. (Scenario 11)
+- Downgrade without evidence the prior risk is gone or a list of scenarios that still apply. (Scenario 12)

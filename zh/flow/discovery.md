@@ -1,7 +1,7 @@
 # 从想法到需求
 
 本文规定用户只有想法或首次接手已有项目时，执行 agent 如何识别用户经验、对齐目标并评审需求合理性、沉淀需求、保持全局视角、核对选型条件并把工作切成小闭环。
-约束强度与检查标记沿用[宪法](../constitution/constitution.md) M1，F 条默认 MUST，规则证据见 [maintenance/trace.md](../../maintenance/flow/trace.md)。
+约束强度与检查标记沿用[宪法](../constitution/constitution.md) M1，F 条默认 MUST，规则证据见 主仓的 `maintenance/flow/trace.md`。
 
 新想法先按 F17 判断经验，在 F18 的需求沟通中按 [F1](tiers.md) 定档，新项目按 [F8](lifecycle.md) 依次确认；已有项目首次接手或评估先按 F22 对齐目标、评审需求合理性并盘点进度，再按 [F1](tiers.md) 拆任务定档。选型按 F20，任务按 F21，全程按 F19 维护并呈现总览。决定由用户做出，F12 至 F14 的确认关口照常适用。
 

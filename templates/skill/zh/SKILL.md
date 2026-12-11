@@ -1,5 +1,5 @@
 ---
-name: piton
+name: piton-zh
 description: >-
   Guides AI-assisted software delivery with piton (L0-L3): evaluates existing
   projects' objectives and requirement reasonableness before coding (F22),
@@ -13,10 +13,10 @@ license: MIT
 compatibility: Requires Python 3 (standard library only) and git.
 metadata:
   author: daodaolee
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
-# piton
+# piton-zh
 
 本 Skill 打包自 `piton`（岩钉，L0–L3），自带规则参考、四档模板与纯标准库校验脚本。不复述宪法与流程全文，按当前阶段只读对应参考文件。
 

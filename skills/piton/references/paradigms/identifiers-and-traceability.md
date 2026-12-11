@@ -1,57 +1,42 @@
-# 编号与追溯
-让人能从需求、设计、代码和测试找到对应的上游与下游。
+# Identifiers and traceability
 
-## 何时写
+Trace each artifact to the real problem or approved requirement that justifies it (C2).
 
-建立或修改需求、设计、代码、测试等产物时，按 [C2](../constitution/constitution.md) 更新编号和追溯关系。缺少来源的产物进入孤儿项。
+## Required fields
 
-## 必填栏目
+- Give each artifact an ID and a direct **Upstream ID**. Trace requirements to problems, design to requirements, and implementation and tests to design or requirements.
+- Write the reason in terms of the underlying problem. In the **Traceability matrix**, link both ends to the corresponding item, including its ID fragment. Use a separate-line HTML anchor and an index entry linking the real file where a source, test, or table row cannot carry an anchor.
+- List **Orphans** and their locations. Resolve them by removing the artifact or supplying evidence and human confirmation of the source.
 
-| 栏目 | 要求 | 来源规则 |
-| --- | --- | --- |
-| 上游编号 | 每个产物写直接上游的编号并给出定位。需求指向真实问题，设计指向需求，代码与测试指向设计或需求。 | C2 |
-| 理由 | 写「因为什么问题」及它与产物的关系，可沿上游找到问题证据。 | C2 |
-| 编号追溯矩阵 | 每条关系列下游产物编号、上游编号及两端的定位，允许从任一端查到对应条目。 | C2 |
-| 孤儿项 | 编号缺失或查不到上游时保留可查位置，处置结果写移除该产物，或补齐来源并关联人的确认。 | C2 |
-
-在产物和矩阵中用同一编号，编号形式沿用项目约定。产物标注可用[记录位置占位](task-record.md#记录链接)表示存放位置。
-
-## 最小示例
+## Minimal example
 
 ```markdown
-到期筛选的需求、设计、代码和测试都能追到小林的尾款逾期记录。
+## Traceability matrix
 
-需求 R1：到期前一天向未付款客户发提醒。
-- 上游编号 = P1，见[订单整理](<记录位置>)。
-- 理由 = 近三个月结清的 6 单里有 4 单逾期超过 7 天，小林每次手动催。
-设计 DS1：读客户表，找出明天到期且未付款的客户。
-- 上游编号 = R1，见[需求文档](<记录位置>)。
-代码 `reminder.py::due_tomorrow`：按到期日和已付款列筛选。
-- 上游编号 = DS1，见[设计 DS1](<记录位置>)。
-测试 TS1：断言只返回明天到期且未付款的客户。
-- 上游编号 = R1，见[需求文档](<记录位置>)。
-
-编号追溯矩阵
-
-| 产物编号 | 上游编号 | 下游位置 | 上游位置 |
+| Artifact ID | Upstream ID | Downstream location | Upstream location |
 | --- | --- | --- | --- |
-| R1 | P1 | [需求文档](<记录位置>) | [订单整理](<记录位置>) |
-| DS1 | R1 | [设计 DS1](<记录位置>) | [需求文档](<记录位置>) |
-| reminder.py::due_tomorrow | DS1 | [筛选实现](<记录位置>) | [设计 DS1](<记录位置>) |
-| TS1 | R1 | [到期筛选用例](<记录位置>) | [需求文档](<记录位置>) |
+| R1 | P1 | [R1](prd.md#R1) | [P1](prd.md#P1) |
+| DS1 | R1 | [DS1](design.md#DS1) | [R1](prd.md#R1) |
+| IMP1 | DS1 | [IMP1](#IMP1) | [DS1](design.md#DS1) |
+| TS1 | R1 | [TS1](#TS1) | [R1](prd.md#R1) |
 
-孤儿项 = 事故后新增的测试 TS5 原先没有上游，现补连新需求 R4，小林已确认，见[补齐来源的答复](<记录位置>)。
+## Artifact index
 
-依据 C2
+<a id="IMP1"></a>
+- IMP1 Select customers due tomorrow, see [implementation](../reminder.py).
+<a id="TS1"></a>
+- TS1 Verify selection of an unpaid customer, see [test](../tests/test_reminder.py).
+
+Orphans = None
 ```
 
-## 检查
+## Checks
 
-- C2 [脚本] 读产物自身的上游编号及矩阵两端编号、定位，核对编号与所指条目一致。缺上游或目标不可定位的产物按孤儿项报错。补齐来源时保留人工确认入口。
+The checker follows both endpoints and reports missing IDs and orphans. Review whether each link supports the actual downstream behavior. Link the exact numbered entry, especially when several requirements share a file.
 
-## 常见错误
+## Common mistakes
 
-- 需求理由只写「业内都有」，缺少本项目的问题。（场景 56）
-- 用上游条目的标题代替编号。（场景 57）
-- 追溯矩阵只列文件名，无法定位断言对应的需求或设计。（场景 58）
-- 上游编号指向已移除的设计条目。（场景 59）
+- Say that everyone in the industry does it without identifying this project's problem. (Scenario 56)
+- Use the upstream entry's title in place of its ID. (Scenario 57)
+- List only filenames so a reader cannot locate the requirement or design behind an assertion. (Scenario 58)
+- Point to a design entry that has already been removed. (Scenario 59)

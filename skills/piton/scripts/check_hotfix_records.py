@@ -18,9 +18,11 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 if __package__:
+    from .messages import localized_cli, tr
     from . import check_feature_records as cfr
     from .record_io import entry_refs, load_locale, ref_items
 else:
+    from messages import localized_cli, tr
     import check_feature_records as cfr
     from record_io import entry_refs, load_locale, ref_items
 
@@ -128,7 +130,7 @@ def locate_ref(ctx, rule, where, ref):
         return None
     target = ref['target']
     if target.stat().st_size == 0:
-        ctx.err(rule, f'{where}：{ctx.rel(target)} 是空文件')
+        ctx.err(rule, tr('{0}：{1} 是空文件', where, ctx.rel(target)))
         return None
     doc = ctx.doc(target, rule)
     if doc is not None:
@@ -148,13 +150,13 @@ def check_evidence(ctx, tid, rec, key, required):
     items = items_of(ctx, rec, name)
     if not items:
         if required:
-            ctx.err('F5', f'任务 {tid} 缺「{name}」')
+            ctx.err('F5', tr('任务 {0} 缺「{1}」', tid, name))
         return
     refs = entry_refs('\n'.join(items), rec['path'].parent, ctx.root)
     if not refs:
-        ctx.err('F5', f'任务 {tid} 的「{name}」没有链接，证据入口须写成「[名](路径)」才能定位')
+        ctx.err('F5', tr('任务 {0} 的「{1}」没有链接，证据入口须写成「[名](路径)」才能定位', tid, name))
     for ref in refs:
-        locate_ref(ctx, 'F5', f'任务 {tid} 的「{name}」', ref)
+        locate_ref(ctx, 'F5', tr('任务 {0} 的「{1}」', tid, name), ref)
 
 
 def check_rollback(ctx, tid, rec, required):
@@ -163,10 +165,10 @@ def check_rollback(ctx, tid, rec, required):
     items = items_of(ctx, rec, name)
     if not items:
         if required:
-            ctx.err('F5', f'任务 {tid} 缺「{name}」，须记录回滚结果，或无法回滚的依据（记一项即可）')
+            ctx.err('F5', tr('任务 {0} 缺「{1}」，须记录回滚结果，或无法回滚的依据（记一项即可）', tid, name))
         return
     for ref in entry_refs('\n'.join(items), rec['path'].parent, ctx.root):
-        locate_ref(ctx, 'F5', f'任务 {tid} 的「{name}」', ref)
+        locate_ref(ctx, 'F5', tr('任务 {0} 的「{1}」', tid, name), ref)
 
 
 def has_method(ctx, doc):
@@ -182,16 +184,16 @@ def check_report(ctx, tid, rec, required):
     items = items_of(ctx, rec, name)
     if not items:
         if required:
-            ctx.err('F5', f'任务 {tid} 缺「{name}」，须有恢复报告条目或可读链接')
+            ctx.err('F5', tr('任务 {0} 缺「{1}」，须有恢复报告条目或可读链接', tid, name))
         return
-    where = f'任务 {tid} 的「{name}」'
+    where = tr('任务 {0} 的「{1}」', tid, name)
     for ref, is_report in cfr.recovery_refs(ctx, rec):
         doc = locate_ref(ctx, 'F5', where, ref)
         if is_report and doc is not None and not has_method(ctx, doc):
-            ctx.err('F5', f'{where}所指的 {ctx.rel(doc["path"])} 缺「{method}」')
+            ctx.err('F5', tr('{0}所指的 {1} 缺「{2}」', where, ctx.rel(doc['path']), method))
     for number, entry in enumerate(rec['sections'].get(name, []), 1):
         if entry['fields'] and ctx.blank(entry['fields'].get(method, '')):
-            ctx.err('F5', f'任务 {tid} 的「{name}」第 {number} 条缺「{method}」')
+            ctx.err('F5', tr('任务 {0} 的「{1}」第 {2} 条缺「{3}」', tid, name, number, method))
 
 
 def check_recovery_record(ctx):
@@ -228,11 +230,11 @@ def parse_field(ctx, where, key, value):
     '''读一个时间栏目，缺或读不出都记失败；返回 Moment 或 None。'''
     name = ctx.F[key]
     if not value:
-        ctx.err('F6', f'{where}缺「{name}」')
+        ctx.err('F6', tr('{0}缺「{1}」', where, name))
         return None
     moment = parse_moment(value)
     if moment is None:
-        ctx.err('F6', f'{where}的「{name}」应以 ISO 8601 日期或时刻开头（如 2026-11-25T09:40:00+08:00），现为 {value[:24]!r}')
+        ctx.err('F6', tr('{0}的「{1}」应以 ISO 8601 日期或时刻开头（如 2026-11-25T09:40:00+08:00），现为 {2}', where, name, f'{value[:24]!r}'))
     return moment
 
 
@@ -243,28 +245,26 @@ def check_item_deadline(ctx, tid, where, item, now):
     recovered = parse_field(ctx, where, 'recovered_at', fields['recovered_at'])
     deadline = parse_field(ctx, where, 'backfill_due_at', fields['backfill_due_at'])
     for ref in entry_refs(fields['recovered_at'], item['doc']['path'].parent, ctx.root):
-        locate_ref(ctx, 'F6', f'{where}的「{F["recovered_at"]}」', ref)
+        locate_ref(ctx, 'F6', tr('{0}的「{1}」', where, F['recovered_at']), ref)
     basis_text = '' if ctx.blank(fields['deadline_basis']) else fields['deadline_basis']
     basis = entry_refs(basis_text, item['doc']['path'].parent, ctx.root)
     for ref in basis:
-        locate_ref(ctx, 'F6', f'{where}的「{F["deadline_basis"]}」', ref)
+        locate_ref(ctx, 'F6', tr('{0}的「{1}」', where, F['deadline_basis']), ref)
     if len(basis) > 1:
-        ctx.miss('F6', f'{where}登记了 {len(basis)} 个「{F["deadline_basis"]}」，多个依据冲突时取哪个截止时间未约定，'
-                 '本脚本按已登记的截止时间提醒，调整是否合规未判')
+        ctx.miss('F6', tr('{0}登记了 {1} 个「{2}」，多个依据冲突时取哪个截止时间未约定，本脚本按已登记的截止时间提醒，调整是否合规未判', where, len(basis), F['deadline_basis']))
     if recovered and deadline:
         if before(deadline, recovered):
-            ctx.err('F6', f'{where}的「{F["backfill_due_at"]}」{deadline} 早于「{F["recovered_at"]}」{recovered}')
+            ctx.err('F6', tr('{0}的「{1}」{2} 早于「{3}」{4}', where, F['backfill_due_at'], deadline, F['recovered_at'], recovered))
         elif default_gap(recovered, deadline) is False and not basis_text:
-            ctx.miss('F6', f'{where}的「{F["backfill_due_at"]}」{deadline} 与「{F["recovered_at"]}」{recovered} 不是默认的 24 小时，'
-                     f'也没有「{F["deadline_basis"]}」；期限能否调整及依据是否合规未约定，本脚本未判，仍按已登记的截止时间提醒')
+            ctx.miss('F6', tr('{0}的「{1}」{2} 与「{3}」{4} 不是默认的 24 小时，也没有「{5}」；期限能否调整及依据是否合规未约定，本脚本未判，仍按已登记的截止时间提醒', where, F['backfill_due_at'], deadline, F['recovered_at'], recovered, F['deadline_basis']))
     if deadline is None:
         return
     ctx.counts['F6提醒'] += 1
     late = overdue(deadline, now)
     if late:
-        ctx.err('F6提醒', f'任务 {tid} 的缺项「{cfr.clean(item["head"])[:20]}」已于 {deadline} 到期仍未补，现在按 {now}')
+        ctx.err('F6提醒', tr('任务 {0} 的缺项「{1}」已于 {2} 到期仍未补，现在按 {3}', tid, cfr.clean(item['head'])[:20], deadline, now))
     elif late is None:
-        ctx.miss('F6', f'{where}的「{F["backfill_due_at"]}」{deadline} 与当前时刻 {now} 的精度或时区不足以判到期，本脚本未判')
+        ctx.miss('F6', tr('{0}的「{1}」{2} 与当前时刻 {3} 的精度或时区不足以判到期，本脚本未判', where, F['backfill_due_at'], deadline, now))
 
 
 def check_backfill(ctx, now=None):
@@ -280,18 +280,17 @@ def check_backfill(ctx, now=None):
             continue
         ctx.counts['F6'] += 1
         if not items:
-            ctx.err('F6', f'任务 {tid} 状态是{state}，「{F["missing_items"]}」没有条目，缺项和截止时间无从核对')
+            ctx.err('F6', tr('任务 {0} 状态是{1}，「{2}」没有条目，缺项和截止时间无从核对', tid, state, F['missing_items']))
             continue
         opened = []
         for number, item in enumerate(items, 1):
             if not cfr.open_backfill_item(ctx, item['head']):
                 continue
             opened.append(item)
-            check_item_deadline(ctx, tid, f'任务 {tid} 的缺项第 {number} 条「{cfr.clean(item["head"])[:20]}」', item, now)
+            check_item_deadline(ctx, tid, tr('任务 {0} 的缺项第 {1} 条「{2}」', tid, number, cfr.clean(item['head'])[:20]), item, now)
         waiting = [t for t in ref_items(rec, F['pending_decisions']) if not ctx.blank(t)]
         if opened and (state == status['pending_confirm'] or waiting):
-            ctx.miss('F6', f'任务 {tid} 有未补的缺项，同时{"状态是" + state if state == status["pending_confirm"] else "有待决定项"}，'
-                     f'待补与待确认并存时单个「{F["status"]}」栏怎么写由落地层约定，本脚本不判状态应写哪个')
+            ctx.miss('F6', tr('任务 {0} 有未补的缺项，同时{1}，待补与待确认并存时单个「{2}」栏怎么写由落地层约定，本脚本不判状态应写哪个', tid, tr('状态是') + state if state == status['pending_confirm'] else tr('有待决定项'), F['status']))
 
 
 CHECKS = (
@@ -307,42 +306,44 @@ def check(root, loc, today):
     return ctx
 
 
+@localized_cli
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='只读校验紧急修复档的恢复记录与缺项跟踪')
-    parser.add_argument('project', nargs='?', default='.', help='用户项目目录，默认当前目录')
-    parser.add_argument('--locale', help='locale 文件。默认依次找项目内 piton/locales/zh.json、locales/zh.json，'
-                        '都没有则用套件自带的。缺的键用套件自带的值补上')
-    parser.add_argument('--today', help='按这一刻判断缺项是否到期，写 YYYY-MM-DD 或 ISO 8601 时刻（如 2026-12-07T10:00:00+08:00），默认取系统当前时刻')
+    parser = argparse.ArgumentParser(description=tr('只读校验紧急修复档的恢复记录与缺项跟踪'))
+    parser.add_argument('project', nargs='?', default='.', help=tr('用户项目目录，默认当前目录'))
+    parser.add_argument('--locale', help=tr('locale 文件。默认依次找项目内 piton/locales/zh.json、locales/zh.json，都没有则用套件自带的。缺的键用套件自带的值补上'))
+    parser.add_argument('--today', help=tr('按这一刻判断缺项是否到期，写 YYYY-MM-DD 或 ISO 8601 时刻（如 2026-12-07T10:00:00+08:00），默认取系统当前时刻'))
     args = parser.parse_args(argv)
     try:
         today = parse_now(args.today)
     except ValueError:
-        parser.error('--today 应写成 YYYY-MM-DD 或 ISO 8601 时刻')
+        parser.error(tr('--today 应写成 YYYY-MM-DD 或 ISO 8601 时刻'))
     root = Path(args.project).resolve()
     if not root.is_dir():
-        print(f'失败｜项目目录 {root} 不存在')
+        print(tr('失败｜项目目录 {0} 不存在', root))
         return 2
-    locale_path, loc = load_locale(root, args.locale)
+    locale_path, loc = load_locale(root, args.locale, cli=True)
     if loc is None:
         return 2
     try:
         ctx = check(root, loc, today)
     except (KeyError, TypeError) as error:
-        print(f'失败｜locale {locale_path} 缺少键或值类型不对：{error}，请与套件自带的 locales/zh.json 对照补齐')
+        print(tr('失败｜locale {0} 缺少键或值类型不对：{1}，请与套件自带的 locales/zh.json 对照补齐', locale_path, error))
         return 2
     for rule, label in LABELS:
+        label = tr(label)
         shown = rule.removesuffix('提醒')
         if ctx.errs[rule]:
-            print(f'{"提醒" if rule in ALERTS else "失败"}｜{shown} {label}')
+            marker = '提醒｜{0} {1}' if rule in ALERTS else '失败｜{0} {1}'
+            print(tr(marker, shown, label))
             for message in ctx.errs[rule]:
                 print(f'  - {message}')
         elif ctx.counts[rule]:
-            detail = f'检查 {ctx.counts[rule]} 项' + (f'，现在按 {today}' if rule in ALERTS else '')
-            print(f'通过｜{shown} {label}（{detail}）')
+            detail = tr('检查 {0} 项', ctx.counts[rule]) + (tr('，现在按 {0}', today) if rule in ALERTS else '')
+            print(tr('通过｜{0} {1}（{2}）', shown, label, detail))
         else:
-            print(f'跳过｜{shown} {label}（没有适用的记录）')
+            print(tr('跳过｜{0} {1}（没有适用的记录）', shown, label))
     for message in ctx.absent:
-        print(f'缺席｜{message}')
+        print(tr('缺席｜{0}', message))
     return 1 if any(ctx.errs[rule] for rule, _ in LABELS) else 0
 
 

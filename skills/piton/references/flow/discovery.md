@@ -1,39 +1,40 @@
-# 从想法到需求
+# From ideas to requirements
 
-本文规定用户只有想法或首次接手已有项目时，执行 agent 如何识别用户经验、对齐目标并评审需求合理性、沉淀需求、保持全局视角、核对选型条件并把工作切成小闭环。
-约束强度与检查标记沿用[宪法](../constitution/constitution.md) M1，F 条默认 MUST，规则证据见 [maintenance/trace.md](../../maintenance/flow/trace.md)。
+Start new ideas with F17–F20. For an existing project with unclear goals, start with F22. Choose a tier under [F1](tiers.md), apply [F8](lifecycle.md) for New project, and follow [F12–F14](gates.md) at confirmation gates. F rules are MUST under [M1](../constitution/constitution.md#meta-rules).
 
-新想法先按 F17 判断经验，在 F18 的需求沟通中按 [F1](tiers.md) 定档，新项目按 [F8](lifecycle.md) 依次确认；已有项目首次接手或评估先按 F22 对齐目标、评审需求合理性并盘点进度，再按 [F1](tiers.md) 拆任务定档。选型按 F20，任务按 F21，全程按 F19 维护并呈现总览。决定由用户做出，F12 至 F14 的确认关口照常适用。
+**F17 Assess product and development experience before discovery.** Rate each dimension Limited, Intermediate, or Proficient based on what the user says or answers. If evidence is insufficient, ask one concrete question. Record the ratings and basis, state them in one sentence, and invite corrections. For Small change, assess only if you need to ask the user a question.
 
-**F17 开始前识别用户的产品经验与开发经验。** 执行 agent 在开始需求沟通前，分别判断用户的产品经验和开发经验，并据此调整提问与解释的方式。
-- 两个维度各判为缺乏、一般或熟练，只依据用户自述或对具体问题的答复。依据不足时问一个具体问题。把判断和依据写入项目记录，用一句话告知用户并请其确认或更正。用户可随时更正，沟通随之调整。小改动只在需要向用户提问时判断。
-- 判断只改变沟通方式。缺乏者用日常语言，术语首次出现即解释，每次只问一个决定并给出建议；熟练者可合并提问并直接用术语。确认点、确认人和各项检查不因经验降低，决定始终由用户做出。
-- 检查：项目记录有两个维度的判断、依据，以及用户更正的位置 [脚本]；核对依据是否来自用户所述，沟通是否随判断调整，以及是否有以经验为由替用户做决定 [评审]
+- For limited experience, use everyday words, explain new terms, and ask for one decision at a time with a suggestion. For proficient users, group related questions and use domain terms. Adjust communication when corrected. Confirmation points, approvers, and checks remain governed by the workflow and decisions stay with the user.
+- Check both ratings, their basis, and a correction field [Script]. Review the source, communication adjustment, and ownership of decisions [Review].
 
-**F18 想法不清时先沉淀需求文档并经用户确认。** 用户给出的是想法、目标不清，或需求缺少可验证的完成标准时，执行 agent 先与用户沉淀需求文档（PRD），再进入规格与实现。
-- PRD 写明要解决的问题及证据、目标使用者、首版要完成的工作、排除项、首条用户路径、可观察的成功标准、带编号的需求、每个需求的验收场景和未决问题。需求按 C2 追到问题，验收场景按 C3 编写。无证据的内容标「假设」并附最小验证。
-- 缺信息时按 F13 一次只问决定当前部分的问题，并按 F17 的判断给出选项和建议。用户的答复写入 PRD 并保留原答复链接。
-- 新项目档：PRD 即 F8 意图与边界确认点的材料，须含 F8 所列四项，经确认即通过该点，不另停。新功能档：PRD 的需求和验收场景是 F7 的材料，与规格增量一并在 F7 的同一次确认点确认，不另停。小改动不要求 PRD。PRD 获确认前不推进依赖它的实现；确认后改变范围按 F14。
-- 检查：PRD 各部分齐备，每个需求有上游问题编号和验收场景，确认记录链接可解析 [脚本]；核对问题是否真实、成功标准是否可观察、排除项是否足以防止范围蔓延 [评审]
+**F18 Turn unclear ideas into a confirmed PRD.** When the goal is unclear or acceptance cannot be verified, write the product requirements document before specification and implementation.
 
-**F19 向用户保持一份「我要什么、我缺什么、怎么办」的总览。** 新项目，或按 F18 写了 PRD 的任务进行中，执行 agent 维护项目总览，并在每个确认点前和用户询问时向其呈现。
-- 总览分三部分：我要什么，写目标与成功标准并链接 PRD；我缺什么，写未决问题以及缺少的信息、权限、技能或资源，每项给出建议的补法；怎么办，写当前思路、已选方案及备选的代价、改动面最小的下一步。同时标明哪些决定在等用户，哪些是 F12 允许先行的可逆事项。
-- 用字按 F17 的判断。总览不超过一屏，细节链接到任务记录和 PRD，不复述。内容变化时随 F10 同步更新。
-- 检查：总览三部分非空，「我缺什么」中等用户决定的条目与任务记录的待决定项一致，「我要什么」链接 PRD [脚本]；核对缺口是否完整、建议是否具体可办、下一步改动面是否最小 [评审]
+- Include the problem and evidence, target users, first release work, exclusions, first user path, observable success criteria, numbered requirements, acceptance scenarios per requirement, and open questions. Trace to problems under C2 and write scenarios under C3. Label assumptions and give each a minimal check.
+- Ask only questions needed for the current part under F13 and adapt options to F17. Keep reply links in the PRD.
+- For New project, the PRD covers the four F8 intent and boundaries fields and serves that confirmation. For New feature, confirm the PRD requirements and scenarios with the specification increment at F7. Small change needs no PRD. Wait before implementing dependent work, and apply F14 to approved scope changes.
+- Check sections, upstream IDs, per-requirement scenarios, and confirmation link [Script]. Review real need, observable success, and scope exclusions [Review].
 
-**F20 选型前核对使用体量、维护成本与用户技能。** 涉及技术栈、第三方服务或部署方式的选型，执行 agent 在按 F8 或 C13 写的决策记录中写明这三项条件，并给出一个「不做或用现有」的对照。
-- 体量按首版写：预期使用者、数据量和变更频率；远期规模只作假设，并写明出现什么现象再重新选型。维护成本写明谁负责升级、备份和处理故障，以及持续的时间和费用。用户技能写明用户自己能维护到什么程度，超出的部分由谁承担。
-- 选型与上述条件冲突时，向用户说明后果并由用户决定，按 M3 停问。其余依据按 C5 和 C13 办理。
-- 检查：决策记录有体量、维护成本、用户技能和对照项 [脚本]；核对条件是否真实、选型是否与条件相称、结论是否经用户确认 [评审]
+**F19 Keep an overview of what the user wants, needs, and can do next.** For New project or a task with an F18 PRD, show a one-screen overview before each confirmation and on request. Use language appropriate under F17, link details, and update under F10.
 
-**F21 把工作切成可验证的小闭环并守住主线。** 新功能和新项目档的每项任务，在开始实现前写明主线目标和当前小目标，按小目标分段推进。小改动沿用 F4 的完成标准，不另写。
-- 主线目标链接到 PRD 的需求编号，没有 PRD 时链接到已确认的规格增量。当前小目标是一次验证就能确认的可观察结果，大小以一次会话内能完成并验证为限。小目标之外的发现按 C7 记入待办，不并入；要做时先结束当前小目标，再新建。
-- 每个小闭环开始时默认只读主线目标、当前小目标、相关需求与场景和任务记录，不重新通读全部文档；涉及契约、选型或等待项时再读对应记录。结束时按 F10 写回进展，下一个小闭环从记录继续。
-- 用户要求自主推进时，可在已确认的 PRD 和任务范围内连续完成多个小闭环，每个单独留痕。命中 M3 或 F14 的方向变更时立即停下问用户。
-- 检查：任务记录有主线目标（含需求编号）和当前小目标，已完成的小闭环有验证证据 [脚本]；核对小目标是否可观察且足够小，当前工作是否仍服务于主线目标 [评审]
+- **What I want** links to the PRD and states the goal and success criteria.
+- **What I need** lists open questions and missing information, permission, skills, or resources, with a proposed way to close each gap.
+- **How to proceed** gives the current approach, chosen option, cost of alternatives, and smallest next step. Specify which decisions need the user and which reversible work can proceed under F12.
+- Check all three sections, the PRD link, and agreement between pending items in the overview and task [Script]. Review completeness, actionability, and scope [Review].
 
-**F22 已有项目接手前先对齐目标、评审需求合理性并盘点进度。** 首次接手、评估已有代码但缺少已对齐目标或需求文档的项目时，执行 agent 先从产品与用户路径出发对齐方向，再谈实现细节。
-- 先只读了解现有产品形态和真实进度：已落地哪些用户可见功能、哪些路径已跑通、哪些只是空壳或半成品；此阶段不先做代码风格挑错，也不先提重构或实现方案。
-- 与用户对齐项目目标（为什么要做、给谁用、发布形态与当前阶段可观察的成功标准），按 F17 调整沟通方式；对照该目标评审现有需求的合理性，指出空壳或多余功能、目标用户冲突、核心闭环断裂以及决定成败的未验证假设（见 C2、C13）。
-- 将对齐后的目标、当前进度、关键缺口与改动面最小的下一步汇总到 F19 项目总览，按 F13 请用户拍板取舍；目标与需求边界未对齐前，不推进实现改动。对齐后再按 [F1](tiers.md) 拆任务定档。
-- 检查：核对是否先基于已有产品现状完成目标对齐、需求合理性评审与进度盘点，并避免在目标未对齐前先推实现方案 [评审]；确认项目目标、需求取舍和当前进度判断与自己意图一致 [人]
+**F20 Check scale, maintenance cost, and user skills before selecting technology.** Record all three and a do-nothing or use-existing option in decisions about stacks, vendors, or deployment under F8 or C13.
+
+- Estimate initial users, data, and update frequency. Label future scale as an assumption and give a trigger to reconsider. State who upgrades, backs up, and handles incidents along with ongoing time and fees. Identify what the user can maintain and who handles the rest.
+- Explain conflicts with these conditions and stop for the user's decision under M3. Apply C5 and C13 to the evidence.
+- Check the three fields and comparison [Script]. Review the conditions, fit, and human confirmation [Review].
+
+**F21 Work in verifiable milestones toward the main goal.** Before New feature or New project implementation, record the main goal linked to a PRD requirement or approved specification increment, and a current milestone that yields one observable result in one session. Small change uses F4.
+
+- Record findings outside the milestone under C7. Finish this milestone before opening another. Begin from the goal, milestone, applicable requirements and scenarios, and task record. Read contracts, decisions, or pending items when relevant. Update progress under F10.
+- If authorized to proceed autonomously, complete multiple milestones within confirmed scope and retain evidence for each. Stop at M3 or F14 direction changes.
+- Check goal, requirement ID, milestone, and evidence for completed milestones [Script]. Review size, observability, and contribution to the goal [Review].
+
+**F22 Align goals, evaluate requirements, and assess progress before taking over an existing project.** For first-time assessment without agreed goals or requirements, inspect the product and user journeys in read-only mode. Identify visible working features, proven paths, and incomplete pieces before reviewing implementation style or suggesting a rewrite.
+
+- Align with the owner on purpose, users, release form, and observable success at this stage, adapting under F17. Assess each requirement against that objective. Identify excess or shell features, conflicting users, broken core paths, and untested assumptions critical to success under C2 and C13.
+- Put the agreed objective, current progress, gaps, and smallest next step in the F19 overview. Use F13 to get decisions. Wait to implement until objectives and boundaries align, then choose tiers under F1.
+- Review the evidence and whether alignment, requirement assessment, and progress review preceded implementation proposals [Review]. Confirm the owner's intent matches the findings and choices [Human].

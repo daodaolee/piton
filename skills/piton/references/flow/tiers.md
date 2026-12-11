@@ -1,24 +1,19 @@
-# 档位判断
+# Choose a tier
 
-本文规定执行任务的 agent 如何为每项任务选定流程，以及发现新证据后如何调整。
-约束强度与检查标记沿用[宪法](../constitution/constitution.md) M1，F 条默认 MUST，规则证据见 [maintenance/trace.md](../../maintenance/flow/trace.md)。
+Choose the workflow for each task before implementation and reassess it when evidence changes. F rules are MUST under [M1](../constitution/constitution.md#meta-rules).
 
-**F1 按任务定档。** 执行 agent 在实现前按每项任务的目的和实际影响选定流程，并留下一句可复核的理由。
-- 同一请求包含可独立验收的多个目的时，分别建任务并定档；可独立推进的任务走自己的流程。
-- 先只读核实已有能力、拟改范围和可能命中 F2 的风险信号，再从小改动、紧急修复、新功能、新项目中选择。理由写明所选档位及决定它的事实，如具体影响范围、触及的风险或符合的紧急条件。
-- 用户要求走更严格的流程时，在理由中记下该要求；若用户指定的档位无法覆盖已查明的风险，按 F2 定档。紧急修复须符合 F5 的入口条件。
-- 只有初判或重判为新项目时，档位本身须经人确认，按 F8 执行。宪法 M3 的停问条件仍适用。
-- 检查：任务记录有档位和理由，新项目的档位确认链接可解析 [脚本]；本档设独立评审时，核对理由是否给出事实依据并足以支持定档 [评审]
+**F1 Choose a tier per task.** Give each independently acceptable outcome its own task. Read the existing capability, expected scope, and F2 risks first. Choose Small change, Hotfix, New feature, or New project and state one verifiable reason. Honor requests for a stricter workflow and apply F2 if the requested tier misses a known risk. Hotfix requires F5. Only a New project classification itself requires confirmation, including on reassessment. M3 still applies.
 
-**F2 风险决定适用档位。** 局部沿用现有能力、可独立验证且未命中风险类别的改动可走小改动；需要扩展系统能力或影响超出局部的改动走新功能；新建独立产品或系统走新项目。
-- 风险类别包括数据结构或迁移、公共接口、依赖、权限与认证、安全配置、不可逆操作、跨模块改动。命中任一类，不得停留在小改动档。符合紧急修复入口条件的，按 F5 处理。新功能与新项目按本条首句的范围判断。
-- 可自动识别的风险由门禁脚本拦截；具体路径与信号由技术栈 profile（针对项目所用语言、框架和工具的落地配置）定义。
-- 检查：已配置的风险信号命中时拦截小改动档，核对已记录风险的类别和关联范围字段 [脚本]；本档设独立评审时，核对档位理由是否如实写明已识别的风险及关联范围 [评审]
+- Record the tier, reason, and resolvable New project confirmation [Script]. Where independent review applies, assess whether the evidence supports the tier [Review].
 
-**F3 有新证据就重判。** 发现新风险或原风险判断被证据推翻时，执行 agent 在推进受影响的实现前重判档位，追加记录并同步[状态总览](record.md)。
-- 记录发现时点、原档位、触发证据、当前档位与剩余步骤。升档后按新档恢复流程；档位未变时，更新当前档所需的材料。涉及确认变更时按 F14，命中 M3 时立即停问。
-- 升档本身只在升到新项目档时按 F1 和 F8 请人确认；其余升档先记录，再到新档规定的确认点集中确认。
-- 区分已做与待做。独立可验收的已完成部分保留原证据，剩余变更按当前档位的关口办理。
-- 升档前已做且不能独立验收的改动并入新档范围，随新档的确认与评审一并处理，确认前不当作已交付。
-- 降档须有材料说明原升档依据为何已消失，并核对仍适用的风险和用户要求。保留原确认的链接，复用仍适用的验收场景，写清剩余步骤走哪个流程。
-- 检查：重判记录有前后档位、触发证据和剩余步骤，总览及交付检查记录的档位与当前档位一致 [脚本]；当前档设独立评审时，核对证据是否足以支持重判并覆盖剩余范围 [评审]
+**F2 Let risk determine the tier.** A local, independently verifiable change that reuses existing capabilities and hits no risk category can be a Small change. Expanding the system or affecting more than a local part is a New feature. An independent new product or system is a New project.
+
+- The risk categories are data structure or migration, public interfaces, dependencies, permissions and authentication, security configuration, irreversible actions, and cross-module changes. Any hit rules out Small change. Apply F5 when Hotfix qualifies. Technology profiles can define detectable paths and signals for automated gates.
+- Block configured Small change risk signals and check the recorded category and related scope [Script]. Where independent review applies, verify that the reason covers the actual risks and scope [Review].
+
+**F3 Reassess when the evidence changes.** Before continuing affected work, add the discovery time, original tier, trigger evidence, current tier, and remaining steps to the record and sync the [status overview](record.md).
+
+- Follow the new workflow after escalation. If the tier stays the same, update its material. Apply F14 to changed confirmations and M3 when triggered. Confirm escalation to New project at F8. Otherwise go to the confirmation point for the new tier.
+- Separate completed and remaining work. Retain evidence for independently accepted work. Include work that cannot be accepted independently in the new scope and its confirmation and review before claiming delivery.
+- Downgrade only with evidence that the prior risk is gone and after checking remaining risks and user requirements. Keep previous confirmation links, reuse applicable scenarios, and specify the remaining workflow.
+- Check reassessment fields and current tier in the overview and delivery check [Script]. Where applicable, review the evidence and remaining scope [Review].

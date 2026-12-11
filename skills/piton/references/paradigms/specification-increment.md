@@ -1,57 +1,39 @@
-# 规格增量
-写清本次交付改变的行为、涉及的已有契约和确认依据。
+# Specification increments
 
-## 何时写
+Describe the observable change and scope for a New feature and confirm it together with the [behavior scenarios](behavior-scenarios.md) under F7.
 
-新功能集中确认前写（[F7](../flow/lifecycle.md)），送审时引用有效稿（[F15](../flow/gates.md)）。已确认内容有变化时按 [F14](../flow/gates.md) 更新。小改动与紧急修复的省略条件见 [F4、F5](../flow/lifecycle.md)，公共契约仍按 [C12](../constitution/constitution.md) 标注。
+## Required fields
 
-## 必填栏目
+- **Material version** follows the [confirmation format](confirmation-request-and-response.md#required-fields).
+- Explain the before and after behavior and link its scenarios. List delivery entry points, affected modules and existing behavior, and reference unchanged requirements by location. Move deferred work into the task To do.
+- **Specification change** is Increment or Direction change. Link changed behavior and its previous confirmation to the change item in the gate record. Reconfirm approved direction changes (C12/F14).
+- For public contract changes, link the exact contract and version, state compatibility for existing callers and data, and describe migration or rollback conditions, or give the basis when they do not apply.
+- For external facts, give original sources and C5 levels. Mark unsupported claims as assumptions, C/D as leads, and unchecked numbers or quotes as unverified.
 
-| 栏目 | 要求 | 来源规则 |
-| --- | --- | --- |
-| 材料版本 | 记录本份版本，写法见[确认页](confirmation-request-and-response.md#必填栏目)。 | F7、F13 |
-| 本次行为变化 | 写改前与改后的可观察差异，给出行为场景入口。 | F4、F7 |
-| 本次交付范围 | 列本次覆盖的入口及条目。顺延事项见[任务记录](task-record.md)的待办。 | F7、F14、F15 |
-| 受影响模块 | 逐项写模块及受影响的已有行为，已有规格可引用到具体条目。 | F7 |
-| 规格变更 | 取值「增量」「方向变更」。方向变更写新旧差异，链接[确认页](confirmation-request-and-response.md#必填栏目)的变更条目，沿该条目查确认效力及重办关系。 | C12、F14 |
-| 契约文件 | 有公共契约变更时，链接相应契约条目，注明锁定的版本和变更说明。 | F5、C12 |
-| 是否兼容 | 有公共契约变更时，指出判断覆盖的旧入口、调用方或数据。 | C12 |
-| 迁移 | 有公共契约变更时，写受影响的对象、切换方式。无需迁移时写依据。 | C12 |
-| 回滚方案 | 有公共契约变更时，写需回滚时的退路与适用条件。无需单独方案时写依据。 | C12 |
-| 外部事实 | 有引用时逐项附出处和级别，或标「假设」。级别沿用 C5 的「A 官方原文」「B 论文原文」「C 官方转述」「D 论坛和社区帖子、他人转贴或整理的内容、博客、订阅简报、教程」。C、D 标「线索」，无法核对原文的数字或引文标「未验证」，两类均留在待核材料中。 | C5 |
-
-## 最小示例
+## Minimal example
 
 ```text
-分期提醒仍按期发给客户，给小林的副本是本次待确认的变更。
+Material version = v1
+Specification change = Increment
+Related scope = The scheduler and text generator. Existing single-balance reminders keep their timing.
 
-材料版本 = <规格材料版本>
-本次行为变化 = 客户表新增分期列，每期到期前一天各提醒一次，每次同时给小林发一份。旧行按一期，行为不变。[验收场景](<记录位置>)
-本次交付范围 = 分期提醒和发给小林的副本。
-受影响模块 = 读表、到期筛选、发信。「已付款不再提醒」沿用[已有规格](<记录位置>)，每期单独判断。
-规格变更 = 方向变更，提醒对象由仅客户扩大到客户和小林。见[确认记录中的变更条目](<记录位置>)。
-契约文件 = [客户表格式](<记录位置>)，<契约版本>。新增「期数」「当期到期日」列。
-是否兼容 = 兼容。旧表没有「期数」列时按一期读取。
-迁移 = 旧行不用改，新分期客户按新列填写。
-回滚方案 = 分期上线后出错，恢复上一版程序和表格式，分期客户暂时手动催。
-外部事实 = 无。
+## Requirements
 
-依据 F7、F14、C12
+- R5 For an unpaid installment due tomorrow, generate a reminder for that installment.
+  Acceptance scenarios = [S5](scenarios.md#S5)
+
+Completion criteria = Correct installment amount and due date. Missing installment dates are logged and skipped.
 ```
 
-## 检查
+A subsequent request to copy Lin changes approved acceptance behavior. Record Direction change and link her new reply before implementation.
 
-- F4 [脚本] 小改动从任务记录读完成标准及验证入口，无独立规格时仍核对这些材料。[人] 事后核对实际影响的入口及验证。
-- F5 [脚本] 从任务记录读事前告知、恢复证据和报告入口。[评审] 核对紧急处置及适用的契约变更、风险告知与补确认。
-- F7 [脚本] 从确认记录读规格与行为场景链接，核对材料版本。[评审] 核对范围、模块、已有行为及确认先后。
-- F14 [脚本] 沿规格所链接的确认变更条目核对原确认链接、适用答复及答复所指材料版本。[评审] 核对原确认仍适用的部分及重办顺序。
-- F15 [脚本] 核对送审范围、确认规格链接、改动版本及验证证据，比较最终结论与交付版本。[评审] 核对规格与评审实际覆盖范围。
-- C5 [评审] 查外部事实的出处、级别或假设标记，核对外部数字及引文。
-- C12 [脚本] 读规格变更取值及契约文件入口，查契约与实现是否一致。[评审] [人] 核对兼容性和方向判断，沿确认记录查方向变更的答复。
+## Checks
 
-## 常见错误
+Scripts check the change marker, confirmation materials, and version links. Review affected behavior, compatibility, and whether the direction and sequencing agree with the user's confirmation.
 
-- 只写新入口，漏写受影响的已有行为。（场景 39）
-- 把筛选范围扩大当成文字修订。（场景 40）
-- 修改导入列含义时漏记兼容性、迁移步骤和回滚依据。（场景 41）
-- 用未经核实的发信额度承诺交付指标。（场景 42）
+## Common mistakes
+
+- Describe the new entry point and omit affected existing behavior. (Scenario 39)
+- Classify broader filtering behavior as a wording edit. (Scenario 40)
+- Change the meaning of an imported column without compatibility, migration, or rollback evidence. (Scenario 41)
+- Promise delivery targets based on an unchecked email quota. (Scenario 42)

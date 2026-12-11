@@ -13,9 +13,17 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 RULE_START = re.compile(r'^\*\*([MCF][0-9]+)\s')
-RULE_CELL = re.compile(r'([MCF][0-9]+)(?:（[^（）]+）)?')
-COLUMNS = ['规则', '检查内容', '状态', '实现位置', '备注']
-STATUSES = {'已实现', '本阶段实现', '部分实现（余项缺口）', '项目门禁提供', '缺口'}
+RULE_CELL = re.compile(r'([MCF][0-9]+)(?:（[^（）]+）| \([^()]+\))?')
+EDITIONS = {
+    'coverage.zh-CN.md': (
+        ['规则', '检查内容', '状态', '实现位置', '备注'],
+        {'已实现', '本阶段实现', '部分实现（余项缺口）', '项目门禁提供', '缺口'},
+    ),
+    'coverage.md': (
+        ['Rule', 'Check', 'Status', 'Checker', 'Scope'],
+        {'Implemented', 'Partial', 'Project gate'},
+    ),
+}
 
 
 class CoverageChecks(unittest.TestCase):
@@ -36,16 +44,18 @@ class CoverageChecks(unittest.TestCase):
                     self.assertIsNotNone(rule, f'{path.relative_to(ROOT)}:{number} 的脚本检查未找到规则编号')
                     expected[rule] += count
 
-        header, rows = parse_table((ROOT / 'tooling' / 'coverage.md').read_text(encoding='utf-8'))
-        self.assertEqual(header, COLUMNS)
-        actual = Counter()
-        for row in rows:
-            label = row.get('规则', '')
-            match = RULE_CELL.fullmatch(label)
-            self.assertIsNotNone(match, f'覆盖表规则编号无效：{label!r}')
-            self.assertIn(row.get('状态'), STATUSES, f'{label} 的状态无效')
-            actual[match[1]] += 1
-        self.assertEqual(actual, expected, f'缺少：{expected - actual}；多出：{actual - expected}')
+        for filename, (columns, statuses) in EDITIONS.items():
+            with self.subTest(filename=filename):
+                header, rows = parse_table((ROOT / 'tooling' / filename).read_text(encoding='utf-8'))
+                self.assertEqual(header, columns)
+                actual = Counter()
+                for row in rows:
+                    label = row.get(columns[0], '')
+                    match = RULE_CELL.fullmatch(label)
+                    self.assertIsNotNone(match, f'Invalid rule ID: {label!r}')
+                    self.assertIn(row.get(columns[2]), statuses, f'Invalid status for {label}')
+                    actual[match[1]] += 1
+                self.assertEqual(actual, expected)
 
 
 if __name__ == '__main__':

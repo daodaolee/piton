@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
-"""从 piton 单一源码源导出符合 agentskills.io 规范的自包含 Agent Skill 目录。"""
+"""Export a self-contained Piton Agent Skill from the source checkout."""
 
 import argparse
+import re
 import shutil
 from pathlib import Path
 
+
+if __package__:
+    from .messages import localized_cli, tr, use_language
+else:
+    from messages import localized_cli, tr, use_language
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_FILES = (
     'install.py',
     'record_io.py',
+    'messages.py',
+    'messages.en.json',
     'check_small_change.py',
     'check_feature_records.py',
     'check_hotfix_records.py',
@@ -17,6 +25,7 @@ SCRIPT_FILES = (
 )
 REFERENCE_DIRS = ('constitution', 'flow', 'paradigms', 'profiles')
 MANAGED_ENTRIES = ('SKILL.md', 'scripts', 'references', 'assets')
+SKILL_NAME = re.compile(r'^name: ([a-z0-9]+(?:-[a-z0-9]+)*)$', re.M)
 
 
 def source_files(directory):
@@ -49,14 +58,13 @@ def collect_skill_files(lang):
 
 
 def prepare_destination(destination, force, parser):
-    resolved = destination.resolve()
-    if resolved == ROOT.resolve():
-        parser.error('输出目录不能是套件仓库根目录。')
+    if destination.resolve() == ROOT.resolve():
+        parser.error(tr('输出目录不能是套件仓库根目录。'))
     if destination.exists() and not destination.is_dir():
-        parser.error(f'输出路径已存在且不是目录：{destination}')
+        parser.error(tr('输出路径已存在且不是目录：{0}', destination))
     if destination.exists() and any(destination.iterdir()):
         if not force:
-            parser.error(f'输出目录非空：{destination}；如需覆盖导出请传入 --force。')
+            parser.error(tr('输出目录非空：{0}；如需覆盖导出请传入 --force。', destination))
         for name in MANAGED_ENTRIES:
             target = destination / name
             if target.is_dir():
@@ -70,7 +78,7 @@ def export_skill(lang, destination, force, parser):
     pairs = collect_skill_files(lang)
     missing = [str(source.relative_to(ROOT)) for source, _ in pairs if not source.is_file()]
     if missing:
-        parser.exit(1, f'导出失败，缺少源文件：{", ".join(missing)}\n')
+        parser.exit(1, tr('导出失败，缺少源文件：{0}\n', ', '.join(missing)))
     prepare_destination(destination, force, parser)
     for source, relative in pairs:
         target = destination / relative
@@ -83,9 +91,9 @@ def check_skill(lang, destination, parser):
     pairs = collect_skill_files(lang)
     missing_sources = [str(source.relative_to(ROOT)) for source, _ in pairs if not source.is_file()]
     if missing_sources:
-        parser.exit(1, f'校验失败，缺少源文件：{", ".join(missing_sources)}\n')
+        parser.exit(1, tr('校验失败，缺少源文件：{0}\n', ', '.join(missing_sources)))
     if not destination.is_dir():
-        print(f'失败｜目标 Skill 目录不存在：{destination}')
+        print(tr('失败｜目标 Skill 目录不存在：{0}', destination))
         return 1
 
     expected = {}
@@ -108,36 +116,47 @@ def check_skill(lang, destination, parser):
     changed = sorted(k for k in set(expected) & set(actual) if expected[k] != actual[k])
 
     if not missing and not extra and not changed:
-        print(f'通过｜{destination} 与主仓源码完全一致（{len(expected)} 个文件）')
+        print(tr('通过｜{0} 与主仓源码完全一致（{1} 个文件）', destination, len(expected)))
         return 0
 
-    print(f'失败｜{destination} 与主仓源码存在漂移：')
+    print(tr('失败｜{0} 与主仓源码存在漂移：', destination))
     for path in missing:
-        print(f'  缺少：{path}')
+        print(tr('  缺少：{0}', path))
     for path in changed:
-        print(f'  不一致：{path}')
+        print(tr('  不一致：{0}', path))
     for path in extra:
-        print(f'  多余：{path}')
+        print(tr('  多余：{0}', path))
     return 1
 
 
+@localized_cli
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--lang', choices=('zh',), required=True)
-    parser.add_argument('--force', action='store_true', help='允许覆盖非空目标目录中的 Skill 产物')
-    parser.add_argument('--check', action='store_true', help='只读校验目标目录是否与主仓源码一致')
-    parser.add_argument('output', type=Path, help='导出的 Skill 目标目录（例如 ~/.agents/skills/piton）')
+    parser.add_argument('--lang', choices=('en', 'zh'), required=True)
+    parser.add_argument('--force', action='store_true', help=tr('允许覆盖非空目标目录中的 Skill 产物'))
+    parser.add_argument('--check', action='store_true', help=tr('只读校验目标目录是否与主仓源码一致'))
+    parser.add_argument('output', type=Path, help=tr('导出的 Skill 目标目录（例如 ~/.agents/skills/piton）'))
     args = parser.parse_args()
+    use_language(args.lang)
     if args.check and args.force:
-        parser.error('--check 与 --force 不能同时使用。')
+        parser.error(tr('--check 与 --force 不能同时使用。'))
+    if args.output.resolve() == ROOT.resolve():
+        parser.error(tr('输出目录不能是套件仓库根目录。'))
+    entry = ROOT / 'templates' / 'skill' / args.lang / 'SKILL.md'
+    if entry.is_file():
+        name = SKILL_NAME.search(entry.read_text(encoding='utf-8'))
+        if not name or len(name[1]) > 64:
+            parser.error(tr('{0} 缺少有效的 Skill name。', entry))
+        if args.output.name != name[1]:
+            parser.error(tr('目标目录名称须与 Skill name 一致：{0}', name[1]))
     if args.check:
         raise SystemExit(check_skill(args.lang, args.output, parser))
     try:
         count = export_skill(args.lang, args.output, args.force, parser)
     except OSError as error:
-        parser.exit(1, f'导出失败：{error}\n')
-    print(f'已导出标准 Agent Skill（{count} 个文件）至 {args.output}')
-    print('包含：SKILL.md、scripts/、references/、assets/')
+        parser.exit(1, tr('导出失败：{0}\n', error))
+    print(tr('已导出标准 Agent Skill（{0} 个文件）至 {1}', count, args.output))
+    print(tr('包含：SKILL.md、scripts/、references/、assets/'))
 
 
 if __name__ == '__main__':

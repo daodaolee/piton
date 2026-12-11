@@ -17,11 +17,13 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 if __package__:
+    from .messages import localized_cli, tr
     from .record_io import (
         LINK, PLACEHOLDER, current_tier, entry_refs, link_targets, load_locale, locate_entry,
         parse_record, parse_today, read_status, read_tasks, ref_items, tier_prefix, valid_stamp,
     )
 else:
+    from messages import localized_cli, tr
     from record_io import (
         LINK, PLACEHOLDER, current_tier, entry_refs, link_targets, load_locale, locate_entry,
         parse_record, parse_today, read_status, read_tasks, ref_items, tier_prefix, valid_stamp,
@@ -101,7 +103,7 @@ class Context:
             try:
                 text = path.read_bytes().decode('utf-8-sig')
             except (OSError, UnicodeError) as error:
-                self.err(rule, f'{self.rel(path)} 读取失败：{error}')
+                self.err(rule, tr('{0} 读取失败：{1}', self.rel(path), error))
                 self.docs[path] = None
             else:
                 self.docs[path] = dict(parse_record(text, self.names, self.log_fields), path=path)
@@ -142,7 +144,7 @@ class Context:
         found = []
         for ref in self.refs_of(rec, name):
             if ref['problem']:
-                self.err(rule, f'{self.rel(rec["path"])} 的「{name}」：{ref["problem"]}')
+                self.err(rule, tr('{0} 的「{1}」：{2}', self.rel(rec['path']), name, ref['problem']))
                 continue
             target = ref['target']
             if target is not None and target != rec['path']:
@@ -180,7 +182,7 @@ class Context:
             for ref in self.refs_of(rec, self.F['confirmation_record']):
                 target = ref['target']
                 if ref['problem'] or target is None:
-                    problems.append(ref['problem'] or f'链接 {ref["dest"]!r} 不是本地记录，无法定位')
+                    problems.append(ref['problem'] or tr('链接 {0} 不是本地记录，无法定位', f"{ref['dest']!r}"))
                 elif target not in seen:
                     seen.add(target)
                     doc = self.doc(target, 'F12')
@@ -196,9 +198,9 @@ class Context:
             return None
         if ref['target'] is None:
             if ref['kind'] == 'external':
-                self.miss(rule, f'{where}的链接 {ref["dest"]} 是外部链接，本脚本不联网核对')
+                self.miss(rule, tr('{0}的链接 {1} 是外部链接，本脚本不联网核对', where, ref['dest']))
                 return 'external'
-            self.err(rule, f'{where}：链接 {ref["dest"]!r} 无法定位')
+            self.err(rule, tr('{0}：链接 {1} 无法定位', where, f"{ref['dest']!r}"))
             return None
         return 'local'
 
@@ -208,13 +210,13 @@ class Context:
             self.err(rule, f'{where}：{ref["problem"]}')
             return None
         if ref['target'] is None:
-            self.err(rule, f'{where}：链接 {ref["dest"]!r} 不是本地记录，无法定位')
+            self.err(rule, tr('{0}：链接 {1} 不是本地记录，无法定位', where, f"{ref['dest']!r}"))
             return None
         return ref['target']
 
     def locate(self, doc, fragment, rule, where):
         if fragment and not locate_entry(doc, fragment):
-            self.err(rule, f'{where}：在 {self.rel(doc["path"])} 里找不到条目「{fragment}」')
+            self.err(rule, tr('{0}：在 {1} 里找不到条目「{2}」', where, self.rel(doc['path']), fragment))
             return False
         return True
 
@@ -236,7 +238,7 @@ def answered(ctx, question):
 
 def check_reply_links(ctx, doc, question, rule, where):
     name = ctx.F['reply_link']
-    label = f'{where}的「{name}」'
+    label = tr('{0}的「{1}」', where, name)
     for ref in entry_refs(question['fields'].get(name, ''), doc['path'].parent, ctx.root):
         if ctx.link_ok(ref, rule, label) == 'local':
             target = ctx.doc(ref['target'], rule)
@@ -260,51 +262,51 @@ def check_index(ctx):
     else:
         missing = [c for c in (id_col, tier_col, state_col, link_col) if c not in ctx.header]
         if missing:
-            ctx.err('F9', 'status.md 表头缺少：' + '、'.join(missing))
+            ctx.err('F9', tr('status.md 表头缺少：') + tr('、').join(missing))
         if PLACEHOLDER.search(ctx.status_text):
-            ctx.err('F9', 'status.md 仍有未填写的占位')
+            ctx.err('F9', tr('status.md 仍有未填写的占位'))
     for tid, group in ctx.by_id.items():
         if len(group) > 1:
-            ctx.err('F9', f'总览里任务 {tid} 有 {len(group)} 行，应唯一')
+            ctx.err('F9', tr('总览里任务 {0} 有 {1} 行，应唯一', tid, len(group)))
     for row in ctx.rows:
         tid = row.get(id_col, '')
         targets, problems = link_targets(row.get(link_col, ''), status_file.parent, ctx.root)
         if not targets:
-            ctx.err('F9', f'任务 {tid} 的总览行没有记录链接')
+            ctx.err('F9', tr('任务 {0} 的总览行没有记录链接', tid))
         for problem in problems:
-            ctx.err('F9', f'任务 {tid} 的总览行：{problem}')
+            ctx.err('F9', tr('任务 {0} 的总览行：{1}', tid, problem))
         if not tid.isdigit():
-            ctx.err('F9', f'总览里的任务编号「{tid}」应为纯数字')
+            ctx.err('F9', tr('总览里的任务编号「{0}」应为纯数字', tid))
         elif targets and targets[0] != (ctx.root / 'piton' / 'tasks' / f'{tid}.md').resolve():
-            ctx.err('F9', f'任务 {tid} 的总览链接应指向 piton/tasks/{tid}.md')
+            ctx.err('F9', tr('任务 {0} 的总览链接应指向 piton/tasks/{1}.md', tid, tid))
         rec = next((r for r in ctx.recs.values() if targets and r['path'] == targets[0]), None)
         if rec is not None:
-            actual = rec['fields'].get(id_col) or '无编号'
+            actual = rec['fields'].get(id_col) or tr('无编号')
             if actual != tid:
-                ctx.err('F9', f'任务 {tid} 的总览链接指向任务 {actual} 的记录')
+                ctx.err('F9', tr('任务 {0} 的总览链接指向任务 {1} 的记录', tid, actual))
     shared = defaultdict(set)
     for tid, rec in ctx.recs.items():
         own = rec['fields'].get(id_col, '')
         if own != tid:
-            ctx.err('F9', f'{tid}.md 的「{id_col}」是「{own}」，应与文件名一致')
+            ctx.err('F9', tr('{0}.md 的「{1}」是「{2}」，应与文件名一致', tid, id_col, own))
         if tid not in ctx.by_id:
-            ctx.err('F9', f'任务 {tid} 的记录没有总览行')
+            ctx.err('F9', tr('任务 {0} 的记录没有总览行', tid))
         for key in ('tier_rationale', 'status', 'done', 'verification', 'exceptions', 'todo'):
             name = F[key]
             filled = rec['fields'].get(name) or rec['sections'].get(name) or (
                 key == 'verification' and (F['verified'] in rec['sections'] or F['verified'] in rec['fields']))
             if not filled:
-                ctx.err('F9', f'任务 {tid} 缺必填栏目「{name}」')
+                ctx.err('F9', tr('任务 {0} 缺必填栏目「{1}」', tid, name))
         found = list(rec['placeholders'])
         for linked in ctx.verification_docs(rec)[1:]:
             if linked['placeholders']:
-                ctx.err('F9', f'任务 {tid} 的「{F["verification"]}」所指的 {linked["path"].name} 仍有未填写的占位')
+                ctx.err('F9', tr('任务 {0} 的「{1}」所指的 {2} 仍有未填写的占位', tid, F['verification'], linked['path'].name))
             shared[linked['path']].add(tid)
         if found:
-            ctx.err('F9', f'任务 {tid} 仍有未填写的占位：{found[0]}' + (f' 等 {len(found)} 处' if len(found) > 1 else ''))
+            ctx.err('F9', tr('任务 {0} 仍有未填写的占位：{1}', tid, found[0]) + (tr(' 等 {0} 处', len(found)) if len(found) > 1 else ''))
     for target, tids in shared.items():
         if len(tids) > 1:
-            ctx.err('F9', f'任务 {"、".join(sorted(tids))} 的「{F["verification"]}」共用入口文件 {ctx.rel(target)}，每个任务须各用一个文件')
+            ctx.err('F9', tr('任务 {0} 的「{1}」共用入口文件 {2}，每个任务须各用一个文件', tr('、').join(sorted(tids)), F['verification'], ctx.rel(target)))
     ctx.counts['F9'] = len(ctx.recs)
 
 
@@ -316,11 +318,11 @@ def check_overview_tier(ctx, tid, latest):
     for row in ctx.by_id.get(tid, []):
         value = row.get(ctx.F['overview_tier'], '')
         if value not in ctx.tiers.values():
-            ctx.err('F10', f'任务 {tid} 总览档位「{value}」不是档位名之一')
+            ctx.err('F10', tr('任务 {0} 总览档位「{1}」不是档位名之一', tid, value))
         elif latest is None:
-            ctx.err('F10', f'任务 {tid} 无法取得当前档位，与总览档位「{value}」无从核对')
+            ctx.err('F10', tr('任务 {0} 无法取得当前档位，与总览档位「{1}」无从核对', tid, value))
         elif value != latest:
-            ctx.err('F10', f'任务 {tid} 总览档位「{value}」与当前档位「{latest}」不一致')
+            ctx.err('F10', tr('任务 {0} 总览档位「{1}」与当前档位「{2}」不一致', tid, value, latest))
 
 
 def check_status_sync(ctx):
@@ -332,25 +334,25 @@ def check_status_sync(ctx):
         fields = rec['fields']
         state = ctx.state(rec)
         if state and state not in statuses:
-            ctx.err('F10', f'任务 {tid} 的状态「{state}」不在状态表内')
+            ctx.err('F10', tr('任务 {0} 的状态「{1}」不在状态表内', tid, state))
         for row in ctx.by_id.get(tid, []):
             if state and row.get(state_col, '') != state:
-                ctx.err('F10', f'任务 {tid} 总览状态「{row.get(state_col, "")}」与记录「{state}」不一致')
+                ctx.err('F10', tr('任务 {0} 总览状态「{1}」与记录「{2}」不一致', tid, row.get(state_col, ''), state))
         check_overview_tier(ctx, tid, ctx.tier(rec))
         stamp = F['supplement_time']
         if any(F[k] in fields or F[k] in rec['sections'] for k in ('supplement_time', 'source', 'missing_evidence')):
             if stamp not in fields:
-                ctx.err('F10', f'任务 {tid} 的补记缺「{stamp}」')
+                ctx.err('F10', tr('任务 {0} 的补记缺「{1}」', tid, stamp))
             elif not valid_stamp(fields[stamp]):
-                ctx.err('F10', f'任务 {tid} 的「{stamp}」应写成 YYYY-MM-DD 或 YYYY-MM-DD HH:MM')
+                ctx.err('F10', tr('任务 {0} 的「{1}」应写成 YYYY-MM-DD 或 YYYY-MM-DD HH:MM', tid, stamp))
             source, lacking = fields.get(F['source'], ''), fields.get(F['missing_evidence'], '')
             has_link = bool(LINK.search(source))
             if not has_link and ctx.blank(lacking):
-                ctx.err('F10', f'任务 {tid} 补记没有可打开的「{F["source"]}」链接，也没有「{F["missing_evidence"]}」')
+                ctx.err('F10', tr('任务 {0} 补记没有可打开的「{1}」链接，也没有「{2}」', tid, F['source'], F['missing_evidence']))
             if has_link:
                 _, problems = link_targets(source, rec['path'].parent, ctx.root)
                 for problem in problems:
-                    ctx.err('F10', f'任务 {tid} 补记来源：{problem}')
+                    ctx.err('F10', tr('任务 {0} 补记来源：{1}', tid, problem))
     ctx.counts['F10'] = len(ctx.recs)
 
 
@@ -360,14 +362,14 @@ def verification_entry_problems(ctx, fields, base):
     for key in ('command', 'output'):
         value = fields.get(F[key], '')
         if ctx.blank(value) or PLACEHOLDER.fullmatch(value.strip()):
-            yield f'缺「{F[key]}」'
+            yield tr('缺「{0}」', F[key])
     full = fields.get(F['full_output'])
     if not ctx.blank(full or ''):
         targets, problems = link_targets(full, base, ctx.root)
         if not targets and not problems and not LINK.search(full):
-            problems = ['不是链接']
+            problems = [tr('不是链接')]
         for problem in problems:
-            yield f'的「{F["full_output"]}」：{problem}'
+            yield tr('的「{0}」：{1}', F['full_output'], problem)
 
 
 def check_verification(ctx):
@@ -401,21 +403,21 @@ def check_verification(ctx):
         if ctx.stage(rec):
             for key in ('verified', 'unverified', 'known_issues'):
                 if sections[key] is None:
-                    ctx.err('F11', f'任务 {tid} 缺验证结果栏「{F[key]}」')
+                    ctx.err('F11', tr('任务 {0} 缺验证结果栏「{1}」', tid, F[key]))
             if not sections['verified']:
-                ctx.err('F11', f'任务 {tid} 已是{ctx.state(rec)}，「{F["verified"]}」没有条目')
+                ctx.err('F11', tr('任务 {0} 已是{1}，「{2}」没有条目', tid, ctx.state(rec), F['verified']))
         for number, entry in enumerate(sections['verified'] or [], 1):
-            label = entry['head'][:12] or f'第 {number} 条'
+            label = entry['head'][:12] or tr('第 {0} 条', number)
             for problem in verification_entry_problems(ctx, entry['fields'], entry['base']):
-                ctx.err('F11', f'任务 {tid} 已验证「{label}」{problem}')
+                ctx.err('F11', tr('任务 {0} 已验证「{1}」{2}', tid, label, problem))
         baseline = False
         for entry in sections['known_issues'] or []:
             if phase_of(entry['head']) == phase['baseline']:
                 baseline = True
             elif entry['fields'].get(F['handling'], '') not in attempts:
-                ctx.err('F11', f'任务 {tid} 已知问题「{entry["head"][:12]}」的「{F["handling"]}」须是{"、".join(sorted(attempts))}之一')
+                ctx.err('F11', tr('任务 {0} 已知问题「{1}」的「{2}」须是{3}之一', tid, entry['head'][:12], F['handling'], tr('、').join(sorted(attempts))))
         if baseline and not any(phase_of(e['head']) == phase['baseline'] for e in sections['verified'] or []):
-            ctx.err('F11', f'任务 {tid} 登记了基线问题，「{F["verified"]}」里没有单列的{phase["baseline"]}证据')
+            ctx.err('F11', tr('任务 {0} 登记了基线问题，「{1}」里没有单列的{2}证据', tid, F['verified'], phase['baseline']))
 
 
 # ---- F3 ----
@@ -429,31 +431,30 @@ def check_reassessment(ctx):
     for tid, rec in ctx.recs.items():
         ctx.counts['F3'] += 1
         for number, entry in enumerate(ctx.reassessments(rec), 1):
-            fields, where = entry['fields'], f'任务 {tid} 的重判记录第 {number} 条'
+            fields, where = entry['fields'], tr('任务 {0} 的重判记录第 {1} 条', tid, number)
             missing = [F[k] for k in required if not fields.get(F[k])]
             if missing:
-                ctx.err('F3', f'{where}缺「{"、".join(missing)}」')
+                ctx.err('F3', tr('{0}缺「{1}」', where, tr('、').join(missing)))
             for key in ('original_tier', 'overview_tier'):
                 value = fields.get(F[key])
                 if value and tier_prefix(value, ctx.tiers) is None:
-                    ctx.err('F3', f'{where}的「{F[key]}」须以「{"、".join(ctx.tiers.values())}」之一开头')
+                    ctx.err('F3', tr('{0}的「{1}」须以「{2}」之一开头', where, F[key], tr('、').join(ctx.tiers.values())))
         latest = ctx.tier(rec)
         check_overview_tier(ctx, tid, latest)
         for doc in ctx.verification_docs(rec):
             labels = [*doc['fields'], *doc['sections']]
             labels.extend(entry['head'] for entries in doc['sections'].values() for entry in entries)
             if any(single_line.match(label) for label in labels):
-                ctx.miss('F3', f'任务 {tid} 的 {ctx.rel(doc["path"])} 使用「{delivery_check}」单行范式，'
-                         '当前档位的机器可读写法未约定')
+                ctx.miss('F3', tr('任务 {0} 的 {1} 使用「{2}」单行范式，当前档位的机器可读写法未约定', tid, ctx.rel(doc['path']), delivery_check))
         if latest is None:
-            ctx.err('F3', f'任务 {tid} 无法取得当前档位：最新的重判条目缺有效的「{tier_col}」，或没有重判时「{F["tier_rationale"]}」未以档位名开头')
+            ctx.err('F3', tr('任务 {0} 无法取得当前档位：最新的重判条目缺有效的「{1}」，或没有重判时「{2}」未以档位名开头', tid, tier_col, F['tier_rationale']))
             continue
         for number, fields in enumerate(ctx.section_fields(rec, delivery_check), 1):
             value = fields.get(tier_col)
             if not value:
-                ctx.err('F3', f'任务 {tid} 交付检查记录第 {number} 条缺「{tier_col}」')
+                ctx.err('F3', tr('任务 {0} 交付检查记录第 {1} 条缺「{2}」', tid, number, tier_col))
             elif tier_prefix(value, ctx.tiers) != latest:
-                ctx.err('F3', f'任务 {tid} 交付检查记录的「{tier_col}」{value!r} 与当前档位「{latest}」不一致')
+                ctx.err('F3', tr('任务 {0} 交付检查记录的「{1}」{2} 与当前档位「{3}」不一致', tid, tier_col, f'{value!r}', latest))
 
 
 # ---- F7、C12 ----
@@ -466,11 +467,11 @@ def check_spec_change(ctx, path, doc):
     ctx.counts['C12'] += 1
     name, values = ctx.F['specification_change'], ctx.loc['specification_change']
     value = doc['fields'].get(name, '')
-    where = f'{ctx.rel(path)} 的「{name}」'
+    where = tr('{0} 的「{1}」', ctx.rel(path), name)
     if not value:
-        ctx.err('C12', f'{where}缺失')
+        ctx.err('C12', tr('{0}缺失', where))
     elif not any(value.startswith(v) for v in values.values()):
-        ctx.err('C12', f'{where}须以「{"、".join(values.values())}」之一开头，现为 {value[:20]!r}')
+        ctx.err('C12', tr('{0}须以「{1}」之一开头，现为 {2}', where, tr('、').join(values.values()), f'{value[:20]!r}'))
 
 
 def material_kind(ctx, path):
@@ -487,9 +488,9 @@ def check_material_refs(ctx, rule, where, doc, tid, need_declared=('specificatio
     kinds = set()
     refs = ctx.refs_of(doc, F['material_version'])
     if not refs:
-        ctx.err(rule, f'{where}的「{F["material_version"]}」下没有材料链接')
+        ctx.err(rule, tr('{0}的「{1}」下没有材料链接', where, F['material_version']))
     for ref in refs:
-        label = f'{where}引用「{ref["label"]}」'
+        label = tr('{0}引用「{1}」', where, ref['label'])
         target = ctx.local_target(ref, rule, label)
         if target is None:
             continue
@@ -502,14 +503,14 @@ def check_material_refs(ctx, rule, where, doc, tid, need_declared=('specificatio
         actual = clean(tdoc['fields'].get(F['material_version'], ''))
         listed = ref['tail']
         if kind in ('specification', 'scenarios') and target.parent != ctx.root / 'piton' / 'tasks' / tid:
-            ctx.err(rule, f'{label}：{ctx.rel(target)} 不在 piton/tasks/{tid}/ 下')
+            ctx.err(rule, tr('{0}：{1} 不在 piton/tasks/{2}/ 下', label, ctx.rel(target), tid))
         if actual:
             if not listed:
-                ctx.err(rule, f'{label}没有写版本，目标「{F["material_version"]}」是 {actual}')
+                ctx.err(rule, tr('{0}没有写版本，目标「{1}」是 {2}', label, F['material_version'], actual))
             elif listed != actual:
-                ctx.err(rule, f'{label}所列版本 {listed} 与目标「{F["material_version"]}」{actual} 不一致')
+                ctx.err(rule, tr('{0}所列版本 {1} 与目标「{2}」{3} 不一致', label, listed, F['material_version'], actual))
         elif kind in need_declared or kind in ('intent', 'prd'):
-            ctx.err(rule, f'{label}：目标 {ctx.rel(target)} 缺「{F["material_version"]}」')
+            ctx.err(rule, tr('{0}：目标 {1} 缺「{2}」', label, ctx.rel(target), F['material_version']))
         if kind == 'specification' and tdoc is not None:
             check_spec_change(ctx, target, tdoc)
         if kind == 'prd' and actual and target in prd_places(ctx, tid):
@@ -534,16 +535,16 @@ def check_feature_confirmation(ctx):
         if not targets:
             if ctx.stage(rec):
                 ctx.counts['F7'] += 1
-                ctx.err('F7', f'任务 {tid} 已是{ctx.state(rec)}，没有当前关口为「{gate}」的确认记录')
+                ctx.err('F7', tr('任务 {0} 已是{1}，没有当前关口为「{2}」的确认记录', tid, ctx.state(rec), gate))
             continue
         ctx.counts['F7'] += 1
         for item in targets:
-            where = f'任务 {tid} 的 {ctx.rel(item["path"])}'
+            where = tr('任务 {0} 的 {1}', tid, ctx.rel(item['path']))
             kinds = check_material_refs(ctx, 'F7', where, item['doc'], tid)
             paths, materials = ctx.loc['path'], ctx.loc['material']
             if 'specification' not in kinds:
                 name = paths['specification']
-                ctx.err('F7', f'{where}没有链接到本次{materials["specification"]}（任务目录下的 {name}）')
+                ctx.err('F7', tr('{0}没有链接到本次{1}（任务目录下的 {2}）', where, materials['specification'], name))
                 path = ctx.root / 'piton' / 'tasks' / tid / name
                 spec = ctx.doc(path, 'C12')
                 if spec is not None:
@@ -551,9 +552,9 @@ def check_feature_confirmation(ctx):
             if 'scenarios' not in kinds:
                 label = materials['scenarios']
                 if 'prd_material' in kinds:
-                    ctx.miss('F7', f'{where}以 {paths["prd"]} 提供需求与验收场景，独立{label}检查缺席')
+                    ctx.miss('F7', tr('{0}以 {1} 提供需求与验收场景，独立{2}检查缺席', where, paths['prd'], label))
                 else:
-                    ctx.err('F7', f'{where}没有链接到本次{label}（任务目录下的 {paths["scenarios"]}）')
+                    ctx.err('F7', tr('{0}没有链接到本次{1}（任务目录下的 {2}）', where, label, paths['scenarios']))
 
 
 # ---- F8、F1 ----
@@ -563,24 +564,24 @@ def check_tier_confirmations(ctx, tid, rec):
     F, project = ctx.F, ctx.tiers['project']
     events = []
     if ctx.initial_tier(rec) == project:
-        events.append((f'任务 {tid} 的初判', rec['fields'].get(F['tier_confirmation'], '')))
+        events.append((tr('任务 {0} 的初判', tid), rec['fields'].get(F['tier_confirmation'], '')))
     for number, entry in enumerate(ctx.reassessments(rec), 1):
         if tier_prefix(entry['fields'].get(F['overview_tier'], ''), ctx.tiers) == project:
-            events.append((f'任务 {tid} 的重判记录第 {number} 条', entry['fields'].get(F['tier_confirmation'], '')))
+            events.append((tr('任务 {0} 的重判记录第 {1} 条', tid, number), entry['fields'].get(F['tier_confirmation'], '')))
     for where, value in events:
         ctx.counts['F1'] += 1
         refs = entry_refs(value, rec['path'].parent, ctx.root)
         if not refs:
-            ctx.err('F1', f'{where}定为{project}，缺「{F["tier_confirmation"]}」链接')
+            ctx.err('F1', tr('{0}定为{1}，缺「{2}」链接', where, project, F['tier_confirmation']))
         for ref in refs:
-            target = ctx.local_target(ref, 'F1', f'{where}的「{F["tier_confirmation"]}」')
+            target = ctx.local_target(ref, 'F1', tr('{0}的「{1}」', where, F['tier_confirmation']))
             doc = ctx.doc(target, 'F1') if target is not None else None
             if doc is None:
                 continue
-            ctx.locate(doc, ref['fragment'], 'F1', f'{where}的「{F["tier_confirmation"]}」')
+            ctx.locate(doc, ref['fragment'], 'F1', tr('{0}的「{1}」', where, F['tier_confirmation']))
             gate = gate_value(ctx, doc)
             if gate and gate != ctx.loc['gate']['project_tier']:
-                ctx.err('F1', f'{where}的「{F["tier_confirmation"]}」指向的关口是「{gate}」，应是「{ctx.loc["gate"]["project_tier"]}」')
+                ctx.err('F1', tr('{0}的「{1}」指向的关口是「{2}」，应是「{3}」', where, F['tier_confirmation'], gate, ctx.loc['gate']['project_tier']))
 
 
 def check_project_confirmations(ctx):
@@ -597,28 +598,28 @@ def check_project_confirmations(ctx):
                 ctx.counts['F8'] += 1
             present = set()
             for item in files:
-                doc, where = item['doc'], f'任务 {tid} 的 {ctx.rel(item["path"])}'
+                doc, where = item['doc'], tr('任务 {0} 的 {1}', tid, ctx.rel(item['path']))
                 gate = gate_value(ctx, doc)
                 if gate not in project_gates:
-                    ctx.err('F8', f'{where}的「{F["current_gate"]}」须是「{"、".join(project_gates)}」之一，现为 {gate!r}')
+                    ctx.err('F8', tr('{0}的「{1}」须是「{2}」之一，现为 {3}', where, F['current_gate'], tr('、').join(project_gates), f'{gate!r}'))
                     continue
                 present.add(gate)
                 check_material_refs(ctx, 'F8', where, doc, tid, need_declared=())
                 asked = questions(ctx, doc)
                 if not asked:
-                    ctx.err('F8', f'{where}没有「{F["question"]}」条目，缺答复入口')
+                    ctx.err('F8', tr('{0}没有「{1}」条目，缺答复入口', where, F['question']))
                 for number, q in enumerate(asked, 1):
-                    check_reply_links(ctx, doc, q, 'F8', f'{where}的{q["id"] or number}')
+                    check_reply_links(ctx, doc, q, 'F8', tr('{0}的{1}', where, q['id'] or number))
                 confirmed = ctx.loc['gate_status']['confirmed']
                 status = clean(doc['fields'].get(F['gate_status'], ''))
                 if ctx.stage(rec) and status != confirmed:
-                    ctx.err('F8', f'{where}的项目关口在送审前须{confirmed}')
+                    ctx.err('F8', tr('{0}的项目关口在送审前须{1}', where, confirmed))
                 if (ctx.stage(rec) or status == confirmed) and not any(answered(ctx, q) for q in asked):
-                    ctx.err('F8', f'{where}缺人工答复链接「{F["reply_link"]}」')
+                    ctx.err('F8', tr('{0}缺人工答复链接「{1}」', where, F['reply_link']))
             if ctx.stage(rec):
                 for gate in project_gates:
                     if gate not in present:
-                        ctx.err('F8', f'任务 {tid} 已是{ctx.state(rec)}，缺当前关口为「{gate}」的确认记录')
+                        ctx.err('F8', tr('任务 {0} 已是{1}，缺当前关口为「{2}」的确认记录', tid, ctx.state(rec), gate))
         elif tier == ctx.tiers['feature']:
             check_project_link(ctx, tid, rec, projects, project_gates)
 
@@ -628,12 +629,11 @@ def check_project_link(ctx, tid, rec, projects, project_gates):
     refs = ctx.refs_of(rec, F['project_confirmation'])
     if not refs:
         if projects:
-            ctx.miss('F8', f'任务 {tid} 是{ctx.tiers["feature"]}，项目里有{ctx.tiers["project"]}任务，'
-                     f'记录没有「{F["project_confirmation"]}」；是否属于该项目无法由记录判定，本脚本未判')
+            ctx.miss('F8', tr('任务 {0} 是{1}，项目里有{2}任务，记录没有「{3}」；是否属于该项目无法由记录判定，本脚本未判', tid, ctx.tiers['feature'], ctx.tiers['project'], F['project_confirmation']))
         return
     ctx.counts['F8'] += 1
     for ref in refs:
-        where = f'任务 {tid} 的「{F["project_confirmation"]}」'
+        where = tr('任务 {0} 的「{1}」', tid, F['project_confirmation'])
         target = ctx.local_target(ref, 'F8', where)
         doc = ctx.doc(target, 'F8') if target is not None else None
         if doc is None:
@@ -641,9 +641,9 @@ def check_project_link(ctx, tid, rec, projects, project_gates):
         ctx.locate(doc, ref['fragment'], 'F8', where)
         owner = target.parent.parent.name if target.parent.name == 'confirmations' else ''
         if gate_value(ctx, doc) not in project_gates or owner not in projects:
-            ctx.err('F8', f'{where}应指向{ctx.tiers["project"]}任务下的项目确认（关口「{"、".join(project_gates)}」），现指向 {ctx.rel(target)}')
+            ctx.err('F8', tr('{0}应指向{1}任务下的项目确认（关口「{2}」），现指向 {3}', where, ctx.tiers['project'], tr('、').join(project_gates), ctx.rel(target)))
     if ctx.stage(rec) and not ctx.entries(rec, F['verification']):
-        ctx.err('F8', f'任务 {tid} 引用了项目确认，但「{F["verification"]}」没有可用的入口')
+        ctx.err('F8', tr('任务 {0} 引用了项目确认，但「{1}」没有可用的入口', tid, F['verification']))
 
 
 # ---- F12 ----
@@ -703,33 +703,33 @@ def check_gate(ctx):
             continue
         ctx.counts['F12'] += 1
         for problem in problems:
-            ctx.err('F12', f'任务 {tid} 的「{F["confirmation_record"]}」：{problem}')
+            ctx.err('F12', tr('任务 {0} 的「{1}」：{2}', tid, F['confirmation_record'], problem))
         open_gates = {}
         unanswered_gates = []
         for item in files:
-            doc, where = item['doc'], f'任务 {tid} 的 {ctx.rel(item["path"])}'
+            doc, where = item['doc'], tr('任务 {0} 的 {1}', tid, ctx.rel(item['path']))
             if not gate_value(ctx, doc):
-                ctx.err('F12', f'{where}缺「{F["current_gate"]}」')
+                ctx.err('F12', tr('{0}缺「{1}」', where, F['current_gate']))
             status = clean(doc['fields'].get(F['gate_status'], ''))
             if status not in (confirmed, pending):
-                ctx.err('F12', f'{where}的「{F["gate_status"]}」须是「{confirmed}」或「{pending}」，现为 {status!r}')
+                ctx.err('F12', tr('{0}的「{1}」须是「{2}」或「{3}」，现为 {4}', where, F['gate_status'], confirmed, pending, f'{status!r}'))
             asked = questions(ctx, doc)
             humans = 0
             for number, q in enumerate(asked, 1):
-                label = f'{where}的{q["id"] or f"第 {number} 条所问事项"}'
+                label = tr('{0}的{1}', where, q['id'] or tr('第 {0} 条所问事项', number))
                 if not q['id']:
-                    ctx.err('F12', f'{label}须以 Q<n> 开头，才能被待决定项定位')
+                    ctx.err('F12', tr('{0}须以 Q<n> 开头，才能被待决定项定位', label))
                 source = q['fields'].get(F['source_type'])
                 if source is not None and source not in (human, receipt):
-                    ctx.err('F12', f'{label}的「{F["source_type"]}」须是「{human}」或「{receipt}」')
+                    ctx.err('F12', tr('{0}的「{1}」须是「{2}」或「{3}」', label, F['source_type'], human, receipt))
                 reply = q['fields'].get(F['reply_link'], '')
                 if source == human and not LINK.search(reply):
-                    ctx.err('F12', f'{label}登记为{human}，没有「{F["reply_link"]}」')
+                    ctx.err('F12', tr('{0}登记为{1}，没有「{2}」', label, human, F['reply_link']))
                 check_reply_links(ctx, doc, q, 'F12', label)
                 humans += answered(ctx, q)
             if status == confirmed:
                 if not humans:
-                    ctx.err('F12', f'{where}标为「{confirmed}」，但没有「{F["source_type"]} = {human}」且带答复链接的所问事项')
+                    ctx.err('F12', tr('{0}标为「{1}」，但没有「{2} = {3}」且带答复链接的所问事项', where, confirmed, F['source_type'], human))
             else:
                 open_gates[item['path']] = dict(item, questions=asked)
                 if status == pending and (not asked or humans < len(asked)):
@@ -737,40 +737,40 @@ def check_gate(ctx):
         if unanswered_gates and (state == loc['status']['delivered'] or (
             ctx.stage(rec) and ctx.tier(rec) in (ctx.tiers['project'], ctx.tiers['feature'])
         )):
-            paths = '、'.join(unanswered_gates)
-            ctx.err('F12', f'任务 {tid} 状态是「{state}」，仍有待确认的关口：{paths}')
+            paths = tr('、').join(unanswered_gates)
+            ctx.err('F12', tr('任务 {0} 状态是「{1}」，仍有待确认的关口：{2}', tid, state, paths))
         if state == pending:
             if not files:
-                ctx.err('F12', f'任务 {tid} 状态是{pending}，没有确认记录可定位当前关口')
+                ctx.err('F12', tr('任务 {0} 状态是{1}，没有确认记录可定位当前关口', tid, pending))
             elif not open_gates:
-                ctx.err('F12', f'任务 {tid} 状态是{pending}，但所有确认记录的关口都已「{confirmed}」')
+                ctx.err('F12', tr('任务 {0} 状态是{1}，但所有确认记录的关口都已「{2}」', tid, pending, confirmed))
             if not waiting:
-                ctx.err('F12', f'任务 {tid} 状态是{pending}，「{F["pending_decisions"]}」没有等待项')
+                ctx.err('F12', tr('任务 {0} 状态是{1}，「{2}」没有等待项', tid, pending, F['pending_decisions']))
         elif waiting:
             if state == loc['status']['pending_backfill'] and any(
                 open_backfill_item(ctx, head) for _, head, _ in backfill_entries(ctx, rec)
             ):
-                ctx.miss('F12', f'任务 {tid} 待补与待确认并存，单个「{F["status"]}」栏的写法未约定')
+                ctx.miss('F12', tr('任务 {0} 待补与待确认并存，单个「{1}」栏的写法未约定', tid, F['status']))
             else:
-                ctx.err('F12', f'任务 {tid} 的「{F["pending_decisions"]}」有等待项，但状态是「{state}」，应是{pending}')
+                ctx.err('F12', tr('任务 {0} 的「{1}」有等待项，但状态是「{2}」，应是{3}', tid, F['pending_decisions'], state, pending))
         for text in waiting:
             refs = entry_refs(text, rec['path'].parent, ctx.root)
-            where = f'任务 {tid} 的待决定项「{text[:16]}」'
+            where = tr('任务 {0} 的待决定项「{1}」', tid, text[:16])
             if not refs:
-                ctx.err('F12', f'{where}没有链接，无法定位到未答条目')
+                ctx.err('F12', tr('{0}没有链接，无法定位到未答条目', where))
             for ref in refs:
                 target = ctx.local_target(ref, 'F12', where)
                 if target is None:
                     continue
                 gate = open_gates.get(target)
                 if gate is None:
-                    ctx.err('F12', f'{where}指向 {ctx.rel(target)}，不是本任务尚未确认的关口')
+                    ctx.err('F12', tr('{0}指向 {1}，不是本任务尚未确认的关口', where, ctx.rel(target)))
                     continue
                 match = next((q for q in gate['questions'] if q['id'] and q['id'] == ref['fragment']), None)
                 if match is None:
-                    ctx.err('F12', f'{where}须用 #Q<n> 指到该关口里的所问事项，现为 {ref["dest"]!r}')
+                    ctx.err('F12', tr('{0}须用 #Q<n> 指到该关口里的所问事项，现为 {1}', where, f"{ref['dest']!r}"))
                 elif answered(ctx, match):
-                    ctx.err('F12', f'{where}指向的 {match["id"]} 已有人工答复，不是等待项')
+                    ctx.err('F12', tr('{0}指向的 {1} 已有人工答复，不是等待项', where, match['id']))
 
 
 # ---- F14 ----
@@ -784,41 +784,40 @@ def check_confirmation_change(ctx):
             doc, path = item['doc'], item['path']
             if F['change_item'] in doc['fields'] and not ctx.blank(doc['fields'][F['change_item']]):
                 ctx.counts['F14'] += 1
-                ctx.err('F14', f'任务 {tid} 的 {ctx.rel(path)}：「{F["change_item"]}」须写成小节下的条目，逐条写原确认链接和适用答复链接')
+                ctx.err('F14', tr('任务 {0} 的 {1}：「{2}」须写成小节下的条目，逐条写原确认链接和适用答复链接', tid, ctx.rel(path), F['change_item']))
             for number, entry in enumerate(ctx.entries(doc, F['change_item']) if F['change_item'] in doc['sections'] else [], 1):
                 ctx.counts['F14'] += 1
-                fields, where = entry['fields'], f'任务 {tid} 的 {ctx.rel(path)} 变更条目第 {number} 条'
+                fields, where = entry['fields'], tr('任务 {0} 的 {1} 变更条目第 {2} 条', tid, ctx.rel(path), number)
                 for key in ('original_confirmation_link', 'applicable_reply_link'):
                     refs = entry_refs(fields.get(F[key], ''), path.parent, ctx.root)
                     if not refs:
-                        ctx.err('F14', f'{where}缺「{F[key]}」链接')
+                        ctx.err('F14', tr('{0}缺「{1}」链接', where, F[key]))
                     for ref in refs:
-                        kind = ctx.link_ok(ref, 'F14', f'{where}的「{F[key]}」')
+                        kind = ctx.link_ok(ref, 'F14', tr('{0}的「{1}」', where, F[key]))
                         if kind == 'local':
                             tdoc = ctx.doc(ref['target'], 'F14')
                             if tdoc is not None:
-                                ctx.locate(tdoc, ref['fragment'], 'F14', f'{where}的「{F[key]}」')
+                                ctx.locate(tdoc, ref['fragment'], 'F14', tr('{0}的「{1}」', where, F[key]))
                 wording = [F['approved_version'], F['current_wording_version']]
                 given = [name for name in wording if fields.get(name)]
                 if len(given) == 1:
-                    ctx.err('F14', f'{where}发生文字修订时须同时写「{wording[0]}」和「{wording[1]}」，现只有「{given[0]}」')
+                    ctx.err('F14', tr('{0}发生文字修订时须同时写「{1}」和「{2}」，现只有「{3}」', where, wording[0], wording[1], given[0]))
                 for name in given:
                     refs = entry_refs(fields[name], path.parent, ctx.root)
                     if not refs:
-                        ctx.err('F14', f'{where}的「{name}」须逐份写成「[材料名](路径)，版本」')
+                        ctx.err('F14', tr('{0}的「{1}」须逐份写成「[材料名](路径)，版本」', where, name))
                     for ref in refs:
-                        label = f'{where}的「{name}」引用「{ref["label"]}」'
+                        label = tr('{0}的「{1}」引用「{2}」', where, name, ref['label'])
                         if ctx.local_target(ref, 'F14', label) is not None and not ref['tail']:
-                            ctx.err('F14', f'{label}没有写版本')
-                ctx.miss('F14', f'{where}：获批版本、现行文字版本与答复所指版本、目标材料「{F["material_version"]}」'
-                         '的比较对象有歧义，本脚本只查入口有无和逐份定位，版本比较未判')
+                            ctx.err('F14', tr('{0}没有写版本', label))
+                ctx.miss('F14', tr('{0}：获批版本、现行文字版本与答复所指版本、目标材料「{1}」的比较对象有歧义，本脚本只查入口有无和逐份定位，版本比较未判', where, F['material_version']))
 
 
 # ---- F15 ----
 
 def check_request(ctx, tid, ref):
     F = ctx.F
-    where = f'任务 {tid} 的送审请求「{ref["label"]}」'
+    where = tr('任务 {0} 的送审请求「{1}」', tid, ref['label'])
     target = ctx.local_target(ref, 'F15', where)
     doc = ctx.doc(target, 'F15') if target is not None else None
     if doc is None:
@@ -826,20 +825,20 @@ def check_request(ctx, tid, ref):
     fields = doc['fields']
     for key in ('delivery_scope', 'change_version'):
         if ctx.blank(fields.get(F[key], '')):
-            ctx.err('F15', f'{where}缺「{F[key]}」')
+            ctx.err('F15', tr('{0}缺「{1}」', where, F[key]))
     for key in ('confirmed_materials', 'verification_evidence'):
         refs = entry_refs(fields.get(F[key], ''), target.parent, ctx.root)
         if not refs:
-            ctx.err('F15', f'{where}的「{F[key]}」没有链接')
+            ctx.err('F15', tr('{0}的「{1}」没有链接', where, F[key]))
         for item in refs:
-            ctx.local_target(item, 'F15', f'{where}的「{F[key]}」')
+            ctx.local_target(item, 'F15', tr('{0}的「{1}」', where, F[key]))
     refs = ctx.refs_of(doc, F['material_version'])
     if not refs:
-        ctx.err('F15', f'{where}的「{F["material_version"]}」下没有「[材料名](路径)，版本」')
+        ctx.err('F15', tr('{0}的「{1}」下没有「[材料名](路径)，版本」', where, F['material_version']))
     for item in refs:
-        label = f'{where}的材料「{item["label"]}」'
+        label = tr('{0}的材料「{1}」', where, item['label'])
         if ctx.local_target(item, 'F15', label) is not None and not item['tail']:
-            ctx.err('F15', f'{label}没有写版本')
+            ctx.err('F15', tr('{0}没有写版本', label))
 
 
 def check_review_input_and_version(ctx):
@@ -856,29 +855,29 @@ def check_review_input_and_version(ctx):
             continue
         ctx.counts['F15'] += 1
         if due and not requests:
-            ctx.err('F15', f'任务 {tid} 已是{ctx.state(rec)}，没有「{F["review_request"]}」链接')
+            ctx.err('F15', tr('任务 {0} 已是{1}，没有「{2}」链接', tid, ctx.state(rec), F['review_request']))
         for ref in requests:
             check_request(ctx, tid, ref)
         if closed and not (delivered and final):
-            ctx.err('F15', f'任务 {tid} 已交付，「{F["delivery_record"]}」须有「{F["delivered_version"]}」和「{F["final_review"]}」')
+            ctx.err('F15', tr('任务 {0} 已交付，「{1}」须有「{2}」和「{3}」', tid, F['delivery_record'], F['delivered_version'], F['final_review']))
         if not (delivered and final):
             continue
         refs = entry_refs(final, final_path.parent, ctx.root)
         if not refs:
-            ctx.err('F15', f'任务 {tid} 的「{F["final_review"]}」没有链接')
+            ctx.err('F15', tr('任务 {0} 的「{1}」没有链接', tid, F['final_review']))
         for ref in refs:
-            where = f'任务 {tid} 的「{F["final_review"]}」'
+            where = tr('任务 {0} 的「{1}」', tid, F['final_review'])
             target = ctx.local_target(ref, 'F15', where)
             doc = ctx.doc(target, 'F15') if target is not None else None
             if doc is None:
                 continue
             version = clean(doc['fields'].get(F['change_version'], ''))
             if not version:
-                ctx.err('F15', f'{where}所指的 {ctx.rel(target)} 缺「{F["change_version"]}」')
+                ctx.err('F15', tr('{0}所指的 {1} 缺「{2}」', where, ctx.rel(target), F['change_version']))
             elif version != delivered:
-                ctx.err('F15', f'{where}所指结论的「{F["change_version"]}」是 {version}，「{F["delivered_version"]}」是 {delivered}，不一致')
+                ctx.err('F15', tr('{0}所指结论的「{1}」是 {2}，「{3}」是 {4}，不一致', where, F['change_version'], version, F['delivered_version'], delivered))
             else:
-                ctx.miss('F15', f'任务 {tid}：改动版本标识 {delivered} 字面一致，不证明评审覆盖实际交付版本，覆盖由评审或人确认，本脚本未判')
+                ctx.miss('F15', tr('任务 {0}：改动版本标识 {1} 字面一致，不证明评审覆盖实际交付版本，覆盖由评审或人确认，本脚本未判', tid, delivered))
 
 
 # ---- F16 ----
@@ -894,40 +893,40 @@ def check_disposition(ctx):
             continue
         ctx.counts['F16'] += 1
         if closing and not outcomes:
-            ctx.err('F16', f'任务 {tid} 已是{ctx.state(rec)}，没有「{F["review_outcome"]}」链接')
+            ctx.err('F16', tr('任务 {0} 已是{1}，没有「{2}」链接', tid, ctx.state(rec), F['review_outcome']))
         for ref in outcomes:
-            where = f'任务 {tid} 的评审结论「{ref["label"]}」'
+            where = tr('任务 {0} 的评审结论「{1}」', tid, ref['label'])
             target = ctx.local_target(ref, 'F16', where)
             doc = ctx.doc(target, 'F16') if target is not None else None
             if doc is None:
                 continue
             if ctx.blank(doc['fields'].get(F['review_outcome'], '')):
-                ctx.err('F16', f'{where}所指的 {ctx.rel(target)} 缺「{F["review_outcome"]}」')
+                ctx.err('F16', tr('{0}所指的 {1} 缺「{2}」', where, ctx.rel(target), F['review_outcome']))
             if F['issue'] in doc['fields'] and not ctx.blank(doc['fields'][F['issue']]):
-                ctx.err('F16', f'{where}：「{F["issue"]}」须写成小节下的条目，逐条写处置状态')
+                ctx.err('F16', tr('{0}：「{1}」须写成小节下的条目，逐条写处置状态', where, F['issue']))
             for number, issue in enumerate(ctx.entries(doc, F['issue']) if F['issue'] in doc['sections'] else [], 1):
                 check_issue(ctx, tid, target, number, issue, rechecked, confirmed)
 
 
 def check_issue(ctx, tid, path, number, issue, rechecked, confirmed):
     F = ctx.F
-    where = f'任务 {tid} 的 {ctx.rel(path)} 问题第 {number} 条'
+    where = tr('任务 {0} 的 {1} 问题第 {2} 条', tid, ctx.rel(path), number)
     fields = issue['fields']
     refs = entry_refs(issue['head'], path.parent, ctx.root)
     if not refs:
-        ctx.err('F16', f'{where}没有指向原评审条目的链接')
+        ctx.err('F16', tr('{0}没有指向原评审条目的链接', where))
     for ref in refs:
-        ctx.local_target(ref, 'F16', f'{where}的原评审条目')
+        ctx.local_target(ref, 'F16', tr('{0}的原评审条目', where))
     disposition = clean(fields.get(F['disposition'], ''))
     if not disposition:
-        ctx.err('F16', f'{where}缺「{F["disposition"]}」')
+        ctx.err('F16', tr('{0}缺「{1}」', where, F['disposition']))
     for mark, key in ((rechecked, 'recheck_evidence'), (confirmed, 'reply_link')):
         if disposition.startswith(mark):
             evidence = entry_refs(fields.get(F[key], ''), path.parent, ctx.root)
             if not evidence:
-                ctx.err('F16', f'{where}标为「{mark}」，缺「{F[key]}」链接')
+                ctx.err('F16', tr('{0}标为「{1}」，缺「{2}」链接', where, mark, F[key]))
             for ref in evidence:
-                ctx.link_ok(ref, 'F16', f'{where}的「{F[key]}」')
+                ctx.link_ok(ref, 'F16', tr('{0}的「{1}」', where, F[key]))
 
 
 # ---- F21 ----
@@ -952,29 +951,29 @@ def check_small_loops(ctx):
                          [entry['fields'].get(name, '') for entry in doc['sections'].get(F['goal_entry'], [])]
                          if not ctx.blank(value)), None)
             if goal is None:
-                ctx.err('F21', f'任务 {tid} 缺「{F[key]}」')
+                ctx.err('F21', tr('任务 {0} 缺「{1}」', tid, F[key]))
             elif key == 'main_goal':
                 check_main_goal(ctx, tid, *goal)
         for doc in docs:
             for number, entry in enumerate((e for e in doc['sections'].get(F['goal_entry'], [])
                                             if clean(e['head']).startswith(done) or clean(e['head']).endswith(done)), 1):
-                where = f'任务 {tid} 的已完成小闭环第 {number} 条'
+                where = tr('任务 {0} 的已完成小闭环第 {1} 条', tid, number)
                 refs = entry_refs(entry['fields'].get(F['verification_evidence'], ''), doc['path'].parent, ctx.root)
                 if not refs:
-                    ctx.err('F21', f'{where}缺「{F["verification_evidence"]}」链接')
+                    ctx.err('F21', tr('{0}缺「{1}」链接', where, F['verification_evidence']))
                 for ref in refs:
-                    target = ctx.local_target(ref, 'F21', f'{where}的「{F["verification_evidence"]}」')
+                    target = ctx.local_target(ref, 'F21', tr('{0}的「{1}」', where, F['verification_evidence']))
                     tdoc = ctx.doc(target, 'F21') if target is not None else None
                     if tdoc is not None:
-                        ctx.locate(tdoc, ref['fragment'], 'F21', f'{where}的「{F["verification_evidence"]}」')
+                        ctx.locate(tdoc, ref['fragment'], 'F21', tr('{0}的「{1}」', where, F['verification_evidence']))
 
 
 def check_main_goal(ctx, tid, rec, text):
     F = ctx.F
     refs = entry_refs(text, rec['path'].parent, ctx.root)
-    where = f'任务 {tid} 的「{F["main_goal"]}」'
+    where = tr('任务 {0} 的「{1}」', tid, F['main_goal'])
     if not refs:
-        ctx.err('F21', f'{where}没有指向 PRD 或规格增量的链接')
+        ctx.err('F21', tr('{0}没有指向 PRD 或规格增量的链接', where))
     for ref in refs:
         target = ctx.local_target(ref, 'F21', where)
         tdoc = ctx.doc(target, 'F21') if target is not None else None
@@ -983,10 +982,9 @@ def check_main_goal(ctx, tid, rec, text):
         ctx.locate(tdoc, ref['fragment'], 'F21', where)
         if material_kind(ctx, target) == 'prd':
             if not re.search(r'R\d+', text):
-                ctx.err('F21', f'{where}链接了 PRD，须含需求编号 R<n>')
+                ctx.err('F21', tr('{0}链接了 PRD，须含需求编号 R<n>', where))
         else:
-            ctx.miss('F21', f'任务 {tid}：「{F["main_goal"]}」链接的 {ctx.rel(target)} 不是 PRD（无 PRD），'
-                     '「含需求编号」有歧义，本脚本未判')
+            ctx.miss('F21', tr('任务 {0}：「{1}」链接的 {2} 不是 PRD（无 PRD），「含需求编号」有歧义，本脚本未判', tid, F['main_goal'], ctx.rel(target)))
 
 
 CHECKS = (
@@ -1003,40 +1001,41 @@ def check(root, loc, today):
     return ctx
 
 
+@localized_cli
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='只读校验新功能档与新项目档的确认、评审、小闭环记录')
-    parser.add_argument('project', nargs='?', default='.', help='用户项目目录，默认当前目录')
-    parser.add_argument('--locale', help='locale 文件。默认依次找项目内 piton/locales/zh.json、locales/zh.json，'
-                        '都没有则用套件自带的。缺的键用套件自带的值补上')
-    parser.add_argument('--today', help='按这一天判断时间类检查（YYYY-MM-DD），默认取系统日期')
+    parser = argparse.ArgumentParser(description=tr('只读校验新功能档与新项目档的确认、评审、小闭环记录'))
+    parser.add_argument('project', nargs='?', default='.', help=tr('用户项目目录，默认当前目录'))
+    parser.add_argument('--locale', help=tr('locale 文件。默认依次找项目内 piton/locales/zh.json、locales/zh.json，都没有则用套件自带的。缺的键用套件自带的值补上'))
+    parser.add_argument('--today', help=tr('按这一天判断时间类检查（YYYY-MM-DD），默认取系统日期'))
     args = parser.parse_args(argv)
     try:
         today = parse_today(args.today)
     except ValueError:
-        parser.error('--today 应写成 YYYY-MM-DD')
+        parser.error(tr('--today 应写成 YYYY-MM-DD'))
     root = Path(args.project).resolve()
     if not root.is_dir():
-        print(f'失败｜项目目录 {root} 不存在')
+        print(tr('失败｜项目目录 {0} 不存在', root))
         return 2
-    locale_path, loc = load_locale(root, args.locale)
+    locale_path, loc = load_locale(root, args.locale, cli=True)
     if loc is None:
         return 2
     try:
         ctx = check(root, loc, today)
     except (KeyError, TypeError) as error:
-        print(f'失败｜locale {locale_path} 缺少键或值类型不对：{error}，请与套件自带的 locales/zh.json 对照补齐')
+        print(tr('失败｜locale {0} 缺少键或值类型不对：{1}，请与套件自带的 locales/zh.json 对照补齐', locale_path, error))
         return 2
     for rule, label in LABELS:
+        label = tr(label)
         if ctx.errs[rule]:
-            print(f'失败｜{rule} {label}')
+            print(tr('失败｜{0} {1}', rule, label))
             for message in ctx.errs[rule]:
                 print(f'  - {message}')
         elif ctx.counts[rule]:
-            print(f'通过｜{rule} {label}（检查 {ctx.counts[rule]} 项）')
+            print(tr('通过｜{0} {1}（检查 {2} 项）', rule, label, ctx.counts[rule]))
         else:
-            print(f'跳过｜{rule} {label}（没有适用的记录）')
+            print(tr('跳过｜{0} {1}（没有适用的记录）', rule, label))
     for message in ctx.absent:
-        print(f'缺席｜{message}')
+        print(tr('缺席｜{0}', message))
     return 1 if any(ctx.errs[rule] for rule, _ in LABELS) else 0
 
 

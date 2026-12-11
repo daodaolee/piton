@@ -1,64 +1,38 @@
-# 行为场景
-用可观察的输入和结果写清怎样验收新增及受影响的已有行为。
+# Behavior scenarios
 
-## 何时写
+Describe observable acceptance for new and affected existing behavior. Write measurable completion criteria for a Small change before implementing (F4). Confirm New feature scenarios with the [specification increment](specification-increment.md) (F7). Revisit applicable scenarios at F3 reassessment and F14 changes.
 
-小改动在实现前随任务记录写完成标准（[F4](../flow/lifecycle.md)）。新功能与规格增量一并确认（[F7](../flow/lifecycle.md)）。其他档位按 [C3](../constitution/constitution.md) 写，重判或行为变化时按 [F3](../flow/tiers.md)、[F14](../flow/gates.md) 核对。
+## Required fields
 
-## 必填栏目
+- **Material version** identifies the version used in confirmation.
+- **Completion criteria** link to the requirement's [Upstream ID](identifiers-and-traceability.md). Give each requirement at least one failure scenario under C3.
+- **Input conditions** specify initial state, trigger, and examples, including failures and applicable empty input.
+- **Applicable role** gives the actor and permissions. Include an unauthorized actor when a permission boundary exists.
+- **Observable result** gives the response, visible data, and resulting persisted state, including on failure.
+- **Scenario category** follows the project convention where checks use it. For shared state, specify overlapping operations on the same object, both responses, and final state. Explain any inapplicable case with evidence.
+- List pending behaviors separately and link the unanswered question in the [confirmation record](confirmation-request-and-response.md).
 
-| 栏目 | 要求 | 来源规则 |
-| --- | --- | --- |
-| 材料版本 | 记录本份版本，写法见[确认页](confirmation-request-and-response.md#必填栏目)。 | F7、F13 |
-| 完成标准 | 关联该场景所对应的需求编号，按[编号与追溯](identifiers-and-traceability.md)记录上游编号。覆盖新增和受影响的已有行为，每个需求分别写至少一个失败场景。 | C2、C3、F4、F7 |
-| 输入条件 | 写初始状态、触发动作和关键样本。逐项给出失败输入与适用的空数据输入，区分会产生不同结果的前提。 | C3、F7 |
-| 适用角色 | 写请求者角色及对象权限。权限边界给出无权角色触发的输入与结果。 | C3 |
-| 可观察结果 | 写每个输入对应的响应、可见数据及适用的保存状态，包含失败时已有数据会怎样。 | C3、F7 |
-| 场景类别 | 落地层需要按类别读取时，给每条场景留出类别标记，用 `<场景类别>` 占位，格式由落地层定。 | C3 |
-| 并发 | 有共享对象时，写两个请求所指的同一对象、交叠动作、各自响应与最终状态。不适用时写可核对的理由。 | C3 |
+## Minimal example
 
-待确认的行为单列，指向[确认记录](confirmation-request-and-response.md)中的等待项。
+Material version = v1
 
-## 最小示例
+| Artifact ID | Upstream ID | Input conditions | Applicable role | Observable result |
+| --- | --- | --- | --- | --- |
+| S1 | R1 | Unpaid, due tomorrow, usable email | Scheduler | Send one email and log the send. |
+| S2 | R2 | Paid, due tomorrow | Scheduler | No reminder or send log. |
+| S3 | R3 | Email empty or only whitespace | Scheduler | Skip the row, log the reason, and continue. |
+| S4 | R1 | Provider rejects the message | Scheduler | Log the failure and continue processing other clients. |
 
-```text
-到期前一天提醒邮箱有效的未付款客户，邮箱不可用时记录并跳过。
+The first release runs once daily under Lin's local account and has no shared edit or execution path. Reassess on introduction of manual runs.
 
-材料版本 = <场景材料版本>
-完成标准 = 下列提醒场景。
-上游编号 = R1、R2、R3，对应[需求文档](<记录位置>)。
+## Checks
 
-| 输入条件 | 适用角色 | 可观察结果 |
-| --- | --- | --- |
-| 某客户明天到期、未付款，邮箱有效 | 定时任务 | 发出一封提醒，写一条发送记录 |
-| 客户明天到期，但已标记已付款 | 定时任务 | 不发提醒，不写发送记录 |
-| 发信服务返回失败 | 定时任务 | 记录失败原因，其他客户照常处理 |
-| 邮箱栏不可用（留空或只有空格） | 定时任务 | 不尝试发送，跳过并记录「邮箱不可用」，其他客户照常处理 |
-| 小林刚标记已付款，当天脚本随后运行 | 定时任务 | 读最新的表，不发提醒 |
+Scripts check scenario references, versions, and matching review and delivery material (C2, C3, F3, F4, F7, F14–F16). Human audit or independent review assesses coverage, confirmation timing, and whether inputs and results are reproducible. For concurrency, use the same customer in both operations.
 
-适用角色 = 客户表只在小林本机，没有其他使用者，权限边界不适用。
-并发 = 不适用。脚本每天九点由定时任务运行一次，客户表只有小林一人修改。重判条件 = 出现手动运行等其他运行方式。
-场景类别（已有落地约定时填写）= <场景类别>，对应「邮箱栏不可用」条目。
-待确认的行为 = 无。发信邮箱待小林选择，不影响以上场景。
+## Common mistakes
 
-依据 C2、C3、F7
-```
-
-## 检查
-
-- F3 [脚本] 沿重判记录读新旧档位、证据和剩余步骤，与总览及交付检查记录核对。[评审] 核对重判后仍适用的场景及剩余范围。
-- F4 [脚本] 从任务记录读完成标准、总览和验证入口，核对登记复现的改前改后结果。[人] 事后核对场景的可测性与验证覆盖。
-- F7 [脚本] 查确认记录中的规格和场景链接，核对材料版本。[评审] 核对新增、受影响的已有行为及确认先后。
-- F14 [脚本] 沿行为变更条目读原确认、适用答复与对应材料版本。[评审] 核对仍适用的场景及需要重办的确认与评审。
-- F15 [脚本] 沿送审记录读确认材料中的场景入口，核对范围、改动版本及验证证据。[评审] 核对场景及复核是否覆盖实际交付。
-- F16 [脚本] 检查结论入口与问题处置的复核或确认链接。[评审] 沿处置证据核对争议场景及交付覆盖。
-- C2 [脚本] 沿[编号与追溯](identifiers-and-traceability.md)核对场景所标的上游编号及定位。
-- C3 [脚本] 按上游编号检查需求能否定位到验收场景。[评审] 核对输入、角色与结果能否直接判定，包括失败、权限、空数据与并发，逐项需求核对失败场景。
-
-## 常见错误
-
-- 只写非法请求的提示，漏记混合输入中各条记录的保存结果。（场景 43）
-- 漏写普通员工直接访问明细时的响应。（场景 44）
-- 只写列表为空，漏记触发该结果的输入。（场景 45）
-- 用不同客户模拟同一客户上的并发。（场景 46）
-- 并发标为「不适用」时省略前提和重判条件。（场景 81）
+- Give an error message for mixed input but omit the saved state of each record. (Scenario 43)
+- Omit the response when an employee directly opens a detail they lack permission to see. (Scenario 44)
+- Say the list is empty without identifying the input that produces it. (Scenario 45)
+- Use two different customers to simulate concurrent requests on the same customer. (Scenario 46)
+- Mark concurrency inapplicable without its premise or a reconsideration trigger. (Scenario 81)

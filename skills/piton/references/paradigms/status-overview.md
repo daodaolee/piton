@@ -1,51 +1,32 @@
-# 状态总览
-通过每项任务的索引快速定位当前进展和原记录。
+# Status overview
 
-## 何时写
+Maintain one row per task in `piton/status.md` and sync it from the verified task record (F9–F10).
 
-各档按 [F9、F10](../flow/record.md) 建索引和更新；重判、事故待补或等待确认时查 [F3](../flow/tiers.md)、[F6](../flow/lifecycle.md)、[F12](../flow/gates.md)。
+## Required fields
 
-## 必填栏目
+- **Task ID** is unique, numeric, and increments from 1 without reuse.
+- **Current tier** is the most recent recorded tier (F3).
+- **Current status** matches the [task record](task-record.md) and reflects pending confirmation or incident backfill (F6/F12).
+- **Task record link** points to the task with that numeric ID.
 
-| 栏目 | 要求 | 来源规则 |
-| --- | --- | --- |
-| 任务编号 | 每个已建档任务占一行，编号为纯数字，从 1 递增，不复用，须能唯一定位任务。写法见[任务记录](task-record.md#必填栏目)。 | F9（总览的唯一任务编号） |
-| 当前档位 | 使用任务记录所列[当前档位](tier-rationale-and-reassessment.md)。 | F3、F9、F10 |
-| 当前状态 | 沿用[任务记录](task-record.md)的当前状态取值。 | F6、F9、F10、F12 |
-| 任务记录链接 | 按[任务记录](task-record.md)的链接写法，指向本行编号对应的原记录。 | F9 |
-
-核对链接时，对照本行与目标记录的「任务编号」，确认指向同一任务。
-
-C9 的「状态文件」指状态总览与任务记录。
-
-## 最小示例
+## Minimal example
 
 ```markdown
-11-24 事故后：重复提醒已停止，任务 4 待补两次运行的完整日志。
-
-| 任务编号 | 当前档位 | 当前状态 | 任务记录链接 |
+| Task ID | Current tier | Current status | Task record link |
 | --- | --- | --- | --- |
-| 1 | 新项目 | 已交付 | [尾款提醒项目](<记录位置>) |
-| 2 | 新功能 | 已交付 | [生成提醒文本](<记录位置>) |
-| 3 | 新功能 | 进行中 | [接入真实发送](<记录位置>) |
-| 4 | 紧急修复 | 待补 | [重复提醒事故](<记录位置>) |
-
-依据 F6、F9、F10
+| 1 | New project | Delivered | [Payment reminders](tasks/1.md) |
+| 2 | New feature | Delivered | [Generate reminder text](tasks/2.md) |
+| 3 | New feature | In progress | [Enable sending](tasks/3.md) |
+| 4 | Hotfix | Pending backfill | [Duplicate reminders](tasks/4.md) |
 ```
 
-## 检查
+## Checks
 
-- F3 [脚本] 读当前档位，与重判后的任务记录核对。[评审] 沿重判记录核对证据和剩余范围。
-- F4 [脚本] 读小改动的总览索引与档位，核对任务记录及其证据。[人] 沿记录核对完成标准和验证覆盖。
-- F6 [脚本] 读当前状态，与待补记录核对；缺项及期限从原记录取。
-- F9 [脚本] 读总览的任务编号和记录链接，核对索引唯一性、链接可打开及 [L1 原文](../flow/record.md)列明的六个任务记录必填栏目。
-- F10 [脚本] 读当前档位与当前状态，核对原记录。[评审] 沿原记录核对最新证据与作废、已完成条目。
-- F12 [脚本] 读待确认任务的状态，核对原记录的关口、等待项和适用的答复链接。[评审] 沿原记录核对人工答复与实施先后。
-- C9 [脚本] 核对交付时总览与任务记录已更新，从原记录查待办编号。
+Scripts check the header, duplicate IDs, links, and tier and status agreement. Inspect supporting evidence before correcting disagreements. Keep one row after a tier change.
 
-## 常见错误
+## Common mistakes
 
-- 把同名任务合成一条索引。（场景 5）
-- 链接指向另一项任务的记录。（场景 6）
-- 重判后仍显示初判档位。（场景 7）
-- 把业务恢复记作待补任务的收尾。（场景 8）
+- Merge tasks with the same name into one row. (Scenario 5)
+- Link a row to another task's record. (Scenario 6)
+- Continue showing the initial tier after reassessment. (Scenario 7)
+- Close an incident as soon as service recovers even though backfill remains. (Scenario 8)

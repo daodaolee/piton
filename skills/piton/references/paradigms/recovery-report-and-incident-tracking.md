@@ -1,64 +1,36 @@
-# 恢复报告与事故跟踪
-交代服务恢复的实际范围，并留下待补证据和后续排查的入口。
+# Recovery report and incident tracking
 
-## 何时写
+Report recovery immediately after a Hotfix (F5) and follow up until closeout (F6).
 
-紧急修复档恢复业务后立即写报告，有事故记录待补或恢复后发现回归时更新原事故记录（[F5、F6](../flow/lifecycle.md)）。
+## Required fields
 
-## 必填栏目
+- **Recovered scope** links evidence of restored business paths, users, or data. **Recovery method** describes the action and links the original [task](task-record.md) with incident evidence, urgent request, prior notice, and rollback result or reason rollback was unsafe.
+- Record incomplete verification and investigation in To do, and link [verification evidence](verification-and-delivery.md) as available.
+- For F2 risks, first link prior notice, categories and related scope, and the [confirmation gates](confirmation-request-and-response.md) to backfill. Append actual reply links to the original incident.
+- **Missing items**, **Recovery time**, and **Deadline** drive Pending backfill. Give an unambiguous time with timezone and link the source. Record **Deadline adjustment basis** for a profile or trial-based change from the 24-hour default.
+- Add any regression to the original record with time, affected scope, current state, and on-call notification. Keep follow-up verification open.
 
-| 栏目 | 要求 | 来源规则 |
-| --- | --- | --- |
-| 已恢复的范围 | 写已恢复的业务和入口，附可核对的恢复证据。 | F5 |
-| 恢复手段 | 写实际采用的恢复方式。链接原[任务记录](task-record.md)的故障证据、用户紧急要求、事前告知及回滚结果或无法回滚的依据。 | F5 |
-| 仍未完成的验证或排查 | 写仍需验证或排查的对象，放在[任务记录](task-record.md)的待办，已有验证证据可链接[验证记录与交付说明](verification-and-delivery.md)。 | F5、F6 |
-| 风险及补确认 | 命中风险类别时，首次报告链接事前告知、[类别与关联范围](tier-rationale-and-reassessment.md)及待补确认的[当前关口和等待项](confirmation-request-and-response.md)。取得明确答复后，在原事故任务追加原答复链接。 | F5、F12 |
-| 缺项 | 逐项列出应补的事故记录或证据。沿用[任务记录](task-record.md)的当前状态取值，与[状态总览](status-overview.md)核对。 | F6 |
-| 恢复时间 | 写业务恢复的时间及来源，用于核对期限起算。 | F6 |
-| 截止时间 | 写待补缺项对应的截止时间，供到期提醒核对。 | F6 |
-| 调整依据 | 期限有调整时，留适用的出处（技术栈配置或验证结果）。 | F6 |
-| 回归条目 | 在原事故任务记录追加时间点、受影响范围、回归状态及值班通知入口，关联后续验证与排查。 | F6 |
-
-补确认适用关口按 [F5](../flow/lifecycle.md) 引用的 [F2](../flow/tiers.md) 判断。「待补」与「待确认」同时成立时，单个「当前状态」栏的写法由落地层约定。回归条目用「回归状态」记 F6 要求的回归现状。
-
-## 最小示例
+## Minimal example
 
 ```text
-重复发送已停止。首次报告时处置范围待小林确认，确认后转为追补运行日志。
+Recovery method = Disabled manual runs and restored the scheduled-only entry point.
+Recovered scope = Daily reminders for Lin's customers. The send log verifies duplicate runs stopped.
+Recovery time = 2026-11-24T10:30:00+08:00
 
-时点一｜首次报告（业务恢复时）
-当前状态 = 待确认（记入事故任务顶部，同步总览）
-已恢复的范围 = 提醒邮件不再重复发送，见[发送停止记录](<记录位置>)。
-恢复手段 = 暂停定时任务，脚本改为只生成不发送，见[原事故任务记录](<记录位置>)及[暂停与回退日志](<记录位置>)。
-风险及补确认 = [不可逆操作及影响范围](<记录位置>)、[事前告知](<记录位置>)、[处置范围的确认关口及等待项](<记录位置>)。
-仍未完成的验证或排查 = 确认回退后的生成结果已排除当天提醒过的客户，见[验证待办](<记录位置>)。
+## Missing items
 
-时点二｜已收到明确答复，随后核对时发现需追补证据（更新原事故任务）
-风险及补确认 = [小林确认处置范围的原答复](<记录位置>)，对应原等待项。
-当前状态 = 待补（更新事故任务顶部，同步总览）
-缺项 = 09:00 与 09:05 两次运行的完整日志。
-恢复时间 = 2026-11-24 09:40（北京时间），见[发送停止记录](<记录位置>)。
-截止时间 = 2026-11-25 09:40（北京时间）。
-
-回归发现后追加回归条目
-- 时间点 = 2026-11-24 14:10（北京时间）
-  受影响范围 = 只生成不发送的模式下，仍会列出当天已提醒过的三位客户。
-  回归状态 = 提醒文本生成正常，当天已提醒的客户未去重，待排查。
-  值班通知 = [给小林的去重问题通知](<记录位置>)
-
-依据 F5、F6、F12
+- Run the twice-in-one-day regression case before enabling manual runs.
+  Deadline = 2026-11-25T10:30:00+08:00
 ```
 
-## 检查
+## Checks
 
-- F5 [脚本] 沿原事故任务读故障证据、用户紧急要求、事前告知、回滚结果或无法回滚的依据及恢复报告条目或链接。[评审] 核对故障、授权与处置证据，核对已识别风险的事前告知及对应关口的补确认。
-- F6 [脚本] 读缺项、恢复时间、截止时间及任务当前状态，核对总览状态和到期缺项提醒。
-- F12 [脚本] 读待确认记录的当前关口和等待项，核对总览状态；已确认关口核对人工答复的来源类型和链接。[评审] 核对答复来源和依赖确认的实施时点。
+Check incident evidence and follow-up deadlines and status agreement [Script]. Review the real incident, urgent authorization, prior notice, and outstanding confirmations [Review]. Record service recovery and completion of the follow-up as distinct events.
 
-## 常见错误
+## Common mistakes
 
-- 恢复报告漏记恢复范围、手段或待验证的入口。（场景 34）
-- 认定无法回滚时漏记故障证据或判断依据。（场景 35）
-- 从补记时点开始计算追补期限。（场景 36）
-- 回归条目缺少时点、受影响范围或回归状态。（场景 37）
-- 为等待补确认而延迟首次报告，或提前填写答复链接。（场景 38）
+- Omit the recovered scope, recovery method, or entry points that still need verification. (Scenario 34)
+- Rule out rollback without recording the incident evidence or reasoning. (Scenario 35)
+- Start the backfill clock at the time the record is written. (Scenario 36)
+- Omit the time, affected scope, or status of a regression. (Scenario 37)
+- Delay the first report while awaiting confirmation or enter a reply link before the reply exists. (Scenario 38)

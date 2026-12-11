@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""只读校验并构建对外发布的标准 Agent Skill 归档包与 SHA-256 校验和（不执行 git tag 或 push）。"""
+"""Verify the checkout and build Agent Skill archives and SHA-256 checksums."""
 
 import argparse
 import hashlib
@@ -21,7 +21,7 @@ def default_skill_name(lang):
     skill_md = ROOT / 'templates' / 'skill' / lang / 'SKILL.md'
     match = SKILL_NAME_RE.search(skill_md.read_text(encoding='utf-8'))
     if not match:
-        raise ValueError(f'{skill_md} 缺少合法 frontmatter name')
+        raise ValueError(f'{skill_md} needs a valid frontmatter name')
     return match.group(1)
 
 
@@ -47,18 +47,18 @@ def git_dirty_files():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--lang', choices=('zh',), default='zh')
-    parser.add_argument('--output-dir', type=Path, default=ROOT / 'dist', help='产物输出目录，默认 dist/')
-    parser.add_argument('--skill-name', default=None, help='归档内顶层 Skill 目录名（默认读取 SKILL.md frontmatter name）')
-    parser.add_argument('--tag', default=None, help='校验发布标签（如 v0.2.0）与 VERSION 一致')
-    parser.add_argument('--allow-dirty', action='store_true', help='允许工作区有未提交改动（仅限本地试打包）')
-    parser.add_argument('--skip-verify', action='store_true', help='跳过全量 verify.py（仅调试用）')
+    parser.add_argument('--lang', choices=('en', 'zh'), default='zh')
+    parser.add_argument('--output-dir', type=Path, default=ROOT / 'dist', help='Artifact output directory (default: dist/)')
+    parser.add_argument('--skill-name', default=None, help='Skill directory name (must match SKILL.md frontmatter)')
+    parser.add_argument('--tag', default=None, help='Check the release tag, such as v0.2.0, against VERSION')
+    parser.add_argument('--allow-dirty', action='store_true', help='Allow uncommitted changes for a local test build')
+    parser.add_argument('--skip-verify', action='store_true', help='Skip verify.py for debugging')
     args = parser.parse_args()
 
     if not args.allow_dirty:
         dirty = git_dirty_files()
         if dirty:
-            print('失败｜工作区存在未提交改动，正式发布前请先提交；试打包可加 --allow-dirty：', file=sys.stderr)
+            print('FAIL | Release builds require a clean worktree. Use --allow-dirty for a local test build.', file=sys.stderr)
             for line in dirty[:10]:
                 print(f'  {line}', file=sys.stderr)
             return 2
@@ -73,10 +73,12 @@ def main():
             return verified.returncode
 
     version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
-    skill_name = args.skill_name or default_skill_name(args.lang)
+    skill_name = default_skill_name(args.lang)
+    if args.skill_name and args.skill_name != skill_name:
+        parser.error(f'--skill-name must match the name in SKILL.md ({skill_name}).')
     out_dir = args.output_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    stem = f'{skill_name}-{args.lang}-v{version}'
+    stem = f'piton-{args.lang}-v{version}'
     tar_path = out_dir / f'{stem}.tar.gz'
     zip_path = out_dir / f'{stem}.zip'
 
@@ -108,11 +110,10 @@ def main():
     ]
     checksum_path.write_text('\n'.join(checksums) + '\n', encoding='utf-8')
 
-    print(f'已生成发布产物（v{version}）：')
+    print(f'Built release artifacts for v{version}')
     print(f'  - {tar_path}')
     print(f'  - {zip_path}')
     print(f'  - {checksum_path}')
-    print(f'下一步（人工确认后执行）：git tag v{version} && gh release create v{version} {tar_path.name} {zip_path.name} {checksum_path.name}')
     return 0
 
 

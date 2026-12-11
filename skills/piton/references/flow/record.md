@@ -1,22 +1,20 @@
-# 任务留痕
+# Task records
 
-本文规定任务记录如何保存过程与证据，以及状态总览如何索引各任务。
-约束强度与检查标记沿用[宪法](../constitution/constitution.md) M1，F 条默认 MUST，规则证据见 [maintenance/trace.md](../../maintenance/flow/trace.md)。
+Record task progress and evidence and index tasks in the status overview. F rules are MUST under [M1](../constitution/constitution.md#meta-rules).
 
-**F9 每项任务对应一份记录和一条总览。** 执行 agent 建任务时创建任务记录和总览索引，供人复核和接手者定位。
-- 任务记录必含档位与理由、当前状态、做了什么、验证结果、例外登记和待办。验证结果三栏按 C10；确认与评审的材料、答复和证据可从该任务记录查到，具体要求见 F13 至 F16。
-- 例外登记栏存放按 M5 批准的细节。待办栏保存尚未做的工作，以及按 C7 留下的无关发现及其定位信息。用户或任务负责人在任务请求中明确提出的目的按 F1 办理。当前授权范围外的拟议事项（如转述的请求、评审建议和规格草案中的构想）及其定位信息写入原任务待办，获用户或任务负责人的另行授权后才建任务。
-- 状态总览每任务一行，包含可唯一定位的任务编号、当前档位、当前状态和任务记录链接。
-- 检查：每项任务有唯一的总览行和可打开的记录链接，记录的必需栏目齐备 [脚本]；已有独立评审时，核对范围外的拟议事项是否在原任务待办中可定位，另建任务是否有相应授权 [评审]
+**F9 Create one record and one overview row per task.** Include Tier and rationale, Current status, Work completed, Verification results (the three C10 categories), Exceptions, and To do. Link confirmations and reviews according to F13–F16.
 
-**F10 记录随进展更新。** 当前执行或接手的 agent 将实际进展、当前状态及待办写入该任务记录，再同步总览。
-- 档位或当前关口变了、收到确认或评审结论、取得验证结果时，随做随写；阻塞或等待时记录正在等什么。
-- 事后补记注明补记时间、可核对的来源及缺失的证据。
-- 总览与任务记录不一致时，先核对关联证据与实际进展，以核实后的任务记录为准，修正总览。人的确认或例外批准及独立评审结论引用相应答复，保留原答复可查。
-- 在任务记录靠前处列明当前状态、有效材料版本和待决定项。被取代的材料及撤销的待办标为作废，已做的待办标为已完成，均保留可查位置。
-- 检查：总览的档位和状态与任务记录一致，任务记录有当前状态栏，补记有时间与来源或缺失说明 [脚本]；已有独立评审时，核对记录是否符合证据、当前信息是否容易定位、作废材料是否仍被当作有效、已完成或作废事项是否仍列为待做 [评审]
+- Keep M5 exception details. Record unfinished work and out-of-scope findings with locations. Apply F1 to outcomes explicitly requested by the user or task owner. Record ideas from relayed requests, review suggestions, and draft specs in the original task's To do. Obtain separate authorization before creating a task for them.
+- Index each task by a unique Task ID, Current tier, Current status, and Task record link.
+- Check unique linked rows and required fields [Script]. When independent review applies, check whether out-of-scope proposals and any authorization can be traced [Review].
 
-**F11 验证记录保留可复核的经过。** 执行 agent 在任务记录的验证结果里保存影响结论的证据，以及失败尝试的处理状态。
-- 长输出保留重跑命令和能判定结果的关键片段，并链接可访问的完整输出。
-- 改前失败的复现作为证据记入「已验证」，注明是改前输出。未解决的问题与失败尝试的处理状态记入「已知问题」，失败原因按 C10 记录，并注明该尝试已撤回、仍有影响或待处理。基线已有的失败与本次验证分别列出证据，基线指本次改动前的状态。
-- 检查：验证记录有命令和关键输出，已附的长输出链接可解析，已登记的失败尝试有处理状态 [脚本]；已有独立评审时，核对证据是否支持验证结论、改前复现是否归入「已验证」并注明时点、失败尝试的处理状态是否如实记录 [评审]
+**F10 Update records as work progresses.** Write actual progress, status, and To do before syncing the overview. Update as tiers, gates, confirmations, reviews, and verification change. Record explicitly what is blocked or awaited.
+
+- For later entries, record when they were added, the verifiable source, and missing evidence. Resolve disagreements between overview and task record from the evidence, then correct the overview.
+- Keep original human replies, exception approvals, and independent conclusions accessible. Put status, effective material versions, and pending decisions near the top. Mark superseded material and withdrawn items Void and finished items Done while retaining their locations.
+- Check tier and status agreement, the status field, and backfill time with source or missing-evidence note [Script]. Review fidelity, discoverability, and treatment of Void or Done entries [Review].
+
+**F11 Preserve reproducible verification.** Store the rerun command and decisive excerpt for long output and link the accessible full output.
+
+- Record the failing pre-change reproduction under Verified with the Before phase. Record unresolved issues and failed attempts under Known issues, with cause and handling status (Reverted, Still affects delivery, or Pending). Record pre-existing failures separately as Baseline.
+- Check command, output, full output links, and handling status [Script]. Review whether evidence supports the conclusion and whether phases and failure status are accurate [Review].

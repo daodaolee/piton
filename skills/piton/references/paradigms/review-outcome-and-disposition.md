@@ -1,69 +1,37 @@
-# 评审结论与问题处置
-从原任务查到独立评审的结论、逐项处置和仍阻塞交付的问题。
+# Review outcomes and dispositions
 
-## 何时写
+Record the independent review result, issues, and recheck evidence (F15–F16).
 
-新功能和新项目级交付送独立评审后，等待、超时、收到结论或处置发生变化时填写（[F15、F16](../flow/gates.md)）。
+## Required fields
 
-## 必填栏目
+- **Current status** follows [task status](task-record.md). Capture waiting and timeout details and link a fresh review if resumed. Use Unfinished for open blockers after review.
+- **Review outcome** links the returned independent result. Record when review or the specified check is unavailable. **Change version** matches what was actually reviewed and [delivered](verification-and-delivery.md).
+- Under **Issue**, give every finding a stable ID, concrete trigger, location, evidence, and delivery impact. **Disposition decision** gives the decision and confirmed scenario. If evidence cannot resolve a specification disagreement, link the human's ruling (M3).
+- **Disposition status** identifies Rechecked or Confirmed only with a matching link. **Recheck evidence** names the actual version, scenario, and evidence. Record pending recheck explicitly.
 
-| 栏目 | 要求 | 来源规则 |
-| --- | --- | --- |
-| 当前状态 | 沿用[任务记录](task-record.md)的取值。写等待或超时经过，附送审记录及适用的新上下文评审入口；有待处理项时按任务记录的待办写法记录。 | F10、F16 |
-| 评审结论 | 写实际返回的结论及独立评审结论链接。未返回或检查缺席时记录实际情况。 | F10、F16、C4、M1 |
-| 改动版本标识 | 沿用[送审请求](review-request.md)的改动版本标识，记录结论实际覆盖的版本，与[交付记录](verification-and-delivery.md)核对。 | F15 |
-| 问题 | 逐项给出问题定位、原评审条目及已有的失败复现，注明是否仍阻塞交付。 | F16 |
-| 处理决定 | 逐项写决定与依据，并指明对应的已确认场景；规格仍有矛盾时，附该问题对应的人工裁决答复链接，写法参照[确认请求与答复](confirmation-request-and-response.md)。 | F16、M3 |
-| 处置状态 | 逐项记录。标为「已复核」或「已确认」时，附对应复核或确认链接。 | F16 |
-| 复核证据 | 逐项给出复核链接及可运行证据，关联实际复核的改动版本与场景。未复核时填「待取得」。 | F16 |
-
-超时恢复和停问的依据见 [F16](../flow/gates.md)、[C11、M3](../constitution/constitution.md)。不同版本的结论保留各自的实际覆盖证据。
-
-## 最小示例
+## Minimal example
 
 ```text
-独立评审发现纯空格邮箱未跳过，修正后通过复核。
+Current status = Unfinished
+Review outcome = Whitespace-only addresses still reach the send path.
+Change version = <TODO: reviewed commit>
 
-初版评审返回时的任务状态和问题
-当前状态 = 未收尾
-评审经过 = 首次请求超时时为待评审，见[超时记录](<记录位置>)；随后在[新上下文](<记录位置>)取得结论。
-评审结论 = 邮箱不可用的客户未被跳过，问题阻塞交付，见[独立评审结论](<记录位置>)。
-改动版本标识 = <改动版本标识 v1>
+## Issue
 
-问题 = 同属[获确认的邮箱不可用场景](<记录位置>)。初版验证用邮箱栏留空，在判空分支被跳过。独立评审用只有空格的邮箱栏，空格不是空串，越过判空分支，被当作有效地址生成了提醒文本，既没有跳过也没有记录，见[问题一](<记录位置>)。该问题阻塞交付。
-  失败复现 = [初版独立评审运行记录](<记录位置>)，对应 <改动版本标识 v1>，用例由评审者新增。
-  命令 = python -m pytest tests/test_reminder.py::test_email_whitespace
-  输出 = FAILED。预期跳过并记录，实际为该客户生成了提醒文本，也没有记录。
-处理决定 = 判断邮箱前先去掉首尾空格，空串和只有空格都按不可用处理，修正后提交独立复核。
-处置状态 = 待修正并提交复核。
-复核证据 = 待取得
-待办 = 修正邮箱栏只有空格的处理，并补修正版本的独立复核证据。
-
-修正后复核返回（追加）
-问题 = [问题一](<记录位置>)
-处理决定 = 邮箱先去掉首尾空格再判断，复核空和只有空格两种输入。
-处置状态 = 已复核
-复核证据 = [修正版独立复核运行记录](<记录位置>)，对应 <改动版本标识 v2>。
-命令 = python -m pytest tests/test_reminder.py
-输出 = 4 passed。邮箱栏为空、只有空格都被跳过并记录，其余客户照常生成。
-评审结论 = 提醒文本生成可交付，见[最终评审结论](<记录位置>)。
-改动版本标识 = <改动版本标识 v2>
-待办 = 修正邮箱栏只有空格的处理，并补修正版本的独立复核证据。已完成。
-当前状态 = 已交付（更新任务顶部并同步总览）。
-
-依据 F10、F15、F16
+- P1 [Original finding](evidence/review.md#P1). A row with a space in the email field reaches the mail call.
+  Disposition decision = Trim the address and add TS4.
+  Disposition status = Pending
 ```
 
-## 检查
+After the independent reviewer rechecks the fix, add the new conclusion and link its evidence and version. Preserve the original finding.
 
-- F10 [脚本] 读[任务记录](task-record.md)的当前状态，与总览核对。[评审] 核对历史超时、当前结论和问题证据。
-- F15 [脚本] 读结论所列改动版本标识，与交付记录比对。[评审] 核对实际覆盖的路径、场景和交付版本。
-- F16 [脚本] 读结论链接、逐项处置状态、复核或人工确认链接及其对应问题。[评审] 核对结论效力和问题处置是否充分。
-- C4 [脚本] 沿[交付说明](verification-and-delivery.md)读验证命令与输出。[评审] 核对独立评审结论。
+## Checks
 
-## 常见错误
+Scripts check the result link, status, and evidence links and compare the delivered version. Review confirms actual coverage and the disposition of remaining issues. A change after review can require a new recheck.
 
-- 用最终结论覆盖首轮问题和处置证据。（场景 30）
-- 只写「不同意」，漏记争议场景、证据或人工裁决。（场景 31）
-- 只有送审链接，漏记超时或等待状态。（场景 32）
-- 结论返回后漏记仍阻塞交付的问题。（场景 33）
+## Common mistakes
+
+- Replace the original findings and disposition evidence with the final outcome. (Scenario 30)
+- Record a disagreement without the disputed scenario, evidence, or human ruling. (Scenario 31)
+- Link a review request without recording that it is waiting or timed out. (Scenario 32)
+- Omit a remaining blocker when the outcome returns. (Scenario 33)

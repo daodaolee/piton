@@ -10,10 +10,12 @@ import sys
 from pathlib import Path
 
 if __package__:
+    from .messages import localized_cli, tr
     from .check_feature_records import Context as RecordContext, clean, questions, verification_entry_problems
     from .record_io import PLACEHOLDER, entry_refs, load_locale, locate_entry, parse_record, parse_table, parse_today
 else:
     from check_feature_records import Context as RecordContext, clean, questions, verification_entry_problems
+    from messages import localized_cli, tr
     from record_io import PLACEHOLDER, entry_refs, load_locale, locate_entry, parse_record, parse_table, parse_today
 
 
@@ -56,10 +58,10 @@ class Context(RecordContext):
         doc = self.doc(target, rule)
         if doc is None:
             if not self.errs[rule]:
-                self.err(rule, f'{where}：{self.rel(target)} 无法读取')
+                self.err(rule, tr('{0}：{1} 无法读取', where, self.rel(target)))
             return None
         if not any(doc[key] for key in ('fields', 'sections')):
-            self.err(rule, f'{where}：{self.rel(target)} 没有可读记录')
+            self.err(rule, tr('{0}：{1} 没有可读记录', where, self.rel(target)))
             return None
         return doc if self.locate(doc, ref['fragment'], rule, where) else None
 
@@ -72,7 +74,7 @@ def check_experience(ctx):
             ctx.tier(rec) == ctx.tiers['project'] or ctx.refs_of(rec, F['prd'])
             for rec in ctx.recs.values()
         ):
-            ctx.err('F17', f'{ctx.rel(ctx.project_path)} 不存在，无法核对经验判断')
+            ctx.err('F17', tr('{0} 不存在，无法核对经验判断', ctx.rel(ctx.project_path)))
         return
     ctx.counts['F17'] += 1
     fields = ctx.project['fields']
@@ -80,21 +82,21 @@ def check_experience(ctx):
     dimensions = ('product_experience', 'development_experience')
     for key in dimensions:
         if clean(fields.get(F[key])) not in allowed:
-            ctx.err('F17', f'「{F[key]}」须是{"、".join(sorted(allowed))}之一')
+            ctx.err('F17', tr('「{0}」须是{1}之一', F[key], tr('、').join(sorted(allowed))))
     basis = fields.get(F['judgment_basis'], '')
     refs = ctx.refs(ctx.project, basis)
     if not ctx.filled(basis) or not refs:
-        ctx.err('F17', f'「{F["judgment_basis"]}」缺依据或出处链接')
+        ctx.err('F17', tr('「{0}」缺依据或出处链接', F['judgment_basis']))
     else:
         for ref in refs:
             ctx.open_ref(ctx.project, ref, 'F17', F['judgment_basis'], external=True)
     if not ctx.filled(ctx.text(ctx.project, F['user_correction']), allow_none=True):
-        ctx.err('F17', f'缺可定位的「{F["user_correction"]}」栏目')
+        ctx.err('F17', tr('缺可定位的「{0}」栏目', F['user_correction']))
     order = list(fields)
     milestones = [order.index(F[key]) for key in ('tier_rationale', 'prd') if F[key] in fields]
     if milestones and any(F[key] in fields and order.index(F[key]) > min(milestones)
                           for key in (*dimensions, 'judgment_basis', 'user_correction')):
-        ctx.miss('F17', '经验栏位于档位或需求入口之后，「项目记录靠前处」的判定边界未约定')
+        ctx.miss('F17', tr('经验栏位于档位或需求入口之后，「项目记录靠前处」的判定边界未约定'))
 
 
 PROBLEM_ID = re.compile(r'(?<![0-9A-Za-z_])P[1-9][0-9]*(?![0-9A-Za-z_])')
@@ -112,7 +114,7 @@ def prd_records(ctx):
                 continue
             refs = ctx.refs_of(rec, name)
             if not refs:
-                ctx.err('F18', f'{ctx.rel(rec["path"])} 的「{name}」没有可解析的链接')
+                ctx.err('F18', tr('{0} 的「{1}」没有可解析的链接', ctx.rel(rec['path']), name))
             for ref in refs:
                 doc = ctx.open_ref(rec, ref, 'F18', name)
                 if doc is not None:
@@ -146,47 +148,47 @@ def check_prd(ctx):
         for key in ('material_version', 'problem_evidence', 'success_criteria', 'requirements',
                     'acceptance_scenarios', 'open_questions'):
             if not ctx.filled(ctx.text(doc, F[key]), allow_none=key == 'open_questions'):
-                ctx.err('F18', f'{where} 缺「{F[key]}」')
+                ctx.err('F18', tr('{0} 缺「{1}」', where, F[key]))
         check_prd_boundaries(ctx, doc, where)
         problem_ids = {
             match[0] for entry in ctx.entries(doc, F['problem_evidence']) or []
             if (match := PROBLEM_ID.match(entry['head']))
         }
         if not problem_ids:
-            ctx.err('F18', f'{where} 的「{F["problem_evidence"]}」没有登记问题编号 P<n>')
+            ctx.err('F18', tr('{0} 的「{1}」没有登记问题编号 P<n>', where, F['problem_evidence']))
         mapping = acceptance_mapping(ctx, doc)
         seen = set()
         for entry in ctx.entries(doc, F['requirements']) or []:
             match = REQUIREMENT_ID.match(entry['head'])
             if not match or match[0] in seen:
-                ctx.err('F18', f'{where} 的需求编号缺失、格式不对或重复：{entry["head"]}')
+                ctx.err('F18', tr('{0} 的需求编号缺失、格式不对或重复：{1}', where, entry['head']))
                 continue
             rid = match[0]
             seen.add(rid)
             upstream = entry['fields'].get(F['upstream_id'], '')
             ids = {m[0] for m in PROBLEM_ID.finditer(upstream)}
             if not ids or ids - problem_ids:
-                ctx.err('F18', f'{where} 的需求 {rid} 须指向已登记的问题编号')
+                ctx.err('F18', tr('{0} 的需求 {1} 须指向已登记的问题编号', where, rid))
             if not requirement_refs(ctx, doc, entry, rid, mapping):
-                ctx.err('F18', f'{where} 的需求 {rid} 缺「{F["acceptance_scenarios"]}」链接')
+                ctx.err('F18', tr('{0} 的需求 {1} 缺「{2}」链接', where, rid, F['acceptance_scenarios']))
         refs = ctx.refs_of(doc, F['confirmation_record'])
         if not refs:
-            ctx.err('F18', f'{where} 缺「{F["confirmation_record"]}」链接')
+            ctx.err('F18', tr('{0} 缺「{1}」链接', where, F['confirmation_record']))
         for ref in refs:
-            ctx.open_ref(doc, ref, 'F18', f'{where} 的「{F["confirmation_record"]}」', external=True)
+            ctx.open_ref(doc, ref, 'F18', tr('{0} 的「{1}」', where, F['confirmation_record']), external=True)
 
 
 def check_prd_boundaries(ctx, doc, where):
     F = ctx.F
     name = F['intent_and_boundaries']
     if ctx.entries(doc, name) is None:
-        ctx.err('F18', f'{where} 缺「{name}」')
+        ctx.err('F18', tr('{0} 缺「{1}」', where, name))
         return
     for key in ('target_users', 'first_release_work', 'exclusions', 'first_user_path'):
         values = [entry['fields'].get(F[key]) for entry in ctx.entries(doc, name)]
         values.append(ctx.text(doc, F[key]))
         if not any(ctx.filled(value, allow_none=key == 'exclusions') for value in values):
-            ctx.err('F18', f'{where} 的「{name}」缺「{F[key]}」')
+            ctx.err('F18', tr('{0} 的「{1}」缺「{2}」', where, name, F[key]))
 
 
 def question_targets(ctx, rec, texts):
@@ -197,7 +199,7 @@ def question_targets(ctx, rec, texts):
             continue
         refs = ctx.refs(rec, text)
         if not refs:
-            ctx.err('F19', f'{ctx.rel(rec["path"])} 的「{ctx.F["pending_decisions"]}」缺确认问题链接')
+            ctx.err('F19', tr('{0} 的「{1}」缺确认问题链接', ctx.rel(rec['path']), ctx.F['pending_decisions']))
         for ref in refs:
             where = ctx.rel(rec['path'])
             doc = ctx.open_ref(rec, ref, 'F19', where)
@@ -205,7 +207,7 @@ def question_targets(ctx, rec, texts):
                 continue
             fragment = ref['fragment']
             if not fragment or not any(q['id'] == fragment for q in questions(ctx, doc)):
-                ctx.err('F19', f'{where} 的链接须指向确认问题编号：{ref["dest"]}')
+                ctx.err('F19', tr('{0} 的链接须指向确认问题编号：{1}', where, ref['dest']))
             else:
                 found.add((doc['path'], fragment))
     return found
@@ -225,15 +227,15 @@ def check_project_overview(ctx):
     ctx.counts['F19'] += 1
     for key in ('overview_goal', 'overview_gaps', 'overview_approach'):
         if not ctx.filled(ctx.text(overview, F[key]), allow_none=key == 'overview_gaps'):
-            ctx.err('F19', f'{ctx.rel(path)} 缺「{F[key]}」')
+            ctx.err('F19', tr('{0} 缺「{1}」', ctx.rel(path), F[key]))
     if not prds:
         if not ctx.errs['F18']:
-            ctx.miss('F19', f'没有 PRD，「{F["overview_goal"]}」应链接何处未约定')
+            ctx.miss('F19', tr('没有 PRD，「{0}」应链接何处未约定', F['overview_goal']))
     else:
         refs = ctx.refs(overview, ctx.text(overview, F['overview_goal']))
         goal_prds = {ref['target'] for ref in refs if ref['target'] in prds}
         if not goal_prds:
-            ctx.err('F19', f'「{F["overview_goal"]}」缺已登记的「{F["prd"]}」链接')
+            ctx.err('F19', tr('「{0}」缺已登记的「{1}」链接', F['overview_goal'], F['prd']))
         for ref in refs:
             if ref['target'] in goal_prds:
                 ctx.open_ref(overview, ref, 'F19', F['overview_goal'])
@@ -253,21 +255,21 @@ def check_project_overview(ctx):
         if applies:
             expected.update(question_targets(ctx, rec, [ctx.text(rec, pending)]))
     if question_targets(ctx, overview, overview_refs) != expected:
-        ctx.err('F19', f'「{F["overview_gaps"]}」与任务的「{pending}」没有指向同一确认问题')
+        ctx.err('F19', tr('「{0}」与任务的「{1}」没有指向同一确认问题', F['overview_gaps'], pending))
 
 
 def caller_ref(ctx, link, rule, where):
     '''调用方链接可写 Markdown 或相对项目目录的目标。'''
     origin = {'path': ctx.root / 'README.md'}
     if not link.strip():
-        ctx.err(rule, f'{where}缺决策链接')
+        ctx.err(rule, tr('{0}缺决策链接', where))
         return None
-    refs = ctx.refs(origin, link) or ctx.refs(origin, f'[决策](<{link}>)')
+    refs = ctx.refs(origin, link) or ctx.refs(origin, tr('[决策](<{0}>)', link))
     if len(refs) != 1:
-        ctx.err(rule, f'{where}须提供一个决策链接')
+        ctx.err(rule, tr('{0}须提供一个决策链接', where))
         return None
     if refs[0]['kind'] == 'anchor':
-        ctx.err(rule, f'{where}须提供决策记录路径')
+        ctx.err(rule, tr('{0}须提供决策记录路径', where))
         return None
     doc = ctx.open_ref(origin, refs[0], rule, where)
     if doc is not None:
@@ -279,25 +281,25 @@ def check_selection(ctx, selections=()):
     '''F20：仅核对调用方明确选中的决策记录。'''
     for link in selections:
         ctx.counts['F20'] += 1
-        doc = caller_ref(ctx, link, 'F20', '适用选型')
+        doc = caller_ref(ctx, link, 'F20', tr('适用选型'))
         if doc is None:
             continue
         for key in ('scale', 'maintenance_cost', 'user_skills', 'alternative'):
             name = ctx.F[key]
             if not ctx.filled(ctx.text(doc, name)):
-                ctx.err('F20', f'{ctx.rel(doc["path"])} 缺「{name}」')
+                ctx.err('F20', tr('{0} 缺「{1}」', ctx.rel(doc['path']), name))
 
 
 def check_decision_link(ctx, decisions=()):
     '''C1：检查调用方已经识别的新增对象及其决策入口。'''
     for name, link in decisions:
         ctx.counts['C1'] += 1
-        where = f'新增对象「{name}」'
+        where = tr('新增对象「{0}」', name)
         if not ctx.filled(name):
-            ctx.err('C1', '缺已识别的新增对象名称')
+            ctx.err('C1', tr('缺已识别的新增对象名称'))
         doc = caller_ref(ctx, link, 'C1', where)
         if doc is not None and not ctx.filled(ctx.text(doc, ctx.F['decision'])):
-            ctx.err('C1', f'{where}的决策缺「{ctx.F["decision"]}」')
+            ctx.err('C1', tr('{0}的决策缺「{1}」', where, ctx.F['decision']))
 
 
 def id_prefix(identifier):
@@ -323,7 +325,7 @@ def trace_endpoint(ctx, matrix, row, id_key, link_key, where):
     identifier = row.get(F[id_key], '')
     refs = ctx.refs(matrix, row.get(F[link_key], ''))
     if not ctx.filled(identifier) or len(refs) != 1 or not refs[0]['fragment']:
-        ctx.err('C2', f'{where} 缺「{F[id_key]}」或「{F[link_key]}」的条目定位')
+        ctx.err('C2', tr('{0} 缺「{1}」或「{2}」的条目定位', where, F[id_key], F[link_key]))
         return
     ref = refs[0]
     doc = ctx.open_ref(matrix, ref, 'C2', where)
@@ -333,7 +335,7 @@ def trace_endpoint(ctx, matrix, row, id_key, link_key, where):
     if not id_prefix(identifier).match(fragment) or not (
         locate_entry(doc, identifier) or scenario_table_rows(ctx, doc, identifier)
     ):
-        ctx.err('C2', f'{where} 的「{F[id_key]}」{identifier} 与所指条目 {fragment} 不一致')
+        ctx.err('C2', tr('{0} 的「{1}」{2} 与所指条目 {3} 不一致', where, F[id_key], identifier, fragment))
         return
     return doc, fragment
 
@@ -345,7 +347,7 @@ def check_trace_links(ctx):
     if not path.exists():
         records = [*prd_records(ctx), *ctx.recs.values()]
         if any(ctx.entries(doc, F['requirements']) for doc in records):
-            ctx.err('C2', f'已有独立需求记录，{ctx.rel(path)} 不存在')
+            ctx.err('C2', tr('已有独立需求记录，{0} 不存在', ctx.rel(path)))
         return
     ctx.counts['C2'] += 1
     matrix = ctx.doc(path, 'C2')
@@ -354,16 +356,16 @@ def check_trace_links(ctx):
     try:
         text = path.read_text(encoding='utf-8-sig')
     except (OSError, UnicodeError) as error:
-        ctx.err('C2', f'{ctx.rel(path)} 读取失败：{error}')
+        ctx.err('C2', tr('{0} 读取失败：{1}', ctx.rel(path), error))
         return
     header, rows = trace_table(text, F['trace_matrix'], F['orphans'])
     keys = ('artifact_id', 'upstream_id', 'downstream_location', 'upstream_location')
     if len(header) != len(keys) or any(header.count(F[key]) != 1 for key in keys):
-        ctx.err('C2', f'「{F["trace_matrix"]}」缺少或重复表头：{"、".join(F[key] for key in keys)}')
+        ctx.err('C2', tr('「{0}」缺少或重复表头：{1}', F['trace_matrix'], tr('、').join((F[key] for key in keys))))
     if not rows:
-        ctx.err('C2', f'「{F["trace_matrix"]}」没有数据行')
+        ctx.err('C2', tr('「{0}」没有数据行', F['trace_matrix']))
     for number, row in enumerate(rows, 1):
-        where = f'「{F["trace_matrix"]}」第 {number} 行'
+        where = tr('「{0}」第 {1} 行', F['trace_matrix'], number)
         downstream = trace_endpoint(ctx, matrix, row, 'artifact_id', 'downstream_location', where)
         upstream = trace_endpoint(ctx, matrix, row, 'upstream_id', 'upstream_location', where)
         if downstream and upstream:
@@ -371,7 +373,7 @@ def check_trace_links(ctx):
             identifier = row[F['upstream_id']]
             pattern = re.compile(rf'(?<![0-9A-Za-z_.-]){re.escape(identifier)}(?![0-9A-Za-z_.-])')
             if declared and not any(pattern.search(value) for value in declared):
-                ctx.err('C2', f'{where} 的上游 {identifier} 与下游记录自行登记的「{F["upstream_id"]}」不一致')
+                ctx.err('C2', tr('{0} 的上游 {1} 与下游记录自行登记的「{2}」不一致', where, identifier, F['upstream_id']))
     check_orphans(ctx, matrix)
 
 
@@ -380,7 +382,7 @@ def check_orphans(ctx, matrix):
     name = F['orphans']
     entries = ctx.entries(matrix, name)
     if entries is None or not ctx.filled(ctx.text(matrix, name), allow_none=True):
-        ctx.err('C2', f'缺「{name}」处置记录')
+        ctx.err('C2', tr('缺「{0}」处置记录', name))
         return
     decision_name = F['decision_on_issue']
     inline = matrix['fields'].get(name, '')
@@ -393,13 +395,13 @@ def check_orphans(ctx, matrix):
             has_decision = ctx.filled(matrix['fields'].get(decision_name))
         if not has_decision:
             detail = f'：{inline}' if structured else ''
-            ctx.miss('C2', f'{ctx.rel(matrix["path"])} 的「{name}」只在顶层列出，缺分条的「{decision_name}」，无法核对处置{detail}')
+            ctx.miss('C2', tr('{0} 的「{1}」只在顶层列出，缺分条的「{2}」，无法核对处置{3}', ctx.rel(matrix['path']), name, decision_name, detail))
     for entry in entries:
         decision = entry['fields'].get(decision_name, '')
         reply = entry['fields'].get(F['reply_link'], '')
         refs = ctx.refs(matrix, '\n'.join((entry['head'], decision, reply)))
         if not ctx.filled(decision) and (structured or not ctx.filled(inline)):
-            ctx.err('C2', f'「{name}」条目缺处置记录：{entry["head"]}')
+            ctx.err('C2', tr('「{0}」条目缺处置记录：{1}', name, entry['head']))
         for ref in refs:
             ctx.open_ref(matrix, ref, 'C2', name, external=True)
 
@@ -454,7 +456,7 @@ def check_acceptance_links(ctx):
         entries = ctx.entries(doc, F['requirements'])
         if not entries:
             if doc['path'] not in as_prd and ctx.tier(doc) == ctx.tiers['small_change'] and not ctx.refs_of(doc, F['prd']):
-                ctx.miss('C3', f'{ctx.rel(doc["path"])} 小改动无独立需求记录，逐需求映射口径未约定')
+                ctx.miss('C3', tr('{0} 小改动无独立需求记录，逐需求映射口径未约定', ctx.rel(doc['path'])))
             continue
         pattern = REQUIREMENT_ID if doc['path'] in as_prd else IDENTIFIER
         ids = {match[0] for entry in entries if (match := pattern.match(entry['head']))}
@@ -462,21 +464,21 @@ def check_acceptance_links(ctx):
         for entry in entries:
             match = pattern.match(entry['head'])
             if not match:
-                ctx.err('C3', f'{ctx.rel(doc["path"])} 有无法定位需求编号的条目：{entry["head"]}')
+                ctx.err('C3', tr('{0} 有无法定位需求编号的条目：{1}', ctx.rel(doc['path']), entry['head']))
                 continue
             rid = match[0]
             ctx.counts['C3'] += 1
-            where = f'{ctx.rel(doc["path"])} 的需求 {rid}'
+            where = tr('{0} 的需求 {1}', ctx.rel(doc['path']), rid)
             refs = requirement_refs(ctx, doc, entry, rid, mapping)
             if not refs:
-                ctx.err('C3', f'{where} 缺「{F["acceptance_scenarios"]}」链接')
+                ctx.err('C3', tr('{0} 缺「{1}」链接', where, F['acceptance_scenarios']))
             for ref in refs:
                 scenario = ctx.open_ref(doc, ref, 'C3', where)
                 if scenario is None:
                     continue
                 upstream = record_upstreams(ctx, scenario, ref['fragment'])
                 if not any(rid in IDENTIFIER.findall(value) for value in upstream):
-                    ctx.err('C3', f'{where} 所指场景 {ref["dest"]} 的「{F["upstream_id"]}」未对应 {rid}')
+                    ctx.err('C3', tr('{0} 所指场景 {1} 的「{2}」未对应 {3}', where, ref['dest'], F['upstream_id'], rid))
 
 def check_important_decision(ctx):
     '''C13：核对已标为重要的决定是否有四项可复核内容。'''
@@ -495,14 +497,14 @@ def check_important_decision(ctx):
         where = ctx.rel(doc['path'])
         value = re.split(r'[。.,，、：:；;\s]+', ctx.text(doc, marker).strip(), maxsplit=1)[0]
         if value not in (ctx.loc['yes'], ctx.loc['no']):
-            ctx.err('C13', f'{where} 的「{marker}」须标「{ctx.loc["yes"]}」或「{ctx.loc["no"]}」')
+            ctx.err('C13', tr('{0} 的「{1}」须标「{2}」或「{3}」', where, marker, ctx.loc['yes'], ctx.loc['no']))
             continue
         if value == ctx.loc['no']:
             continue
         ctx.counts['C13'] += 1
         for key in ('real_problem_evidence', 'expected_effect', 'verification_method', 'disproof_condition'):
             if not ctx.filled(ctx.text(doc, F[key])):
-                ctx.err('C13', f'{where} 的重要决策缺可填写的「{F[key]}」内容')
+                ctx.err('C13', tr('{0} 的重要决策缺可填写的「{1}」内容', where, F[key]))
 
 def delivery_inline(ctx, note, where):
     '''取交付说明中的子栏目及按范式紧随其后的已验证栏。'''
@@ -511,7 +513,7 @@ def delivery_inline(ctx, note, where):
     try:
         text = path.read_text(encoding='utf-8-sig')
     except (OSError, UnicodeError) as error:
-        ctx.err('C4', f'{where} 的交付说明读取失败：{error}')
+        ctx.err('C4', tr('{0} 的交付说明读取失败：{1}', where, error))
         return []
     marker = re.compile(rf'^(?:#+\s*)?{re.escape(name)}(?:[ \t]*=|[ \t]*$)', re.MULTILINE)
     match = marker.search(text)
@@ -535,7 +537,7 @@ def linked_delivery_evidence(ctx, note, where):
     external_verification = False
     for ref in ctx.refs(note, ctx.text(note, F['delivery_note'])):
         if ref['kind'] == 'external':
-            ctx.link_ok(ref, 'C4', f'{where} 的「{F["delivery_note"]}」')
+            ctx.link_ok(ref, 'C4', tr('{0} 的「{1}」', where, F['delivery_note']))
             unverifiable = True
             continue
         doc = ctx.open_ref(note, ref, 'C4', where)
@@ -550,7 +552,7 @@ def linked_delivery_evidence(ctx, note, where):
                 continue
             selected = [entry for entry in entries if id_prefix(fragment).match(entry['head'])]
             if not selected:
-                ctx.err('C4', f'{where} 的交付说明链接 {ref["dest"]} 未指向验证条目')
+                ctx.err('C4', tr('{0} 的交付说明链接 {1} 未指向验证条目', where, ref['dest']))
             entries = selected
         evidence.extend((entry['fields'], doc['path'].parent) for entry in entries)
     return evidence, unverifiable, external_verification
@@ -564,7 +566,7 @@ def check_delivery_note(ctx):
             continue
         ctx.counts['C4'] += 1
         errors_before = len(ctx.errs['C4'])
-        where = f'任务 {tid}'
+        where = tr('任务 {0}', tid)
         verification_refs = ctx.refs_of(rec, F['verification'])
         docs = [rec]
         for ref in verification_refs:
@@ -574,10 +576,10 @@ def check_delivery_note(ctx):
                     docs.append(doc)
         notes = [doc for doc in docs if ctx.filled(ctx.text(doc, F['delivery_note']))]
         if not notes:
-            ctx.err('C4', f'{where} 缺本次「{F["delivery_note"]}」')
+            ctx.err('C4', tr('{0} 缺本次「{1}」', where, F['delivery_note']))
             continue
         if len(notes) > 1:
-            ctx.miss('C4', f'{where} 有多份交付说明，当前交付证据的归属未约定')
+            ctx.miss('C4', tr('{0} 有多份交付说明，当前交付证据的归属未约定', where))
             continue
         note = notes[0]
         evidence = delivery_inline(ctx, note, where)
@@ -586,15 +588,15 @@ def check_delivery_note(ctx):
         if evidence:
             for fields, base in evidence:
                 for problem in verification_entry_problems(ctx, fields, base):
-                    ctx.err('C4', f'{where} 的交付说明验证条目{problem}')
+                    ctx.err('C4', tr('{0} 的交付说明验证条目{1}', where, problem))
         elif len(ctx.errs['C4']) != errors_before or unverifiable:
             continue
         elif external_verification or any(ctx.entries(doc, F['verified']) for doc in docs if doc != note) or any(
             ref['kind'] == 'external' for ref in verification_refs
         ):
-            ctx.miss('C4', f'{where} 验证外置，交付说明是否必须引用外置验证未约定')
+            ctx.miss('C4', tr('{0} 验证外置，交付说明是否必须引用外置验证未约定', where))
         else:
-            ctx.err('C4', f'{where} 的交付说明缺「{F["command"]}」和「{F["output"]}」')
+            ctx.err('C4', tr('{0} 的交付说明缺「{1}」和「{2}」', where, F['command'], F['output']))
 
 RULES = (
     ('F17', '用户经验判断'),
@@ -615,7 +617,7 @@ def check(root, loc, today, *, selections=(), decisions=()):
     if not (ctx.recs or selections or decisions
             or any((ctx.root / 'piton' / loc['path'][key]).exists() for key in registered)
             or ctx.errs['F9']):
-        ctx.err('输入', 'piton/ 下没有项目、任务、总览或追溯记录')
+        ctx.err('输入', tr('piton/ 下没有项目、任务、总览或追溯记录'))
     check_experience(ctx)
     check_prd(ctx)
     check_project_overview(ctx)
@@ -631,45 +633,47 @@ def check(root, loc, today, *, selections=(), decisions=()):
 def print_results(ctx):
     for rule in ('输入', 'F9'):
         for message in ctx.errs[rule]:
-            print(f'失败｜输入记录：{message}')
+            print(tr('失败｜输入记录：{0}', message))
     absent_rules = {message.split(' ', 1)[0] for message in ctx.absent}
     for rule, label in RULES:
+        label = tr(label)
         if ctx.errs[rule]:
-            print(f'失败｜{rule} {label}')
+            print(tr('失败｜{0} {1}', rule, label))
             for message in ctx.errs[rule]:
                 print(f'  - {message}')
         elif rule in absent_rules:
             continue
         elif ctx.counts[rule]:
-            print(f'通过｜{rule} {label}（检查 {ctx.counts[rule]} 项）')
+            print(tr('通过｜{0} {1}（检查 {2} 项）', rule, label, ctx.counts[rule]))
         else:
-            print(f'跳过｜{rule} {label}（没有适用的记录）')
+            print(tr('跳过｜{0} {1}（没有适用的记录）', rule, label))
     for message in ctx.absent:
-        print(f'缺席｜{message}')
+        print(tr('缺席｜{0}', message))
 
 
+@localized_cli
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='只读校验需求前半与决策记录')
-    parser.add_argument('project', nargs='?', default='.', help='项目目录，默认当前目录')
-    parser.add_argument('--locale', help='locale 文件，缺键用套件自带的值回填')
-    parser.add_argument('--today', help='检查日期（YYYY-MM-DD），默认系统日期')
+    parser = argparse.ArgumentParser(description=tr('只读校验需求前半与决策记录'))
+    parser.add_argument('project', nargs='?', default='.', help=tr('项目目录，默认当前目录'))
+    parser.add_argument('--locale', help=tr('locale 文件，缺键用套件自带的值回填'))
+    parser.add_argument('--today', help=tr('检查日期（YYYY-MM-DD），默认系统日期'))
     parser.add_argument('--selection', action='append', default=[], metavar='LINK',
-                        help='适用选型的决策链接，相对项目目录，可重复提供')
+                        help=tr('适用选型的决策链接，相对项目目录，可重复提供'))
     parser.add_argument('--decision', action='append', nargs=2, default=[], metavar=('OBJECT', 'LINK'),
-                        help='新增对象及其决策链接，相对项目目录，可重复提供')
+                        help=tr('新增对象及其决策链接，相对项目目录，可重复提供'))
     args = parser.parse_args(argv)
     try:
         today = parse_today(args.today)
         root = Path(args.project).resolve()
         if not root.is_dir():
-            print(f'失败｜项目目录 {root} 不存在')
+            print(tr('失败｜项目目录 {0} 不存在', root))
             return 1
-        _, loc = load_locale(root, args.locale)
+        _, loc = load_locale(root, args.locale, cli=True)
         if loc is None:
             return 1
         ctx = check(root, loc, today, selections=args.selection, decisions=args.decision)
     except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as error:
-        print(f'失败｜检查日期、路径或记录配置无法解析：{error}')
+        print(tr('失败｜检查日期、路径或记录配置无法解析：{0}', error))
         return 1
     print_results(ctx)
     return int(any(ctx.errs.values()))

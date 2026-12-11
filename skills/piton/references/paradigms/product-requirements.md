@@ -1,56 +1,59 @@
-# 产品需求文档
-把想法沉淀成经用户确认、能往后流转的需求文档，既可交给 AI 开发，也可交给别人。
+# Product requirements document
 
-## 何时写
+Turn an idea into a scope and acceptance agreement (F18). In a New project, this is the F8 intent and boundaries material. In a New feature, confirm requirements and scenarios together with its specification increment (F7).
 
-想法、目标或完成标准尚需澄清时按 [F18](../flow/discovery.md) 写。新项目随意图与边界确认，新功能随规格增量和行为场景确认。小改动可省。
+## Required fields
 
-## 必填栏目
+- **Material version** uses the [confirmation format](confirmation-request-and-response.md#required-fields).
+- **Problem and evidence** assigns `P<n>` to the real problem. Mark an assumption and propose a minimal check if the evidence is missing.
+- **Intent and boundaries** lists target users, first release work, exclusions, and first user path. See [project intent](project-intent-and-boundaries.md).
+- **Success criteria** state measurable behavior and the source and baseline for numbers. Label unsupported baselines as assumptions with a check.
+- **Requirements** assign `R<n>`, link the upstream problem, and include a link to **Acceptance scenarios**. Include a failure scenario for each requirement (C2/C3).
+- **Open questions** lists outstanding issues or None. Add resolved answers and link the original. **Confirmation record** links the user's explicit response.
 
-| 栏目 | 要求 | 来源规则 |
-| --- | --- | --- |
-| 材料版本 | 记录本份版本，写法见[确认页](confirmation-request-and-response.md#必填栏目)。 | F18、F13 |
-| 问题与证据 | 写要解决的真实问题，编号 `P<n>`，附证据；没有证据的写「假设」并附最小验证。 | F18、C2、C13 |
-| 意图与边界 | 目标使用者、首版工作、排除项、首条用户路径，写法见[项目意图与边界](project-intent-and-boundaries.md)。 | F18、F8 |
-| 成功标准 | 写可观察的结果，把「快」「好用」转成数字或行为。数字写明来源和基线，来源是用户所述、已有记录或历史数据；暂无的标「假设」并附最小验证。 | F18、C3、C13 |
-| 需求 | 每条编号 `R<n>`，写上游问题编号。 | F18、C2 |
-| 验收场景 | 每条需求都有链接，且至少一个失败场景，写法见[行为场景](behavior-scenarios.md)。 | F18、C3 |
-| 未决问题 | 列尚未确认的问题，没有写「无」。答复写回并保留原答复链接。 | F18、F13 |
-| 确认记录 | 链接用户的明确答复，见[确认请求与答复](confirmation-request-and-response.md)。 | F18 |
-
-## 最小示例
+## Minimal example
 
 ```text
-需求文档已列出提醒时间和跳过条件，等小林确认。
+Material version = v1
 
-材料版本 = <需求文档材料版本>
-问题与证据 = P1 近三个月结清的 6 单里有 4 单尾款逾期超过 7 天，小林每次手动催。见[订单整理](<记录位置>)
-意图与边界 = 见[意图与边界](<记录位置>)。使用者是小林，不做在线支付、客户自助页和微信提醒。
-成功标准 = 脚本在到期前一天上午九点运行并发送提醒，已付款的客户不再收到。试用一个月，逾期超过 7 天的尾款不超过 1 单。基线：近三个月结清的 6 单里有 4 单，见 P1；目标值「1 单」是小林的估计，标假设，试用后复核。
-需求
-- R1（上游 P1）到期前一天向未付款客户发提醒。时点由小林选定，见[她的答复](<记录位置>)。
-- R2（上游 P1）已付款客户不再收到提醒。
-- R3（上游 P1）邮箱不可用（留空或只有空格）的客户跳过并记录。
-验收场景 = R1：[发信失败时记录并继续](<记录位置>)。R2：[刚标记已付款当天不发](<记录位置>)。R3：[邮箱栏不可用时跳过](<记录位置>)
-未决问题 = 发信用哪个邮箱，等小林答复，见[确认条目](<记录位置>)
-确认记录 = 待确认，见[需求文档确认请求](<记录位置>)
+## Problem and evidence
 
-依据 F8、F13、F18、C2、C3、C13
+- P1 Four of six balances were more than seven days late, requiring manual reminders.
+
+## Intent and boundaries
+
+- Target users = Lin, an independent photographer.
+- First release work = Automatic email the day before an unpaid balance is due.
+- Exclusions = Post-due reminders and payment processing.
+- First user path = Lin updates the CSV and sees a log entry after the next scheduled run.
+
+Success criteria = The run sends a reminder for each eligible client and skips unusable addresses with a reason.
+
+## Requirements
+
+- R1 Remind unpaid clients due tomorrow.
+  Upstream ID = P1
+  Acceptance scenarios = [Due tomorrow](#S1), [Provider error](#S2)
+
+## Acceptance scenarios
+
+- S1 Customer unpaid and due tomorrow. Send and log one reminder.
+- S2 Provider rejects delivery. Record the failure and continue.
+
+Open questions = None
+Confirmation record = [Lin's reply](tasks/1/confirmations/intent.md#Q1)
 ```
 
-## 检查
+## Checks
 
-- F18 [脚本] 读各栏目、需求的上游编号、验收场景和确认链接。[评审] 核对所述问题是否真实，成功标准能否被观察到，排除项能否挡住范围蔓延。
-- C2 [脚本] 沿需求的上游编号核对追溯矩阵。
-- C3 [脚本] 读每个需求的验收场景。[评审] 核对标准是否可测。
-- F13 [人] 核对所问事项、答复和未决问题是否一致。
+Scripts check required sections, upstream IDs, scenario links, and confirmation. Review confirms the problem is real, success observable, and exclusions enforce the scope.
 
-## 常见错误
+## Common mistakes
 
-- 用「及时」代替可核对的提醒时间。（场景 64）
-- 只给部分需求链接验收场景。（场景 65）
-- 把「都行」当成未决问题的逐项答复。（场景 66）
-- 漏写首版排除项，导致实现时加入未要求的页面。（场景 67）
-- 需求漏写上游问题编号。（场景 68）
-- 在需求文档确认后另设关口确认相同内容。（场景 82）
-- 成功标准的数字没有来源和基线，试用后无从判断是否达标。（场景 83）
+- Promise a timely reminder without a verifiable send time. (Scenario 64)
+- Link acceptance scenarios for only some requirements. (Scenario 65)
+- Interpret “either is fine” as a reply to every open question. (Scenario 66)
+- Omit first-release exclusions, leading to an unrequested page. (Scenario 67)
+- Leave a requirement without its upstream problem ID. (Scenario 68)
+- Add a separate gate for material already covered by PRD confirmation. (Scenario 82)
+- Set numerical success criteria without a source or baseline for judging the trial. (Scenario 83)

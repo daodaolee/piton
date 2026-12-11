@@ -1,47 +1,33 @@
-# 项目意图与边界
-用首版使用者的实际工作和首条路径界定项目范围。
+# Project intent and boundaries
 
-## 何时写
+Define what the first release will accomplish and use it for the second New project confirmation (F8). A [PRD](product-requirements.md) can carry the same material.
 
-新项目进入意图与边界确认点前写（[F8](../flow/lifecycle.md)）。已有[产品需求文档](product-requirements.md)时，将这四项写在其中（[F18](../flow/discovery.md)）。已确认边界变化时按 [F8](../flow/lifecycle.md) 和 [F14](../flow/gates.md) 更新材料。
+## Required fields
 
-## 必填栏目
+- **Material version** follows the [confirmation format](confirmation-request-and-response.md#required-fields).
+- **Target users** identifies first-release users and context.
+- **First release work** states the job they can complete and its visible output.
+- **Exclusions** identifies roles, features, or work people could reasonably expect but that are outside this release.
+- **First user path** lists the necessary steps from entry to observable success.
+- When boundaries change, record the differences and effects on the first path and technical decisions. Follow F14 to link retained confirmation and reopen dependent gates.
 
-| 栏目 | 要求 | 来源规则 |
-| --- | --- | --- |
-| 材料版本 | 记录本份版本，写法见[确认页](confirmation-request-and-response.md#必填栏目)。 | F8、F13 |
-| 目标使用者 | 写首版实际使用的角色和使用情境。 | F8 |
-| 首版要完成的工作 | 写角色用首版完成什么工作及可见成果。 | F8 |
-| 排除项 | 写容易被理解为首版交付、实际不在本次边界内的角色、能力或工作。 | F8 |
-| 首条用户路径 | 从角色进入场景写到首次完成工作，列必要动作和可见终点。 | F8 |
-| 边界变更 | 边界变化时写差异及对首条路径和关键技术决策的影响。原确认仍适用的范围及重办关系链接到[确认页](confirmation-request-and-response.md#必填栏目)的变更条目。 | F8、F14 |
-
-功能任务引用仍适用的项目确认。
-
-## 最小示例
+## Minimal example
 
 ```text
-首版用同一张客户表登记尾款，也允许小林补录当天新增的客户。
-
-材料版本 = <边界材料版本>
-目标使用者 = 小林，一个人维护约 20 位在途客户的尾款。
-首版要完成的工作 = 到期前一天自动提醒未付款的客户，已付款的不再提醒，并留一份发送记录。允许小林补录当天新增的客户。
-排除项 = 在线支付、客户自助页、微信提醒、多人协作。
-首条用户路径 = 小林在客户表填一行 → 到期前一天上午九点脚本运行 → 客户收到提醒 → 款到账后小林标记已付款 → 之后不再提醒。
-边界变更 = 首版允许补录当天新增的客户。九点后补录的明天到期客户会错过当天运行，运行时间需重新确认，见[确认记录的变更条目](<记录位置>)。
-
-依据 F8、F14
+Material version = v1
+Target users = Lin, following up on unpaid portrait sessions.
+First release work = Email a reminder the day before a payment is due.
+Exclusions = Reminders after the due date, taking payment, and sharing the customer list.
+First user path = Update customers.csv, let the daily scheduler run, and see the send result.
 ```
 
-## 检查
+## Checks
 
-- F8 [脚本] 沿项目记录读各确认点的材料及答复链接，核对功能任务的项目确认和验证证据链接。[评审] 核对使用者、首版工作、排除项、路径及确认顺序和适用范围。
-- F18 [评审] 核对这四项与需求文档的问题、成功标准和排除项一致。
-- F14 [脚本] 读边界变更条目，沿确认记录核对原确认、适用答复及答复所指材料版本。[评审] 核对原边界仍适用的部分与受影响决策的重办顺序。
+Check the version and corresponding confirmation links [Script]. Assess whether the first path reaches the stated result and reconfirm affected decisions when approved boundaries change [Review].
 
-## 常见错误
+## Common mistakes
 
-- 用「全公司」代替具体使用者。（场景 47）
-- 延期的跨设备共享没列入排除项。（场景 48）
-- 首条用户路径缺少入口和终点。（场景 49）
-- 用跨站点方案覆盖原来获批的单点范围。（场景 50）
+- Describe the users as “the whole company” without naming the actual roles. (Scenario 47)
+- Leave deferred cross-device sharing out of Exclusions. (Scenario 48)
+- Give the first user path without its entry and endpoint. (Scenario 49)
+- Overwrite an approved single-site boundary with a cross-site plan. (Scenario 50)

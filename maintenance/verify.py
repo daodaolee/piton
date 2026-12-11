@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""一键运行主仓全量基线校验、版本号一致性检查与字节码残留检查。"""
+"""Run project checks and verify versions, Skill exports, and bytecode cleanliness."""
 
 import argparse
 import os
@@ -17,23 +17,21 @@ SKILL_VERSION_RE = re.compile(r'^\s*version:\s*"([^"]+)"\s*$', re.M)
 def check_versions(expected_tag=None):
     version_file = ROOT / 'VERSION'
     if not version_file.is_file():
-        return '缺少根目录 VERSION 文件'
+        return 'Missing root VERSION file'
     version = version_file.read_text(encoding='utf-8').strip()
     if not SEMVER_RE.fullmatch(version):
-        return f'VERSION 须为 X.Y.Z 语义化版本，当前为 {version!r}'
+        return f'VERSION must be X.Y.Z. Found {version!r}.'
 
-    skill_md = ROOT / 'templates/skill/zh/SKILL.md'
-    match = SKILL_VERSION_RE.search(skill_md.read_text(encoding='utf-8'))
-    if not match:
-        return 'templates/skill/zh/SKILL.md 缺少 metadata.version'
-    skill_version = match.group(1)
-    if skill_version != version:
-        return f'版本不一致：VERSION={version}，SKILL.md={skill_version}'
+    for lang in ('en', 'zh'):
+        skill_md = ROOT / 'templates' / 'skill' / lang / 'SKILL.md'
+        match = SKILL_VERSION_RE.search(skill_md.read_text(encoding='utf-8'))
+        if not match or match.group(1) != version:
+            return f'{skill_md.relative_to(ROOT)} must set metadata.version to {version}'
 
     if expected_tag:
         normalized = expected_tag[1:] if expected_tag.startswith('v') else expected_tag
         if normalized != version:
-            return f'发布标签 {expected_tag} 与 VERSION={version} 不一致'
+            return f'Release tag {expected_tag} differs from VERSION={version}'
     return None
 
 
@@ -51,13 +49,13 @@ def run_step(title, command):
     env = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'}
     result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True)
     if result.returncode != 0:
-        print(f'失败｜{title}')
+        print(f'FAIL | {title}')
         if result.stdout.strip():
             print(result.stdout.rstrip())
         if result.stderr.strip():
             print(result.stderr.rstrip())
         return False
-    print(f'通过｜{title}')
+    print(f'PASS | {title}')
     for line in result.stdout.splitlines():
         if line.startswith(('提示｜', '  - profiles/')):
             print(line)
@@ -66,9 +64,9 @@ def run_step(title, command):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--max-age-days', type=int, default=0, help='传给 profiles/check.py，提醒超期未复核条目')
-    parser.add_argument('--fail-on-stale', action='store_true', help='有超期未复核能力条目时判失败')
-    parser.add_argument('--tag', default=None, help='校验发布标签（如 v0.2.0）是否与 VERSION 一致')
+    parser.add_argument('--max-age-days', type=int, default=0, help='Number of days before a profile review is overdue')
+    parser.add_argument('--fail-on-stale', action='store_true', help='Fail when a profile review is overdue')
+    parser.add_argument('--tag', default=None, help='Check the release tag, such as v0.2.0, against VERSION')
     args = parser.parse_args()
 
     py = [sys.executable, '-B']
@@ -79,24 +77,25 @@ def main():
             profiles_cmd.append('--fail-on-stale')
 
     steps = (
-        ('L0 宪法一致性', [*py, 'maintenance/constitution/build.py', '--check']),
-        ('L1 流程与场景库', [*py, 'maintenance/flow/check.py']),
-        ('L2 范式与预算', [*py, 'maintenance/paradigms/check.py']),
-        ('L3 能力条目格式', profiles_cmd),
-        ('L3 能力条目单测', [*py, 'maintenance/profiles/test_check.py']),
-        ('Tooling 全量单测', [*py, '-m', 'unittest', 'discover', '-s', 'tooling', '-p', 'test_*.py']),
-        ('Skill 发布目录零漂移', [*py, 'tooling/export_skill.py', '--lang', 'zh', '--check', 'skills/piton']),
+        ('L0 constitution consistency', [*py, 'maintenance/constitution/build.py', '--check']),
+        ('L1 workflow and scenarios', [*py, 'maintenance/flow/check.py']),
+        ('L2 record guides and budgets', [*py, 'maintenance/paradigms/check.py']),
+        ('L3 technology profile format', profiles_cmd),
+        ('L3 technology profile tests', [*py, 'maintenance/profiles/test_check.py']),
+        ('Tooling and localization tests', [*py, '-m', 'unittest', 'discover', '-s', 'tooling', '-p', 'test_*.py']),
+        ('English Skill matches source', [*py, 'tooling/export_skill.py', '--lang', 'en', '--check', 'skills/piton']),
+        ('Chinese Skill matches source', [*py, 'tooling/export_skill.py', '--lang', 'zh', '--check', 'skills/piton-zh']),
     )
 
     ok = True
     version_error = check_versions(args.tag)
     if version_error:
-        print(f'失败｜版本号一致性：{version_error}')
+        print(f'FAIL | Version consistency: {version_error}')
         ok = False
     else:
         version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
-        suffix = f'（与标签 {args.tag} 一致）' if args.tag else ''
-        print(f'通过｜版本号一致性（v{version}{suffix}）')
+        suffix = f', matches tag {args.tag}' if args.tag else ''
+        print(f'PASS | Version consistency (v{version}{suffix})')
 
     for title, command in steps:
         if not run_step(title, command):
@@ -104,10 +103,10 @@ def main():
 
     leftovers = find_bytecode()
     if leftovers:
-        print(f'失败｜字节码残留：{", ".join(leftovers)}')
+        print(f'FAIL | Python bytecode remains: {", ".join(leftovers)}')
         ok = False
     else:
-        print('通过｜无 __pycache__ 或 .pyc 残留')
+        print('PASS | No __pycache__ directories or .pyc files')
 
     return 0 if ok else 1
 

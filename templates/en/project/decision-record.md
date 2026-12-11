@@ -1,0 +1,10 @@
+Decision = <TODO: selected option and rationale>
+Scale = <TODO: initial scale in users, data, or features>
+Maintenance cost = <TODO: deployment, upkeep, and future change costs>
+User skills = <TODO: maintenance the user can handle independently>
+Do nothing or use existing tools = <TODO: alternative and its cost>
+Important decision = Yes
+Real problem and supporting evidence = <TODO: problem and verifiable evidence>
+Expected effect = <TODO: observable improvement>
+Verification method = <TODO: verification steps and evidence>
+Disproof condition = <TODO: result that would warrant reconsidering the decision>

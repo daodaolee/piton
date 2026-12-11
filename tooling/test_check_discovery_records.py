@@ -513,14 +513,15 @@ class DiscoveryTests(unittest.TestCase):
         self.assertNotIn('通过｜C3', output)
 
     def test_cli_discovers_only_locale_and_prefers_chinese_in_either_directory(self):
-        self.put('piton/locales/en.json', json.dumps({
-            'lang': 'en', 'field': {'product_experience': 'Product experience'},
+        self.put('piton/.piton-manifest.json', '{"lang": "zh"}')
+        self.put('piton/locales/custom.json', json.dumps({
+            'lang': 'custom', 'field': {'product_experience': 'Product experience'},
         }))
         self.put(PROJECT, EXPERIENCE.replace('产品经验', 'Product experience'))
         self.put('piton/conversation.md', '用户描述了现有流程。\n')
         code, output = self.run_cli()
         self.assertEqual(code, 0, output)
-        self.assertIn('en.json 缺少', output)
+        self.assertIn('custom.json 缺少', output)
         self.assertIn('通过｜F17', output)
 
         self.put('locales/zh.json', '{"lang": "zh"}')
@@ -544,6 +545,10 @@ class DiscoveryTests(unittest.TestCase):
             path, locale = record_io.load_locale(self.root, None)
             self.assertEqual(path, self.root / 'kit/locales/zh.json')
             self.assertEqual(locale['field']['decision'], '决定')
+            (self.root / 'kit/locales/zh.json').unlink()
+            path, locale = record_io.load_locale(self.root, None)
+            self.assertEqual(path, english)
+            self.assertEqual(locale['field']['decision'], 'Decision')
 
     def test_cli_reports_missing_and_unreadable_input(self):
         code, output = self.run_cli()

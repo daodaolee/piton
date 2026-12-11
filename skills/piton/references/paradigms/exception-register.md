@@ -1,54 +1,30 @@
-# 例外登记
-记录每项获准的规则例外，便于核对范围和到期日。
+# Exceptions
 
-## 何时写
+Record a human-approved MUST violation under M5 and track it through expiry or resolution.
 
-各档发生获准的 MUST 例外时，写入任务记录的例外登记栏（[F9、F10](../flow/record.md)、[F12](../flow/gates.md)、[M1、M2、M5、M6](../constitution/constitution.md)）。
+## Required fields
 
-## 必填栏目
+**Rule**, **Reason**, **Scope**, **Due date**, **Approver**, **Reply link**, and **Status** are required. Link the original [confirmation reply](confirmation-request-and-response.md) using [record links](task-record.md#record-links). Use Active, Handled, or Deferred. Deferred requires **New due date** later than the original and **Extension approver**. Keep the original approval and link the extension reply.
 
-| 栏目 | 要求 | 来源规则 |
-| --- | --- | --- |
-| 哪条规则 | 写具体规则编号。 | M5 |
-| 为什么 | 写原因及对应的实际情况。 | M5 |
-| 影响范围 | 写批准覆盖的对象或条件。 | M5 |
-| 到期日 | 写可核对的日期。 | M5 |
-| 谁批准 | 写作出明确答复的人。 | M5 |
-| 答复链接 | 沿用[确认请求与答复](confirmation-request-and-response.md)的答复链接，保留批准该例外的原答复。链接用[记录链接写法](task-record.md#记录链接)。 | F10、F12 |
-| 状态 | 取值：有效、已处理、已延期。 | M5 |
-| 新到期日 | 状态为已延期时写，须晚于原到期日。 | M5 |
-| 延期批准人 | 状态为已延期时写，作出延期答复的人。 | M5 |
-
-条目以「- 」起头，其余栏目缩进另起一行，写作「栏目 = 值」。「哪条规则」在条目里没有时，脚本读所在文件依据段的值。
-
-## 最小示例
+## Minimal example
 
 ```text
-小林同意首版暂时保留超过 300 行的 reminder.py，真实发送上线前拆分。
-
-例外登记
-- 为什么 = 首版把读表、判断和生成提醒放在一个文件，共 380 行。拆分要改测试的导入方式，先保证首版可验证。
-  影响范围 = reminder.py 的文件长度检查。
-  到期日 = 2026-11-15
-  谁批准 = 小林
-  答复链接 = [批准临时例外的答复](<记录位置>)
-  状态 = 有效
-
-依据
-哪条规则 = C6
-登记与答复按 M5、F9、F10、F12
+Exceptions
+- Rule = C6
+  Reason = reminder.py exceeds the 300-line limit. The scheduling and rendering split follows the first release.
+  Scope = reminder.py
+  Due date = 2026-11-15
+  Approver = Lin (owner)
+  Reply link = [Approval](evidence/exception.md)
+  Status = Active
 ```
 
-## 检查
+## Checks
 
-- F9 [脚本] 从任务记录读例外登记栏。
-- F10 [脚本] 按任务记录核对当前状态、总览与补记字段。[评审] 核对登记是否与批准答复相符。
-- F12 [脚本] 涉及确认关口时，沿[确认记录](confirmation-request-and-response.md)读关口、等待项、来源类型及答复链接。[评审] 核对答复是否来自人及所涉实施的先后。
-- C6 [脚本] 长度、嵌套、重复检查以适用的落地配置为准；相关例外可查规则号及批准范围。[评审] 核对命名与职责。
-- M5 [脚本] 读规则编号、原因、影响范围、到期日、批准人和状态；状态仍为有效而已过到期日时报警。[评审] 核对批准人和延期批准人是否为人。
+Scripts warn on active overdue entries and block incomplete deferrals. Review verifies that a human gave each approval and that it covers the violation. Enter a specific rule ID and deadline.
 
-## 常见错误
+## Common mistakes
 
-- 只记「允许超限」，漏写规则编号和获批范围。（场景 13）
-- 用「有空再补」代替到期日。（场景 14）
-- 答复链接指向尚未获批的草稿。（场景 15）
+- Record permission to exceed a limit without its rule ID and approved scope. (Scenario 13)
+- Replace the deadline with “when we have time.” (Scenario 14)
+- Link an unapproved draft as the reply. (Scenario 15)
