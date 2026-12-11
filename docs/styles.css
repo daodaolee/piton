@@ -168,6 +168,12 @@ a {
   color: inherit;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
+  touch-action: manipulation;
+}
+
+button,
+label {
+  touch-action: manipulation;
 }
 
 button {
@@ -326,8 +332,8 @@ pre,
 .opening-plate {
   position: relative;
   border-bottom: 1px solid var(--hairline);
-  padding-top: clamp(2.25rem, 4.5vw, 3.75rem);
-  padding-bottom: clamp(2.5rem, 5vw, 4.25rem);
+  padding-top: clamp(1.65rem, 3.2vw, 2.75rem);
+  padding-bottom: clamp(2.25rem, 4.5vw, 3.75rem);
   overflow: hidden;
 }
 
@@ -504,48 +510,302 @@ html[lang="zh-CN"] .hero-title {
   color: var(--slate-muted);
 }
 
-/* Right Field: Unboxed Oversized Forged Piton Inked Directly on Limestone */
+/* Right Field: Interactive Forged Piton Drafting Specimen (Resolution-Independent SVG) */
 
 .opening-art {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.85rem;
-}
-
-/* True RGBA transparent cutout (solid metallic piton body, transparent exterior & eye holes) */
-.piton-emblem {
-  display: block;
-  width: min(100%, 350px);
-  height: auto;
-}
-
-.plate-marginalia {
   width: 100%;
-  max-width: 460px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.55rem 1.5rem;
-  padding-top: 0.95rem;
+}
+
+.specimen-stage {
+  width: 100%;
+  max-width: 470px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.piton-specimen {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.draft-micro {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  fill: var(--slate-muted);
+}
+
+.specimen-stage[data-anchor-state="unanchored"] #specimen-load-tag {
+  fill: var(--oxide-deep);
+}
+
+.specimen-part {
+  cursor: pointer;
+}
+
+.specimen-part:focus-visible,
+.callout-node:focus-visible,
+.geo-band:focus-visible {
+  outline: 2px solid var(--oxide);
+  outline-offset: 3px;
+}
+
+.specimen-part .part-glow {
+  opacity: 0;
+  transition: opacity 200ms ease;
+  pointer-events: none;
+}
+
+.specimen-part:hover .part-glow,
+.specimen-part:focus-visible .part-glow,
+.specimen-stage[data-active-part="l0"] .specimen-part[data-part="l0"] .part-glow,
+.specimen-stage[data-active-part="l1"] .specimen-part[data-part="l1"] .part-glow,
+.specimen-stage[data-active-part="l2"] .specimen-part[data-part="l2"] .part-glow,
+.specimen-stage[data-active-part="l3"] .specimen-part[data-part="l3"] .part-glow {
+  opacity: 1;
+}
+
+/* Tactile Screwgate Lock Indicator & Belay Rope Tension */
+
+.gate-status-ring {
+  stroke: #237A4B;
+  opacity: 0.72;
+  transition: stroke 220ms ease, stroke-dasharray 220ms ease, opacity 220ms ease;
+}
+
+.gate-status-dot {
+  fill: #237A4B;
+  transition: fill 220ms ease, opacity 220ms ease;
+}
+
+.specimen-stage[data-active-part="l2"] .gate-status-ring {
+  opacity: 1;
+}
+
+.specimen-stage[data-anchor-state="unanchored"] .gate-status-ring {
+  stroke: var(--oxide);
+  stroke-dasharray: 4 3;
+  opacity: 1;
+}
+
+.specimen-stage[data-anchor-state="unanchored"] .gate-status-dot {
+  fill: var(--oxide);
+}
+
+.specimen-rope {
+  stroke: var(--oxide);
+  transition: d 320ms var(--ease-anchor), stroke 220ms ease;
+}
+
+.specimen-rope-core {
+  stroke: #FBECE6;
+  transition: d 320ms var(--ease-anchor), opacity 220ms ease;
+}
+
+.rope-slip-ghost {
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.tension-arrow {
+  transition: transform 320ms var(--ease-anchor), opacity 200ms ease;
+}
+
+.specimen-stage[data-anchor-state="unanchored"] .specimen-rope {
+  stroke: #6F7785;
+}
+
+.specimen-stage[data-anchor-state="unanchored"] .specimen-rope-core {
+  opacity: 0.35;
+}
+
+.specimen-stage[data-anchor-state="unanchored"] .rope-slip-ghost {
+  opacity: 0.9;
+}
+
+.specimen-stage[data-anchor-state="unanchored"] .tension-arrow {
+  opacity: 0;
+}
+
+/* Hairline Callout Leaders */
+
+.callout-node {
+  cursor: pointer;
+}
+
+.callout-node .leader-line {
+  stroke: #ADB5C2;
+  stroke-width: 1.1;
+  transition: stroke 180ms ease;
+}
+
+.callout-node .leader-dot {
+  fill: var(--chalk-ground);
+  stroke: #6D7684;
+  stroke-width: 1.5;
+  transition: fill 180ms ease, stroke 180ms ease;
+}
+
+.callout-node .leader-pill {
+  fill: var(--sheet-white);
+  stroke: var(--hairline-strong);
+  stroke-width: 1.1;
+  transition: fill 180ms ease, stroke 180ms ease;
+}
+
+.callout-node .leader-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--iron-ink);
+  transition: fill 180ms ease;
+}
+
+.callout-node:hover .leader-line,
+.callout-node:focus-visible .leader-line,
+.specimen-stage[data-active-part="l0"] .callout-node[data-part-trigger="l0"] .leader-line,
+.specimen-stage[data-active-part="l1"] .callout-node[data-part-trigger="l1"] .leader-line,
+.specimen-stage[data-active-part="l2"] .callout-node[data-part-trigger="l2"] .leader-line,
+.specimen-stage[data-active-part="l3"] .callout-node[data-part-trigger="l3"] .leader-line {
+  stroke: var(--oxide);
+}
+
+.callout-node:hover .leader-dot,
+.specimen-stage[data-active-part="l0"] .callout-node[data-part-trigger="l0"] .leader-dot,
+.specimen-stage[data-active-part="l1"] .callout-node[data-part-trigger="l1"] .leader-dot,
+.specimen-stage[data-active-part="l2"] .callout-node[data-part-trigger="l2"] .leader-dot,
+.specimen-stage[data-active-part="l3"] .callout-node[data-part-trigger="l3"] .leader-dot {
+  fill: var(--oxide);
+  stroke: var(--oxide);
+}
+
+.specimen-stage[data-active-part="l0"] .callout-node[data-part-trigger="l0"] .leader-pill,
+.specimen-stage[data-active-part="l1"] .callout-node[data-part-trigger="l1"] .leader-pill,
+.specimen-stage[data-active-part="l2"] .callout-node[data-part-trigger="l2"] .leader-pill,
+.specimen-stage[data-active-part="l3"] .callout-node[data-part-trigger="l3"] .leader-pill {
+  fill: var(--oxide);
+  stroke: var(--oxide);
+}
+
+.specimen-stage[data-active-part="l0"] .callout-node[data-part-trigger="l0"] .leader-label,
+.specimen-stage[data-active-part="l1"] .callout-node[data-part-trigger="l1"] .leader-label,
+.specimen-stage[data-active-part="l2"] .callout-node[data-part-trigger="l2"] .leader-label,
+.specimen-stage[data-active-part="l3"] .callout-node[data-part-trigger="l3"] .leader-label {
+  fill: var(--sheet-white);
+}
+
+.specimen-wordmark {
+  font-family: var(--font-mono);
+  font-size: 40px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  fill: var(--iron-ink);
+}
+
+/* Open Hairline Console Below Specimen (Zero Boxed Card) */
+
+.specimen-console {
+  padding-top: 0.85rem;
   border-top: 1px solid var(--hairline-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.specimen-console-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.specimen-part-tabs {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.part-tab {
   font-family: var(--font-mono);
   font-size: 0.76rem;
-}
-
-.marginalia-item {
-  display: flex;
-  align-items: baseline;
-  gap: 0.55rem;
-}
-
-.marginalia-key {
-  color: var(--oxide-deep);
   font-weight: 500;
-  min-width: 1.5rem;
+  padding: 0.28rem 0.62rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--granite-ink);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
-.marginalia-val {
+.part-tab:hover {
+  border-color: var(--iron-ink);
+  color: var(--iron-ink);
+}
+
+.part-tab[aria-selected="true"] {
+  background: var(--iron-ink);
+  border-color: var(--iron-ink);
+  color: var(--sheet-white);
+}
+
+.load-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
+  background: var(--sheet-white);
+  color: var(--iron-ink);
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.load-toggle-btn:hover {
+  border-color: var(--oxide);
+}
+
+.load-toggle-btn[aria-pressed="true"] {
+  background: var(--oxide-tint);
+  border-color: var(--oxide);
+  color: var(--oxide-deep);
+}
+
+.load-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #237A4B;
+  transition: background-color 180ms ease;
+}
+
+.load-toggle-btn[aria-pressed="true"] .load-led {
+  background: var(--oxide);
+}
+
+.specimen-readout {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
   color: var(--granite-ink);
+  min-height: 2.6em;
+}
+
+.specimen-readout strong {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--oxide-deep);
+  margin-right: 0.35rem;
 }
 
 /* Plate 2: Full-Width Stepped Alpine Pitch Wall & Belay Router */
@@ -1108,6 +1368,68 @@ html[lang="zh-CN"] .section-title {
   top: 5.5rem;
 }
 
+/* Synchronized Geological Strata Cross-Section */
+
+.strata-cross-section {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin-top: 1.75rem;
+}
+
+.geo-band {
+  cursor: pointer;
+}
+
+.geo-fill {
+  fill: var(--sheet-white);
+  stroke: var(--hairline-strong);
+  stroke-width: 1.25;
+  transition: fill 200ms ease, stroke 200ms ease;
+}
+
+.geo-band:hover .geo-fill,
+.geo-band:focus-visible .geo-fill {
+  fill: #FAFBFD;
+  stroke: var(--iron-ink);
+}
+
+.geo-band.is-active .geo-fill {
+  fill: var(--oxide-tint);
+  stroke: var(--oxide);
+  stroke-width: 1.6;
+}
+
+.geo-code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  fill: var(--slate-muted);
+  transition: fill 180ms ease;
+}
+
+.geo-band.is-active .geo-code {
+  fill: var(--oxide-deep);
+}
+
+.geo-label {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--iron-ink);
+}
+
+.geo-meta {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: #4F5866;
+}
+
+.geo-band.is-active .geo-meta {
+  fill: var(--oxide-deep);
+}
+
 .strata-ledger {
   border-top: 1px solid var(--iron-ink);
   padding-top: 0.25rem;
@@ -1416,27 +1738,19 @@ html[lang="zh-CN"] .section-title {
 
   .opening-art {
     order: -1;
-    flex-direction: row;
     align-items: center;
-    justify-content: flex-start;
-    gap: 1.5rem;
   }
 
-  .piton-emblem {
-    width: 148px;
-    flex-shrink: 0;
-  }
-
-  .plate-marginalia {
-    border-top: 0;
-    border-left: 1px solid var(--hairline-strong);
-    padding-top: 0;
-    padding-left: 1.25rem;
-    grid-template-columns: 1fr;
+  .specimen-stage {
+    max-width: 420px;
   }
 
   .strata-intro {
     position: static;
+  }
+
+  .strata-cross-section {
+    max-width: 420px;
   }
 
   .case-timeline {
@@ -1461,22 +1775,65 @@ html[lang="zh-CN"] .section-title {
 }
 
 @media (max-width: 720px) {
+  .header-inner {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
   .nav-links {
+    order: 3;
+    flex: 1 0 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid var(--hairline);
+    font-size: 0.8rem;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  .nav-links::-webkit-scrollbar {
     display: none;
   }
 
   .opening-art {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.65rem;
+    align-items: center;
   }
 
-  .piton-emblem {
-    width: 112px;
+  .specimen-stage {
+    max-width: 240px;
   }
 
-  .plate-marginalia {
+  .draft-micro {
     display: none;
+  }
+
+  .specimen-console {
+    gap: 0.45rem;
+    padding-top: 0.65rem;
+  }
+
+  .specimen-console-top {
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+  }
+
+  .part-tab {
+    padding: 0.22rem 0.45rem;
+    font-size: 0.72rem;
+  }
+
+  .load-toggle-btn {
+    padding: 0.24rem 0.55rem;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  .specimen-readout {
+    font-size: 0.8rem;
+    min-height: 0;
   }
 
   .starter-tabs {
@@ -1533,7 +1890,9 @@ html[lang="zh-CN"] .section-title {
   }
 
   .rope-segment,
-  .anchor-base {
+  .anchor-base,
+  .carabiner-gate-arm,
+  .specimen-rope {
     transition: stroke 150ms ease, fill 150ms ease;
   }
 }

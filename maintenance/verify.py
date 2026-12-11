@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SEMVER_RE = re.compile(r'^\d+\.\d+\.\d+$')
 SKILL_VERSION_RE = re.compile(r'^\s*version:\s*"([^"]+)"\s*$', re.M)
+LANDING_VERSION_RE = re.compile(r'\bv(\d+\.\d+\.\d+)\b')
 
 
 def check_versions(expected_tag=None):
@@ -27,6 +28,12 @@ def check_versions(expected_tag=None):
         match = SKILL_VERSION_RE.search(skill_md.read_text(encoding='utf-8'))
         if not match or match.group(1) != version:
             return f'{skill_md.relative_to(ROOT)} must set metadata.version to {version}'
+
+    landing_html = ROOT / 'docs' / 'index.html'
+    if landing_html.is_file():
+        found_versions = set(LANDING_VERSION_RE.findall(landing_html.read_text(encoding='utf-8')))
+        if found_versions != {version}:
+            return f'docs/index.html version markers {sorted(found_versions)} must match VERSION={version}'
 
     if expected_tag:
         normalized = expected_tag[1:] if expected_tag.startswith('v') else expected_tag

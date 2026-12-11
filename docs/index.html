@@ -8,6 +8,9 @@
   <meta property="og:title" content="piton: Workflow & Agent Skill for Shipping Software with AI" />
   <meta property="og:description" content="Scale process to risk. Confirm before coding where a fall hurts, verify offline with standard-library Python checkers." />
   <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#F1F2F4" />
+  <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="icon" type="image/png" href="assets/favicon.png" media="(prefers-color-scheme: light)" />
   <link rel="icon" type="image/png" href="assets/favicon-dark.png" media="(prefers-color-scheme: dark)" />
@@ -18,7 +21,7 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-link" href="#top" aria-label="piton home">
+      <a class="brand-link" href="#top" aria-label="piton home" translate="no">
         <span class="brand-wordmark">piton</span>
         <span class="brand-version">v0.3.0</span>
       </a>
@@ -97,12 +100,114 @@
         </div>
 
         <div class="opening-art">
-          <img class="piton-emblem" src="assets/piton-logo.png" alt="Hand-drawn forged iron climbing piton driven into limestone with a clipped carabiner" width="400" height="440" />
-          <div class="plate-marginalia" aria-label="Repository layer coordinates">
-            <div class="marginalia-item"><span class="marginalia-key">L0</span><span class="marginalia-val">M1–M6 · C1–C13</span></div>
-            <div class="marginalia-item"><span class="marginalia-key">L1</span><span class="marginalia-val">F1–F22</span></div>
-            <div class="marginalia-item"><span class="marginalia-key">L2</span><span class="marginalia-val" data-i18n="coordL2">18 field guides</span></div>
-            <div class="marginalia-item"><span class="marginalia-key">L3</span><span class="marginalia-val" data-i18n="coordL3">4 stdlib checks</span></div>
+          <div class="specimen-stage" id="specimen-stage" data-anchor-state="locked" data-active-part="l1">
+            <svg class="piton-specimen" viewBox="0 0 460 396" role="img" aria-label="Interactive technical engraving combining Piton's hand-drawn climbing piton illustration with layer callouts and tensioned belay rope">
+              <!-- Minimalist Swiss Drafting Registration Frame (open on limestone ground) -->
+              <g class="draft-guides" aria-hidden="true">
+                <path d="M 10 14 H 26 M 18 6 V 22" stroke="#C2C8D2" stroke-width="1" />
+                <path d="M 434 14 H 450 M 442 6 V 22" stroke="#C2C8D2" stroke-width="1" />
+                <path d="M 10 374 H 26 M 18 366 V 382" stroke="#C2C8D2" stroke-width="1" />
+                <path d="M 434 374 H 450 M 442 366 V 382" stroke="#C2C8D2" stroke-width="1" />
+                <!-- Fine elevation calibration axes centered on the hand-drawn piton eye -->
+                <line x1="40" y1="72" x2="424" y2="72" stroke="#CFD5DF" stroke-width="1" stroke-dasharray="3 5" />
+                <line x1="281" y1="24" x2="281" y2="314" stroke="#D7DCE4" stroke-width="1" stroke-dasharray="3 6" />
+                <circle cx="281" cy="72" r="56" fill="none" stroke="#D3D8E1" stroke-width="0.9" stroke-dasharray="2 5" />
+                <!-- Subtle right-hand scale ticks -->
+                <path d="M 436 52 H 442 M 438 72 H 442 M 436 92 H 442 M 438 112 H 442 M 436 132 H 442 M 438 152 H 442 M 436 172 H 442 M 438 192 H 442 M 436 212 H 442 M 438 232 H 442 M 436 252 H 442" stroke="#C2C8D2" stroke-width="1" />
+                <text x="34" y="18" class="draft-micro" translate="no">FIG. 01 · BELAY PLATE</text>
+                <text x="424" y="18" text-anchor="end" class="draft-micro" id="specimen-load-tag">18 kN · LOCKED</text>
+              </g>
+
+              <!-- Interactive Belay Rope passing cleanly out of the real hand-drawn carabiner basket -->
+              <g class="specimen-rope-group">
+                <path class="rope-slip-ghost" d="M 318 161 C 352 194, 378 242, 404 294" fill="none" stroke="#BD3E19" stroke-width="1.25" stroke-dasharray="4 4" />
+                <path id="specimen-rope" class="specimen-rope" d="M 318 161 Q 374 184, 434 202" fill="none" stroke-width="3.2" stroke-linecap="round" />
+                <path id="specimen-rope-core" class="specimen-rope-core" d="M 318 161 Q 374 184, 434 202" fill="none" stroke-width="1.1" stroke-dasharray="6 5" stroke-linecap="round" />
+                <g id="specimen-tension-arrow" class="tension-arrow" transform="translate(422, 198) rotate(17)">
+                  <path d="M -8 -4.5 L 2 0 L -8 4.5" fill="none" stroke="#BD3E19" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
+              </g>
+
+              <!-- Exact Vector-Traced Original Hand-Drawn Piton Emblem Only (wordmark split out as crisp vector type) -->
+              <image href="assets/piton-logo.svg" x="80" y="16" width="300" height="294" preserveAspectRatio="xMidYMid meet" />
+
+              <!-- Precision Interactive Hit Targets & Subtle Focus Halos Aligned to Hand-Drawn Anatomy -->
+              <g class="specimen-hotspots">
+                <!-- L1: Hand-drawn Eye Ring -->
+                <g class="specimen-part" data-part="l1" role="button" tabindex="0" aria-label="L1 Piton eye ring and risk workflow">
+                  <circle cx="281" cy="72" r="40" fill="transparent" />
+                  <circle class="part-glow" cx="281" cy="72" r="41" fill="none" stroke="#BD3E19" stroke-width="2" stroke-dasharray="5 3" />
+                </g>
+                <!-- L2: Hand-drawn Locking Carabiner Screwgate -->
+                <g class="specimen-part" data-part="l2" role="button" tabindex="0" aria-label="L2 Locking carabiner and confirmation gates">
+                  <ellipse cx="314" cy="128" rx="22" ry="38" transform="rotate(-18 314 128)" fill="transparent" />
+                  <!-- Tactile gate lock / open status ring right on the real screwgate -->
+                  <circle class="gate-status-ring" cx="323" cy="121" r="9.5" fill="none" stroke-width="2" />
+                  <circle class="gate-status-dot" cx="323" cy="121" r="3" />
+                </g>
+                <!-- L0: Hand-drawn Forged Steel Blade Spine -->
+                <g class="specimen-part" data-part="l0" role="button" tabindex="0" aria-label="L0 Forged piton spine and constitution">
+                  <polygon points="244,104 268,116 206,256 184,250" fill="transparent" />
+                  <line class="part-glow" x1="242" y1="114" x2="188" y2="246" stroke="#BD3E19" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="5 4" />
+                </g>
+                <!-- L3: Hand-drawn Fractured Limestone Anchor -->
+                <g class="specimen-part" data-part="l3" role="button" tabindex="0" aria-label="L3 Limestone anchor and offline checks">
+                  <rect x="130" y="206" width="210" height="62" fill="transparent" />
+                  <path class="part-glow" d="M 156 266 L 204 252 L 246 238 L 288 232 L 324 242" fill="none" stroke="#BD3E19" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 4" />
+                </g>
+              </g>
+
+              <!-- Hairline Survey Callout Leaders Pointing to Exact Hand-Drawn Landmarks -->
+              <g class="callout-leaders">
+                <g class="callout-node" data-part-trigger="l1" role="button" tabindex="0" aria-label="Inspect L1 workflow layer">
+                  <polyline points="241,62 162,62 106,62" fill="none" class="leader-line" />
+                  <circle cx="241" cy="62" r="3.5" class="leader-dot" />
+                  <rect x="64" y="50" width="42" height="24" rx="4" class="leader-pill" />
+                  <text x="85" y="66" text-anchor="middle" class="leader-label" translate="no">L1</text>
+                </g>
+
+                <g class="callout-node" data-part-trigger="l2" role="button" tabindex="0" aria-label="Inspect L2 record guides layer">
+                  <polyline points="333,121 364,106 386,106" fill="none" class="leader-line" />
+                  <circle cx="333" cy="121" r="3.5" class="leader-dot" />
+                  <rect x="386" y="94" width="42" height="24" rx="4" class="leader-pill" />
+                  <text x="407" y="110" text-anchor="middle" class="leader-label" translate="no">L2</text>
+                </g>
+
+                <g class="callout-node" data-part-trigger="l0" role="button" tabindex="0" aria-label="Inspect L0 constitution layer">
+                  <polyline points="218,166 150,158 106,158" fill="none" class="leader-line" />
+                  <circle cx="218" cy="166" r="3.5" class="leader-dot" />
+                  <rect x="64" y="146" width="42" height="24" rx="4" class="leader-pill" />
+                  <text x="85" y="162" text-anchor="middle" class="leader-label" translate="no">L0</text>
+                </g>
+
+                <g class="callout-node" data-part-trigger="l3" role="button" tabindex="0" aria-label="Inspect L3 offline checks layer">
+                  <polyline points="282,235 352,250 386,250" fill="none" class="leader-line" />
+                  <circle cx="282" cy="235" r="3.5" class="leader-dot" />
+                  <rect x="386" y="238" width="42" height="24" rx="4" class="leader-pill" />
+                  <text x="407" y="254" text-anchor="middle" class="leader-label" translate="no">L3</text>
+                </g>
+              </g>
+
+              <!-- Crisp Native Vector Wordmark (split cleanly from illustration, zero raster artifacts) -->
+              <text x="230" y="362" text-anchor="middle" class="specimen-wordmark" translate="no">piton</text>
+            </svg>
+
+            <!-- Tactile Drafting Plate Instrument Readout & Anchor Load Toggle -->
+            <div class="specimen-console">
+              <div class="specimen-console-top">
+                <div class="specimen-part-tabs" role="tablist" aria-label="Piton layer anatomy">
+                  <button type="button" class="part-tab" role="tab" data-part-btn="l0" aria-selected="false" translate="no">L0</button>
+                  <button type="button" class="part-tab" role="tab" data-part-btn="l1" aria-selected="true" translate="no">L1</button>
+                  <button type="button" class="part-tab" role="tab" data-part-btn="l2" aria-selected="false" translate="no">L2</button>
+                  <button type="button" class="part-tab" role="tab" data-part-btn="l3" aria-selected="false" translate="no">L3</button>
+                </div>
+                <button type="button" class="load-toggle-btn" id="anchor-load-btn" aria-pressed="false">
+                  <span class="load-led" aria-hidden="true"></span>
+                  <span id="anchor-load-label">Test unanchored</span>
+                </button>
+              </div>
+              <p class="specimen-readout" id="specimen-readout" aria-live="polite"></p>
+            </div>
           </div>
         </div>
       </div>
@@ -326,6 +431,44 @@
             <p class="section-lead" data-i18n="strataLead">
               An agent never dumps the entire rulebook into context. It reads the short constitution first, then pulls only the workflow page, record guide, and technology profile required for the current stage.
             </p>
+
+            <!-- Interactive Geological Strata Cross-Section (synchronized with right ledger) -->
+            <svg class="strata-cross-section" id="strata-cross-section" viewBox="0 0 360 226" role="img" aria-label="Geological cross-section showing layers L3 through L0 anchored by a vertical piton shaft">
+              <!-- L3 Surface Tooling -->
+              <g class="geo-band" data-geo-stratum="3" role="button" tabindex="0">
+                <path class="geo-fill" d="M 16 20 L 118 15 L 236 22 L 344 16 L 344 62 L 236 68 L 118 61 L 16 66 Z" />
+                <text x="28" y="46" class="geo-code">L3</text>
+                <text x="64" y="46" class="geo-label" data-geo-label="3">Tooling &amp; Profiles</text>
+                <text x="332" y="46" text-anchor="end" class="geo-meta">4 checks</text>
+              </g>
+              <!-- L2 Record Guides -->
+              <g class="geo-band" data-geo-stratum="2" role="button" tabindex="0">
+                <path class="geo-fill" d="M 16 66 L 118 61 L 236 68 L 344 62 L 344 110 L 236 116 L 118 109 L 16 114 Z" />
+                <text x="28" y="94" class="geo-code">L2</text>
+                <text x="64" y="94" class="geo-label" data-geo-label="2">Record Guides</text>
+                <text x="332" y="94" text-anchor="end" class="geo-meta">18 guides</text>
+              </g>
+              <!-- L1 Workflow Fault-Line -->
+              <g class="geo-band" data-geo-stratum="1" role="button" tabindex="0">
+                <path class="geo-fill" d="M 16 114 L 118 109 L 236 116 L 344 110 L 344 158 L 236 164 L 118 157 L 16 162 Z" />
+                <text x="28" y="142" class="geo-code">L1</text>
+                <text x="64" y="142" class="geo-label" data-geo-label="1">Workflow</text>
+                <text x="332" y="142" text-anchor="end" class="geo-meta">F1–F22</text>
+              </g>
+              <!-- L0 Bedrock Constitution -->
+              <g class="geo-band is-active" data-geo-stratum="0" role="button" tabindex="0">
+                <path class="geo-fill" d="M 16 162 L 118 157 L 236 164 L 344 158 L 344 210 L 16 210 Z" />
+                <text x="28" y="191" class="geo-code">L0</text>
+                <text x="64" y="191" class="geo-label" data-geo-label="0">Constitution</text>
+                <text x="332" y="191" text-anchor="end" class="geo-meta">M1–C13</text>
+              </g>
+              <!-- Forged vertical piton spine pinning all four strata to L0 bedrock -->
+              <g class="geo-spine" aria-hidden="true">
+                <line x1="242" y1="8" x2="242" y2="196" stroke="#15171C" stroke-width="1.75" stroke-dasharray="3 3" opacity="0.34" />
+                <circle cx="242" cy="10" r="5" fill="#F1F2F4" stroke="#BD3E19" stroke-width="2" />
+                <polygon points="238,188 246,188 242,202" fill="#BD3E19" />
+              </g>
+            </svg>
           </div>
 
           <div class="strata-ledger" id="strata-ledger">
@@ -339,7 +482,7 @@
                 <span class="stratum-summary" data-i18n="l0Summary">M1–M6 and C1–C13: burden of proof, traceability, honest failure reporting, and human-only amendments.</span>
               </button>
               <div id="stratum-panel-0" class="stratum-panel">
-                <p class="stratum-detail-text" data-i18n="l0Detail">116 lines backed by 131 maintenance scenarios. Defines check markers ([Script], [Review], [Human]), exception tracking (M5), and reversibility boundaries (C8). AI can propose edits; only humans amend L0.</p>
+                <p class="stratum-detail-text" data-i18n="l0Detail">Short constitution (114 lines in EN, 116 in ZH) backed by 131 maintenance scenarios. Defines check markers ([Script], [Review], [Human]), exception tracking (M5), and reversibility boundaries (C8). AI can propose edits; only humans amend L0.</p>
                 <a class="stratum-link" data-repo-link="constitution" href="https://github.com/daodaolee/piton/blob/main/en/constitution/constitution.md" target="_blank" rel="noopener noreferrer">en/constitution/constitution.md →</a>
               </div>
             </div>
@@ -416,7 +559,7 @@
             </li>
             <li class="case-step">
               <span class="case-stage">F15 · F16</span>
-              <h4 class="case-step-title" data-i18n="case3Title">Fresh review catches bug</h4>
+              <h4 class="case-step-title" data-i18n="case3Title">Fresh review catches the bug</h4>
               <p class="case-step-body" data-i18n="case3Body">An independent reviewer with zero implementation context finds that whitespace-only email cells aren't skipped. Fixed and re-verified.</p>
             </li>
             <li class="case-step">
@@ -447,11 +590,11 @@
 
           <div class="closing-actions">
             <div class="copy-strip">
-              <code class="copy-strip-code" id="closing-skill-cmd">npx skills add daodaolee/piton --skill piton</code>
+              <code class="copy-strip-code" id="closing-skill-cmd" translate="no">npx skills add daodaolee/piton --skill piton</code>
               <button type="button" class="btn-quiet" data-copy-target="closing-skill-cmd" data-i18n="copyBtn">Copy</button>
             </div>
             <div class="copy-strip">
-              <code class="copy-strip-code" id="closing-install-cmd">python3 -B tooling/install.py --lang en /path/to/project</code>
+              <code class="copy-strip-code" id="closing-install-cmd" translate="no">python3 -B tooling/install.py --lang en /path/to/project</code>
               <button type="button" class="btn-quiet" data-copy-target="closing-install-cmd" data-i18n="copyBtn">Copy</button>
             </div>
           </div>

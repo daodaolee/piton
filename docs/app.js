@@ -16,6 +16,21 @@
       heroMeta: 'Python stdlib only · EN & 简体中文 · MIT License',
       coordL2: '18 field guides',
       coordL3: '4 stdlib checks',
+      specimen: {
+        loadLockedTag: '18 kN · LOCKED',
+        loadSlipTag: 'SLIP · F12 FAIL',
+        btnTestSlip: 'Test unanchored',
+        btnLockGate: 'Lock gate',
+        slipReadoutKey: 'UNANCHORED',
+        slipReadoutText: 'Gate open, no human confirmation link on file — the rope slips under load and offline checker exits 1 (F12).',
+        parts: {
+          l0: { key: 'L0 · FORGED SPINE', text: 'Short constitution (114 lines EN / 116 ZH). Burden of proof and human-only amendments.' },
+          l1: { key: 'L1 · OXIDE EYE RING', text: 'Risk-scaled workflow (F1–F22): 0 stops for small edits, 1–3 gates where a fall hurts.' },
+          l2: { key: 'L2 · LOCKING GATE', text: '18 minimal record guides with exact required fields and traceable human reply links.' },
+          l3: { key: 'L3 · ROCK ANCHOR', text: '4 offline Python stdlib checkers and safe hash-tracked installer. Zero pip or Node deps.' },
+        },
+        geoLabels: ['Constitution', 'Workflow', 'Record Guides', 'Tooling & Profiles'],
+      },
       routerTitle: 'Scale the anchors to the fall.',
       routerLead: 'Toggle the real risk signals of a task or pick a preset to inspect which Piton tier applies, where the AI must stop for your approval, and which offline check guards delivery.',
       presetSmall: 'Fix a sidebar icon',
@@ -44,7 +59,7 @@
       strataLead: 'An agent never dumps the entire rulebook into context. It reads the short constitution first, then pulls only the workflow page, record guide, and technology profile required for the current stage.',
       l0Name: 'Constitution',
       l0Summary: 'M1–M6 and C1–C13: burden of proof, traceability, honest failure reporting, and human-only amendments.',
-      l0Detail: '116 lines backed by 131 maintenance scenarios. Defines check markers ([Script], [Review], [Human]), exception tracking (M5), and reversibility boundaries (C8). AI can propose edits; only humans amend L0.',
+      l0Detail: 'Short constitution (114 lines in EN, 116 in ZH) backed by 131 maintenance scenarios. Defines check markers ([Script], [Review], [Human]), exception tracking (M5), and reversibility boundaries (C8). AI can propose edits; only humans amend L0.',
       l1Name: 'Workflow',
       l1Summary: 'Five concise pages (F1–F22) covering risk triage, confirmation gates, independent review, discovery, and existing-project intake.',
       l1Detail: 'Backed by 103 scenarios. Includes F22 (inspect an existing repo’s goals and requirements before coding), F15/F16 (fresh-context independent review with concrete counterexamples), and F5/F6 (emergency hotfix recovery plus 24h backfill).',
@@ -61,7 +76,7 @@
       case1Body: 'AI adapts questions to non-technical experience and turns “late clients” into evidence: 4 of 6 closed shoots overdue past 7 days.',
       case2Title: 'Confirmed scope',
       case2Body: 'Human locks the first version: email reminder one day before due date, explicit exclusions, and verifiable empty-email failure scenarios.',
-      case3Title: 'Fresh review catches bug',
+      case3Title: 'Fresh review catches the bug',
       case3Body: 'An independent reviewer with zero implementation context finds that whitespace-only email cells aren’t skipped. Fixed and re-verified.',
       case4Title: 'Calm hotfix recovery',
       case4Body: 'Manual script rerun sends duplicate reminders to 3 clients. Piton pauses sending first, logs recovery, and tracks the 24-hour backfill.',
@@ -275,6 +290,21 @@
       heroMeta: '纯 Python 标准库 · 英文与简体中文双版 · MIT 许可',
       coordL2: '18 页记录范式',
       coordL3: '4 个离线检查脚本',
+      specimen: {
+        loadLockedTag: '18 kN · 已锁定',
+        loadSlipTag: '脱手 · F12 拦截',
+        btnTestSlip: '模拟未打钉',
+        btnLockGate: '锁紧保护点',
+        slipReadoutKey: '未打保护点',
+        slipReadoutText: '快挂未锁、缺少人工确认答复链接——受载时主绳直接滑脱，离线检查脚本以退出码 1 拦截（F12）。',
+        parts: {
+          l0: { key: 'L0 · 锻钢脊骨', text: '116 行宪法（M1–M6、C1–C13）：举证责任、失败不遮掩，且仅由人修订。' },
+          l1: { key: 'L1 · 铁锈钉眼', text: '按风险定档（F1–F22）：小改动 0 次打断，新功能与新项目在关键处打钉确认。' },
+          l2: { key: 'L2 · 螺旋锁门', text: '18 页极简记录范式，明确必填字段与可追溯的人工答复链接。' },
+          l3: { key: 'L3 · 岩缝锚固', text: '4 个纯 Python 标准库离线检查脚本与哈希安全安装器，零第三方依赖。' },
+        },
+        geoLabels: ['宪法（道）', '流程（法）', '范式（术）', '落地（器）'],
+      },
       routerTitle: '按坠落风险，只在必要处打钉。',
       routerLead: '勾选当前任务的真实风险信号，或直接点一个典型场景，立刻看到 Piton 判定的档位、AI 必须停下来问你的关口位置，以及对应的离线检查命令。',
       presetSmall: '改侧边栏图标',
@@ -533,11 +563,28 @@
     { x1: 790, y1: 120, x2: 1020, y2: 100 },
   ];
 
+  function detectInitialLang() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const q = (params.get('lang') || '').toLowerCase();
+      if (q === 'zh' || q === 'zh-cn') return 'zh';
+      if (q === 'en') return 'en';
+      const langs = navigator.languages || [navigator.language || 'en'];
+      if (langs.some((l) => /^zh\b/i.test(l))) return 'zh';
+    } catch {
+      // Fallback to English in restricted environments
+    }
+    return 'en';
+  }
+
   const state = {
-    lang: 'en',
+    lang: detectInitialLang(),
     starter: 'prompt',
     signals: { ...PRESETS.feature },
     proof: 'pass',
+    specimenPart: 'l1',
+    anchorLocked: true,
+    activeStratum: 0,
   };
 
   function computeTier(signals) {
@@ -733,6 +780,60 @@
     });
   }
 
+  function renderSpecimen() {
+    const spec = I18N[state.lang].specimen;
+    const stage = document.getElementById('specimen-stage');
+    if (!stage) return;
+
+    stage.dataset.activePart = state.specimenPart;
+    stage.dataset.anchorState = state.anchorLocked ? 'locked' : 'unanchored';
+
+    const loadTag = document.getElementById('specimen-load-tag');
+    if (loadTag) loadTag.textContent = state.anchorLocked ? spec.loadLockedTag : spec.loadSlipTag;
+
+    const ropeD = state.anchorLocked
+      ? 'M 318 161 Q 374 184, 434 202'
+      : 'M 318 161 Q 352 222, 396 286';
+    const rope = document.getElementById('specimen-rope');
+    const ropeCore = document.getElementById('specimen-rope-core');
+    if (rope) rope.setAttribute('d', ropeD);
+    if (ropeCore) ropeCore.setAttribute('d', ropeD);
+
+    const loadBtn = document.getElementById('anchor-load-btn');
+    const loadLbl = document.getElementById('anchor-load-label');
+    if (loadBtn) loadBtn.setAttribute('aria-pressed', String(!state.anchorLocked));
+    if (loadLbl) loadLbl.textContent = state.anchorLocked ? spec.btnTestSlip : spec.btnLockGate;
+
+    document.querySelectorAll('[data-part-btn]').forEach((btn) => {
+      btn.setAttribute('aria-selected', String(btn.dataset.partBtn === state.specimenPart));
+    });
+
+    const readout = document.getElementById('specimen-readout');
+    if (readout) {
+      readout.replaceChildren();
+      const strong = document.createElement('strong');
+      if (state.anchorLocked) {
+        const part = spec.parts[state.specimenPart];
+        strong.textContent = part.key;
+        readout.append(strong, document.createTextNode(part.text));
+      } else {
+        strong.textContent = spec.slipReadoutKey;
+        readout.append(strong, document.createTextNode(spec.slipReadoutText));
+      }
+    }
+  }
+
+  function renderStrataGeo() {
+    const labels = I18N[state.lang].specimen.geoLabels;
+    document.querySelectorAll('[data-geo-label]').forEach((el) => {
+      const idx = Number(el.dataset.geoLabel);
+      if (labels[idx]) el.textContent = labels[idx];
+    });
+    document.querySelectorAll('[data-geo-stratum]').forEach((band) => {
+      band.classList.toggle('is-active', Number(band.dataset.geoStratum) === state.activeStratum);
+    });
+  }
+
   async function copyText(text, button, labelEl, defaultText) {
     try {
       await navigator.clipboard.writeText(text);
@@ -760,6 +861,13 @@
     document.querySelectorAll('.lang-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.lang = btn.dataset.lang;
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('lang', state.lang);
+          window.history.replaceState(null, '', url.toString());
+        } catch {
+          // Ignore history restriction on file://
+        }
         renderAll();
       });
     });
@@ -805,6 +913,60 @@
         const panel = document.getElementById(trigger.getAttribute('aria-controls'));
         trigger.setAttribute('aria-expanded', String(!expanded));
         if (panel) panel.hidden = expanded;
+        if (!expanded) {
+          state.activeStratum = Number(trigger.dataset.stratum);
+          renderStrataGeo();
+        }
+      });
+    });
+
+    const selectPart = (part) => {
+      state.specimenPart = part;
+      state.anchorLocked = true;
+      renderSpecimen();
+    };
+
+    document.querySelectorAll('[data-part-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => selectPart(btn.dataset.partBtn));
+    });
+
+    document.querySelectorAll('[data-part], [data-part-trigger]').forEach((el) => {
+      const part = el.dataset.part || el.dataset.partTrigger;
+      el.addEventListener('click', () => selectPart(part));
+      el.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          selectPart(part);
+        }
+      });
+    });
+
+    const loadBtn = document.getElementById('anchor-load-btn');
+    if (loadBtn) {
+      loadBtn.addEventListener('click', () => {
+        state.anchorLocked = !state.anchorLocked;
+        renderSpecimen();
+      });
+    }
+
+    document.querySelectorAll('[data-geo-stratum]').forEach((band) => {
+      const activateStratum = () => {
+        const idx = Number(band.dataset.geoStratum);
+        state.activeStratum = idx;
+        document.querySelectorAll('.stratum-trigger').forEach((trigger) => {
+          const match = Number(trigger.dataset.stratum) === idx;
+          trigger.setAttribute('aria-expanded', String(match));
+          const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+          if (panel) panel.hidden = !match;
+        });
+        renderStrataGeo();
+      };
+      band.addEventListener('click', activateStratum);
+      band.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          activateStratum();
+        }
       });
     });
 
@@ -822,6 +984,8 @@
     renderStarter();
     renderRouter();
     renderProof();
+    renderSpecimen();
+    renderStrataGeo();
   }
 
   bindEvents();
