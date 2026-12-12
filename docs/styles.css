@@ -373,12 +373,13 @@ pre,
 
 .opening-copy {
   position: relative;
+  min-width: 0;
 }
 
 .hero-title {
   margin: 0 0 1.15rem;
   font-family: var(--font-display);
-  font-size: clamp(2.85rem, 5.4vw, 4.75rem);
+  font-size: clamp(2.65rem, 5.4vw, 4.75rem);
   font-weight: 700;
   line-height: 1.01;
   letter-spacing: -0.032em;
@@ -387,7 +388,7 @@ pre,
 }
 
 html[lang="zh-CN"] .hero-title {
-  font-size: clamp(2.45rem, 4.6vw, 4.05rem);
+  font-size: clamp(2.05rem, 4.6vw, 4.05rem);
   line-height: 1.16;
   letter-spacing: -0.02em;
 }
@@ -534,6 +535,7 @@ html[lang="zh-CN"] .hero-title {
   flex-direction: column;
   align-items: center;
   width: 100%;
+  min-width: 0;
 }
 
 .specimen-stage {
@@ -590,7 +592,7 @@ html[lang="zh-CN"] .hero-title {
 
 .specimen-labels {
   fill: var(--granite-ink);
-  font: 500 13px var(--font-mono);
+  font: 600 12px var(--font-sans);
   dominant-baseline: central;
 }
 
@@ -637,9 +639,10 @@ html[lang="zh-CN"] .hero-title {
   border-radius: 3px;
   background: transparent;
   color: var(--granite-ink);
-  font: 500 0.75rem var(--font-mono);
-  padding: 0.25rem 0.6rem;
+  font: 500 0.78rem var(--font-sans);
+  padding: 0.25rem 0.62rem;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .specimen-console button:hover {
@@ -652,9 +655,13 @@ html[lang="zh-CN"] .hero-title {
   color: var(--sheet-white);
 }
 
+.specimen-part-tabs {
+  gap: 0.15rem;
+}
+
 .specimen-part-tabs button {
-  min-width: 37px;
-  padding-inline: 0.35rem;
+  min-width: 44px;
+  padding-inline: 0.48rem;
 }
 
 .specimen-part-tabs button[aria-pressed="true"] {
@@ -676,14 +683,23 @@ html[lang="zh-CN"] .hero-title {
 }
 
 .specimen-readout strong {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 500;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
   color: var(--oxide-deep);
-  margin-right: 0.35rem;
+  margin-right: 0.4rem;
 }
 
-/* Plate 2: Full-Width Stepped Alpine Pitch Wall & Belay Router */
+/* Plate 2: Real Human Story First (Clean White Sheet) */
+
+.case-band {
+  background: var(--sheet-white);
+  padding-top: clamp(4rem, 7.5vw, 6.25rem);
+  padding-bottom: clamp(4.25rem, 8vw, 6.5rem);
+  border-bottom: 1px solid var(--hairline);
+}
+
+/* Plate 3: Full-Width Stepped Alpine Pitch Wall & Belay Router */
 
 .router-band {
   padding-top: clamp(4rem, 7.5vw, 6.25rem);
@@ -800,13 +816,13 @@ html[lang="zh-CN"] .section-title {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.28rem 0.78rem;
+  padding: 0.28rem 0.82rem;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(226, 91, 48, 0.55);
   background: rgba(226, 91, 48, 0.16);
   color: #F6A488;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
   font-weight: 500;
 }
 
@@ -820,9 +836,9 @@ html[lang="zh-CN"] .section-title {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.76rem;
-  letter-spacing: 0.06em;
-  color: #B4BCC9;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #C2C9D6;
 }
 
 .exposure-dot {
@@ -1405,7 +1421,6 @@ html[lang="zh-CN"] .section-title {
   grid-template-columns: minmax(260px, 0.72fr) minmax(0, 1.28fr);
   gap: clamp(2rem, 5vw, 4.5rem);
   align-items: start;
-  margin-bottom: clamp(4.5rem, 8vw, 6.5rem);
 }
 
 .strata-intro {
@@ -1573,8 +1588,12 @@ html[lang="zh-CN"] .section-title {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 1.25rem;
+  gap: 1.25rem 2rem;
   margin-bottom: 2.25rem;
+}
+
+.case-header > div {
+  max-width: 58ch;
 }
 
 .case-title {
@@ -1619,7 +1638,7 @@ html[lang="zh-CN"] .section-title {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--chalk-ground);
+  background: var(--sheet-white);
   border: 2px solid var(--oxide);
 }
 

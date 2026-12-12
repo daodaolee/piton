@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>piton: Let AI climb fast. Never let go of the rope.</title>
-  <meta name="description" content="A risk-scaled workflow and Agent Skill for shipping software with AI. Agree on scope and acceptance before coding, and verify delivery offline with Python's standard library." />
-  <meta property="og:title" content="piton: Workflow & Agent Skill for Shipping Software with AI" />
-  <meta property="og:description" content="Scale process to risk. Confirm before coding where a fall hurts, verify offline with standard-library Python checkers." />
+  <meta name="description" content="Plain-language guardrails for building software with AI: turn rough ideas into clear scope, skip ceremony on tiny edits, pause before big changes, and check work before shipping." />
+  <meta property="og:title" content="piton: Let AI climb fast. Never let go of the rope." />
+  <meta property="og:description" content="Skip ceremony on tiny edits, pause to confirm before big changes, and automatically verify AI work before you ship." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#F1F2F4" />
   <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -27,10 +27,10 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary">
-        <a href="#router" data-i18n="navRouter">Risk router</a>
-        <a href="#proof" data-i18n="navProof">Offline checks</a>
-        <a href="#strata" data-i18n="navStrata">Four layers</a>
-        <a href="#case-study" data-i18n="navCase">Case study</a>
+        <a href="#case-study" data-i18n="navCase">Real story</a>
+        <a href="#router" data-i18n="navRouter">How it adapts</a>
+        <a href="#proof" data-i18n="navProof">Auto-check</a>
+        <a href="#strata" data-i18n="navStrata">Under the hood</a>
       </nav>
 
       <div class="header-actions">
@@ -63,14 +63,14 @@
             Let AI climb fast.<br /><span class="hero-accent">Never let go</span> of the rope.
           </h1>
           <p class="hero-lead" data-i18n="heroLead">
-            Piton is a four-layer workflow and Agent Skill for shipping software with AI. It scales ceremony to actual risk, turning raw ideas into confirmed specs, testable scenarios, and offline-checked delivery without slowing down small edits.
+            Plain-language guardrails for building software with AI: turn a rough idea into clear scope, skip ceremony on tiny edits, pause before big changes, and check the work before you ship.
           </p>
 
           <div class="starter-plate" aria-label="Quick start">
             <div class="starter-tabs" role="tablist" aria-label="Install or invoke mode">
               <button type="button" class="starter-tab" role="tab" id="tab-prompt" aria-controls="starter-panel" aria-selected="true" data-starter="prompt" data-i18n="tabPrompt">Tell your AI</button>
-              <button type="button" class="starter-tab" role="tab" id="tab-skill" aria-controls="starter-panel" aria-selected="false" data-starter="skill" data-i18n="tabSkill">Agent Skill</button>
-              <button type="button" class="starter-tab" role="tab" id="tab-cli" aria-controls="starter-panel" aria-selected="false" data-starter="cli" data-i18n="tabCli">Project CLI</button>
+              <button type="button" class="starter-tab" role="tab" id="tab-skill" aria-controls="starter-panel" aria-selected="false" data-starter="skill" data-i18n="tabSkill">Add to your AI</button>
+              <button type="button" class="starter-tab" role="tab" id="tab-cli" aria-controls="starter-panel" aria-selected="false" data-starter="cli" data-i18n="tabCli">Add to a repo</button>
             </div>
             <div id="starter-panel" role="tabpanel" aria-labelledby="tab-prompt">
               <p class="starter-caption" id="starter-caption"></p>
@@ -89,22 +89,22 @@
           </div>
 
           <div class="opening-meta">
-            <a class="jump-link" href="#router">
-              <span data-i18n="heroJump">Test the Belay Router</span>
+            <a class="jump-link" href="#case-study">
+              <span data-i18n="heroJump">See a real example</span>
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M8 3.25V12.75M8 12.75L4.25 9M8 12.75L11.75 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </a>
-            <span class="opening-meta-note" data-i18n="heroMeta">Python stdlib only · EN &amp; 简体中文 · MIT License</span>
+            <span class="opening-meta-note" data-i18n="heroMeta">Zero dependencies · EN &amp; 简体中文 · MIT License</span>
           </div>
         </div>
 
         <div class="opening-art">
           <div class="specimen-stage" id="specimen-stage">
-            <svg class="piton-specimen" viewBox="0 0 460 396" role="img" aria-label="Anatomy of a hand-drawn piton in four parts">
+            <svg class="piton-specimen" viewBox="0 0 460 396" role="img" aria-label="Hand-drawn piton in four interactive parts">
               <g class="draft-guides" aria-hidden="true">
                 <path d="M10 8h16m-8 -6v12 M434 8h16m-8 -6v12 M10 374h16m-8 -8v16 M434 374h16m-8 -8v16" />
-                <text x="34" y="11" class="draft-micro" translate="no">FIG. 01 · ANATOMY</text>
+                <text x="34" y="11" class="draft-micro" id="specimen-title-tag">PITON · 4 PARTS</text>
                 <text x="424" y="11" text-anchor="end" class="draft-micro" id="specimen-status-tag">ASSEMBLED · 4 PARTS</text>
               </g>
               <g class="explosion-axes" aria-hidden="true" opacity="0">
@@ -135,11 +135,11 @@
                   <path class="part-hit" fill-rule="evenodd" d="M193 82C192 66 203 58 217 59S239 73 243 85L257 124Q267 152 246 156 225 160 215 135ZM207 83 225 131Q233 151 243 142L235 118 223 93Q220 76 215 75T207 83Z" />
                 </g>
               </g>
-              <g class="specimen-labels" aria-hidden="true" translate="no" opacity="0">
-                <text data-callout="l0" text-anchor="end">L0</text>
-                <text data-callout="l1">L1</text>
-                <text data-callout="l2">L2</text>
-                <text data-callout="l3" text-anchor="end">L3</text>
+              <g class="specimen-labels" aria-hidden="true" opacity="0">
+                <text data-callout="l0" text-anchor="end">Rules</text>
+                <text data-callout="l1">Pace</text>
+                <text data-callout="l2">Notes</text>
+                <text data-callout="l3" text-anchor="end">Check</text>
               </g>
               <text x="230" y="377" text-anchor="middle" class="specimen-wordmark" translate="no">piton</text>
             </svg>
@@ -150,38 +150,78 @@
                   <button type="button" data-specimen-view="assembled" aria-pressed="true">Assembled</button>
                   <button type="button" data-specimen-view="exploded" aria-pressed="false">Exploded</button>
                 </div>
-                <div class="specimen-part-tabs" role="group" aria-label="Isolate a part">
-                  <button type="button" data-specimen-view="l0" aria-pressed="false" translate="no">L0</button>
-                  <button type="button" data-specimen-view="l1" aria-pressed="false" translate="no">L1</button>
-                  <button type="button" data-specimen-view="l2" aria-pressed="false" translate="no">L2</button>
-                  <button type="button" data-specimen-view="l3" aria-pressed="false" translate="no">L3</button>
+                <div class="specimen-part-tabs" role="group" aria-label="Inspect a part">
+                  <button type="button" data-specimen-view="l0" aria-pressed="false">Rules</button>
+                  <button type="button" data-specimen-view="l1" aria-pressed="false">Pace</button>
+                  <button type="button" data-specimen-view="l2" aria-pressed="false">Notes</button>
+                  <button type="button" data-specimen-view="l3" aria-pressed="false">Check</button>
                 </div>
               </div>
-              <p class="specimen-readout" id="specimen-readout" aria-live="polite"><strong>ASSEMBLED</strong> Four layers form one workflow.</p>
+              <p class="specimen-readout" id="specimen-readout" aria-live="polite"><strong>Assembled</strong> Four habits working together so AI moves fast without going off track.</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Plate 2: Full-Width Stepped Alpine Pitch Wall & Belay Router -->
-    <section id="router" class="router-band" aria-labelledby="router-heading">
+    <!-- Plate 2: Real Human Story First (What Piton Actually Does) -->
+    <section id="case-study" class="case-band" aria-labelledby="case-heading">
       <div class="container">
-    <!-- Plate 2: Canvas-Design Alpine Elevation Belay Wall & Linked Risk Workbench -->
+        <div class="case-header">
+          <div>
+            <h2 id="case-heading" class="section-title" data-i18n="caseTitle">What does it actually do? Follow one real project.</h2>
+            <p class="section-lead" data-i18n="caseLead">
+              Lin is a freelance photographer who does not write code. She started with one sentence: “Automatically remind clients with unpaid balances.” Here is how Piton guided her from idea to launch and version two.
+            </p>
+          </div>
+          <a class="stratum-link" data-repo-link="demo" href="https://github.com/daodaolee/piton/blob/main/en/demo/balance-reminder.md" target="_blank" rel="noopener noreferrer" data-i18n="caseLink">Read full story →</a>
+        </div>
+
+        <ol class="case-timeline">
+          <li class="case-step">
+            <span class="case-stage" data-i18n="case1Stage">01 · Clarify the idea</span>
+            <h3 class="case-step-title" data-i18n="case1Title">Plain questions, no jargon</h3>
+            <p class="case-step-body" data-i18n="case1Body">AI asks a few everyday questions instead of throwing tech terms at her, turning a vague headache into clear facts: 4 of her last 6 shoots were paid over a week late.</p>
+          </li>
+          <li class="case-step">
+            <span class="case-stage" data-i18n="case2Stage">02 · Agree before coding</span>
+            <h3 class="case-step-title" data-i18n="case2Title">Lock what version one does</h3>
+            <p class="case-step-body" data-i18n="case2Body">Before writing code, Lin confirms the exact boundary: send an email reminder one day before the due date, skip blank email cells, and leave everything else out of v1.</p>
+          </li>
+          <li class="case-step">
+            <span class="case-stage" data-i18n="case3Stage">03 · Second AI checks</span>
+            <h3 class="case-step-title" data-i18n="case3Title">A fresh AI catches a hidden bug</h3>
+            <p class="case-step-body" data-i18n="case3Body">A separate AI that didn’t write the code tests edge cases and spots that a cell containing only spaces would crash sending. Fixed and re-checked before launch.</p>
+          </li>
+          <li class="case-step">
+            <span class="case-stage" data-i18n="case4Stage">04 · Calm recovery</span>
+            <h3 class="case-step-title" data-i18n="case4Title">Fix accidents first, log after</h3>
+            <p class="case-step-body" data-i18n="case4Body">Running the script twice sends duplicate reminders to 3 clients. Piton pauses sending immediately to stop the damage, then records what happened and follows up within 24 hours.</p>
+          </li>
+          <li class="case-step">
+            <span class="case-stage" data-i18n="case5Stage">05 · Version two</span>
+            <h3 class="case-step-title" data-i18n="case5Title">New requests never sneak in</h3>
+            <p class="case-step-body" data-i18n="case5Body">Midway through adding installment reminders, Lin asks to CC herself too. Piton notes the extra request and pauses to confirm before changing the rest of the project.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Plate 3: Canvas-Design Alpine Elevation Belay Wall & Linked Everyday Workbench -->
     <section id="router" class="router-band" aria-labelledby="router-heading">
       <div class="container">
         <div class="split-head">
           <div class="split-head-copy">
-            <h2 id="router-heading" class="section-title" data-i18n="routerTitle">Scale the anchors to the fall.</h2>
+            <h2 id="router-heading" class="section-title" data-i18n="routerTitle">Hands-off for small tweaks. Pause before big moves.</h2>
             <p class="section-lead" data-i18n="routerLead">
-              Pick a realistic task or toggle its risk signals below. Watch the cliff exposure, hammered piton stops, saved records, and offline checks adapt in lockstep.
+              Pick a task or flip the everyday switches below. Watch when Piton stays out of your way, when it asks you first, and what it checks before you ship.
             </p>
           </div>
           <div class="preset-strip" role="group" aria-label="Task presets">
-            <button type="button" class="preset-btn" data-preset="small" aria-pressed="false" data-i18n="presetSmall">Fix a sidebar icon</button>
-            <button type="button" class="preset-btn" data-preset="feature" aria-pressed="true" data-i18n="presetFeature">Add invoice reminders</button>
-            <button type="button" class="preset-btn" data-preset="hotfix" aria-pressed="false" data-i18n="presetHotfix">Live duplicate-email outage</button>
-            <button type="button" class="preset-btn" data-preset="project" aria-pressed="false" data-i18n="presetProject">Start a new product</button>
+            <button type="button" class="preset-btn" data-preset="small" aria-pressed="false" data-i18n="presetSmall">Tweak a button icon</button>
+            <button type="button" class="preset-btn" data-preset="feature" aria-pressed="true" data-i18n="presetFeature">Add balance reminders</button>
+            <button type="button" class="preset-btn" data-preset="hotfix" aria-pressed="false" data-i18n="presetHotfix">Duplicate emails live</button>
+            <button type="button" class="preset-btn" data-preset="project" aria-pressed="false" data-i18n="presetProject">Build a new app</button>
           </div>
         </div>
 
@@ -191,11 +231,11 @@
             <div class="belay-wall-head">
               <div class="belay-tier-cluster">
                 <h3 class="route-tier-name" id="route-tier-name">New feature</h3>
-                <span class="route-stop-badge" id="route-stop-badge">1 human stop + fresh review</span>
+                <span class="route-stop-badge" id="route-stop-badge">Ask once first · second AI checks</span>
               </div>
               <div class="belay-exposure-readout">
                 <span class="exposure-dot" aria-hidden="true"></span>
-                <span class="mono" id="route-exposure-tag">EXPOSURE · 60M PITCH</span>
+                <span id="route-exposure-tag">Medium risk · Confirm &amp; review</span>
               </div>
             </div>
 
@@ -262,8 +302,8 @@
                     <circle cx="0" cy="-28" r="7" fill="#15181F" stroke="#E25B30" stroke-width="2.6" />
                     <circle cx="0" cy="-28" r="2.2" fill="#F4A58A" />
                   </g>
-                  <text class="pitch-node-label" y="-62" text-anchor="middle" data-node-label="0">Assess</text>
-                  <text class="pitch-node-sub" y="-44" text-anchor="middle" data-node-sub="0">Scope &amp; risk</text>
+                  <text class="pitch-node-label" y="-66" text-anchor="middle" data-node-label="0">Assess</text>
+                  <text class="pitch-node-sub" y="-48" text-anchor="middle" data-node-sub="0">Scope &amp; risk</text>
                 </g>
 
                 <g class="pitch-node" data-node="1" transform="translate(360, 212)">
@@ -275,8 +315,8 @@
                     <circle cx="0" cy="-28" r="7" fill="#15181F" stroke="#E25B30" stroke-width="2.6" />
                     <circle cx="0" cy="-28" r="2.2" fill="#F4A58A" />
                   </g>
-                  <text class="pitch-node-label" y="-62" text-anchor="middle" data-node-label="1">Confirm</text>
-                  <text class="pitch-node-sub" y="-44" text-anchor="middle" data-node-sub="1">Spec + scenarios</text>
+                  <text class="pitch-node-label" y="-66" text-anchor="middle" data-node-label="1">Confirm</text>
+                  <text class="pitch-node-sub" y="-48" text-anchor="middle" data-node-sub="1">Spec + scenarios</text>
                 </g>
 
                 <g class="pitch-node" data-node="2" transform="translate(580, 182)">
@@ -288,8 +328,8 @@
                     <circle cx="0" cy="-28" r="7" fill="#15181F" stroke="#E25B30" stroke-width="2.6" />
                     <circle cx="0" cy="-28" r="2.2" fill="#F4A58A" />
                   </g>
-                  <text class="pitch-node-label" y="-62" text-anchor="middle" data-node-label="2">Build</text>
-                  <text class="pitch-node-sub" y="-44" text-anchor="middle" data-node-sub="2">Small loops</text>
+                  <text class="pitch-node-label" y="-66" text-anchor="middle" data-node-label="2">Build</text>
+                  <text class="pitch-node-sub" y="-48" text-anchor="middle" data-node-sub="2">Small loops</text>
                 </g>
 
                 <g class="pitch-node" data-node="3" transform="translate(800, 154)">
@@ -301,8 +341,8 @@
                     <circle cx="0" cy="-28" r="7" fill="#15181F" stroke="#E25B30" stroke-width="2.6" />
                     <circle cx="0" cy="-28" r="2.2" fill="#F4A58A" />
                   </g>
-                  <text class="pitch-node-label" y="-62" text-anchor="middle" data-node-label="3">Review</text>
-                  <text class="pitch-node-sub" y="-44" text-anchor="middle" data-node-sub="3">Fresh context</text>
+                  <text class="pitch-node-label" y="-66" text-anchor="middle" data-node-label="3">Review</text>
+                  <text class="pitch-node-sub" y="-48" text-anchor="middle" data-node-sub="3">Fresh context</text>
                 </g>
 
                 <g class="pitch-node" data-node="4" transform="translate(1020, 132)">
@@ -314,8 +354,8 @@
                     <circle cx="0" cy="-28" r="7" fill="#15181F" stroke="#E25B30" stroke-width="2.6" />
                     <circle cx="0" cy="-28" r="2.2" fill="#F4A58A" />
                   </g>
-                  <text class="pitch-node-label" y="-62" text-anchor="middle" data-node-label="4">Deliver</text>
-                  <text class="pitch-node-sub" y="-44" text-anchor="middle" data-node-sub="4">Offline check</text>
+                  <text class="pitch-node-label" y="-66" text-anchor="middle" data-node-label="4">Deliver</text>
+                  <text class="pitch-node-sub" y="-48" text-anchor="middle" data-node-sub="4">Offline check</text>
                 </g>
               </svg>
             </div>
@@ -326,19 +366,19 @@
             </div>
           </div>
 
-          <!-- Lower Seamless Split: Tactile Risk Switches <-> Linked Execution Ledger -->
+          <!-- Lower Seamless Split: Everyday Switches <-> What Piton Does -->
           <div class="router-details">
             <div class="signals-col">
               <h3 class="subcolumn-head">
-                <span data-i18n="signalsTitle">Risk signals</span>
-                <span class="subcolumn-ref" data-i18n="signalsRef">Toggle to test</span>
+                <span data-i18n="signalsTitle">What kind of change is this?</span>
+                <span class="subcolumn-ref" data-i18n="signalsRef">Flip to test</span>
               </h3>
               <div class="signal-list">
                 <label class="signal-option" data-signal-wrap="greenfield">
                   <input type="checkbox" class="sr-only" id="sig-greenfield" data-signal="greenfield" />
                   <span class="signal-copy">
-                    <span class="signal-title" data-i18n="sigGreenfieldTitle">New standalone product or system</span>
-                    <span class="signal-desc" data-i18n="sigGreenfieldDesc">No established architecture, boundaries, or PRD yet.</span>
+                    <span class="signal-title" data-i18n="sigGreenfieldTitle">Starting a brand-new app or tool from scratch</span>
+                    <span class="signal-desc" data-i18n="sigGreenfieldDesc">You have an idea, not a finished plan or working codebase yet.</span>
                   </span>
                   <span class="signal-switch" aria-hidden="true"><span class="signal-thumb"></span></span>
                 </label>
@@ -346,8 +386,8 @@
                 <label class="signal-option" data-signal-wrap="outage">
                   <input type="checkbox" class="sr-only" id="sig-outage" data-signal="outage" />
                   <span class="signal-copy">
-                    <span class="signal-title" data-i18n="sigOutageTitle">Live production failure + marked urgent</span>
-                    <span class="signal-desc" data-i18n="sigOutageDesc">Service is broken right now and recovery comes first.</span>
+                    <span class="signal-title" data-i18n="sigOutageTitle">Something live broke and needs an urgent fix</span>
+                    <span class="signal-desc" data-i18n="sigOutageDesc">Real users are affected right now—stop the damage first.</span>
                   </span>
                   <span class="signal-switch" aria-hidden="true"><span class="signal-thumb"></span></span>
                 </label>
@@ -355,8 +395,8 @@
                 <label class="signal-option" data-signal-wrap="sensitive">
                   <input type="checkbox" class="sr-only" id="sig-sensitive" data-signal="sensitive" />
                   <span class="signal-copy">
-                    <span class="signal-title" data-i18n="sigSensitiveTitle">Touches money, auth, schema, or public contract</span>
-                    <span class="signal-desc" data-i18n="sigSensitiveDesc">High cost of mistake, data loss, or breaking downstream callers.</span>
+                    <span class="signal-title" data-i18n="sigSensitiveTitle">Touches payments, logins, saved data, or user emails</span>
+                    <span class="signal-desc" data-i18n="sigSensitiveDesc">A mistake here costs money, loses data, or is hard to undo.</span>
                   </span>
                   <span class="signal-switch" aria-hidden="true"><span class="signal-thumb"></span></span>
                 </label>
@@ -364,8 +404,8 @@
                 <label class="signal-option" data-signal-wrap="broad">
                   <input type="checkbox" class="sr-only" id="sig-broad" data-signal="broad" />
                   <span class="signal-copy">
-                    <span class="signal-title" data-i18n="sigBroadTitle">Expands capability beyond a single local change</span>
-                    <span class="signal-desc" data-i18n="sigBroadDesc">Needs new acceptance scenarios or affects multiple callers.</span>
+                    <span class="signal-title" data-i18n="sigBroadTitle">Adds a new feature or touches several parts at once</span>
+                    <span class="signal-desc" data-i18n="sigBroadDesc">More than a tiny tweak—needs clear rules on what counts as done.</span>
                   </span>
                   <span class="signal-switch" aria-hidden="true"><span class="signal-thumb"></span></span>
                 </label>
@@ -374,20 +414,20 @@
 
             <div class="ledger-col">
               <h3 class="subcolumn-head">
-                <span data-i18n="blueprintTitle">Execution &amp; gate ledger</span>
+                <span data-i18n="blueprintTitle">What Piton does for you</span>
                 <span class="subcolumn-ref" translate="no">piton/</span>
               </h3>
               <div class="spec-ledger" id="spec-ledger">
                 <div class="spec-row" data-ledger-row="stops">
-                  <h4 class="spec-label" data-i18n="specStops">Human stops</h4>
+                  <h4 class="spec-label" data-i18n="specStops">When it pauses</h4>
                   <ul class="spec-list" id="spec-stops"></ul>
                 </div>
                 <div class="spec-row" data-ledger-row="files">
-                  <h4 class="spec-label" data-i18n="specFiles">Record files</h4>
+                  <h4 class="spec-label" data-i18n="specFiles">What it saves</h4>
                   <ul class="spec-list" id="spec-files"></ul>
                 </div>
                 <div class="spec-row" data-ledger-row="gate">
-                  <h4 class="spec-label" data-i18n="specGate">Offline checker</h4>
+                  <h4 class="spec-label" data-i18n="specGate">Before shipping</h4>
                   <ul class="spec-list" id="spec-gate"></ul>
                 </div>
               </div>
@@ -397,28 +437,28 @@
       </div>
     </section>
 
-    <!-- Plate 3: Obsidian Basalt Gate Proof -->
+    <!-- Plate 4: Obsidian Basalt Auto-Check Proof -->
     <section id="proof" class="basalt-band" aria-labelledby="proof-heading">
       <div class="container">
         <div class="split-head">
           <div class="split-head-copy">
-            <h2 id="proof-heading" class="section-title" data-i18n="proofTitle">Prompts hope. Offline scripts block.</h2>
+            <h2 id="proof-heading" class="section-title" data-i18n="proofTitle">AI loves to say “all done.” Piton checks the receipts.</h2>
             <p class="section-lead" data-i18n="proofLead">
-              When an AI skips a reply link or leaves a review finding unaddressed, prompt rules quietly let it slide. Piton's standard-library Python checkers inspect the actual Markdown records and exit non-zero.
+              If an AI skips your sign-off or claims a bug is fixed without proof, plain chat instructions won’t stop it. Piton runs a built-in script on the actual notes and blocks delivery until the proof is real.
             </p>
           </div>
           <div class="proof-controls" role="tablist" aria-label="Verification scenarios">
             <button type="button" class="proof-btn" role="tab" aria-selected="true" data-proof="pass">
               <span class="proof-dot" aria-hidden="true"></span>
-              <span data-i18n="proofPass">Verified delivery</span>
+              <span data-i18n="proofPass">Ready to ship</span>
             </button>
             <button type="button" class="proof-btn" role="tab" aria-selected="false" data-proof="placeholder">
               <span class="proof-dot is-fail" aria-hidden="true"></span>
-              <span data-i18n="proofPlaceholder">Unfilled reply placeholder</span>
+              <span data-i18n="proofPlaceholder">Skipped your sign-off</span>
             </button>
             <button type="button" class="proof-btn" role="tab" aria-selected="false" data-proof="review">
               <span class="proof-dot is-fail" aria-hidden="true"></span>
-              <span data-i18n="proofReview">Unresolved review finding</span>
+              <span data-i18n="proofReview">Claimed fixed without proof</span>
             </button>
           </div>
         </div>
@@ -427,7 +467,7 @@
           <div class="proof-pane">
             <div class="proof-pane-head">
               <span id="proof-filename">piton/tasks/1/confirmations/1.md</span>
-              <span id="proof-rule-tag">Confirmation &amp; Review</span>
+              <span id="proof-rule-tag">Record written by AI</span>
             </div>
             <div class="record-lines" id="proof-record-lines" role="region" aria-label="Markdown record excerpt"></div>
           </div>
@@ -435,7 +475,7 @@
           <div class="proof-pane">
             <div class="proof-pane-head">
               <span id="proof-checker-name">check_feature_records.py</span>
-              <span class="exit-pill is-pass" id="proof-exit-pill">exit 0</span>
+              <span class="exit-pill is-pass" id="proof-exit-pill">Passed · exit 0</span>
             </div>
             <div class="terminal-output" id="proof-terminal" aria-live="polite"></div>
             <div class="proof-takeaway" id="proof-takeaway"></div>
@@ -444,14 +484,14 @@
       </div>
     </section>
 
-    <!-- Plate 4: Sticky Split Four Strata + Open Expedition Field Log -->
+    <!-- Plate 5: Under the Hood (Why It Stays Fast) -->
     <section id="strata" class="strata-band" aria-labelledby="strata-heading">
       <div class="container">
         <div class="strata-split">
           <div class="strata-intro">
-            <h2 id="strata-heading" class="section-title" data-i18n="strataTitle">Four strata, loaded only when needed.</h2>
+            <h2 id="strata-heading" class="section-title" data-i18n="strataTitle">Under the hood: why it stays thorough without slowing AI down.</h2>
             <p class="section-lead" data-i18n="strataLead">
-              An agent never dumps the entire rulebook into context. It reads the short constitution first, then pulls only the workflow page, record guide, and technology profile required for the current stage.
+              You never have to read a giant manual—and neither does your AI. Piton splits its rules into four small layers and loads only the exact page needed for the step you are on.
             </p>
 
             <!-- Interactive Geological Strata Cross-Section (no tabindex trap; mirrors right accordion buttons) -->
@@ -466,29 +506,29 @@
               <g class="geo-band" data-geo-stratum="3">
                 <path class="geo-fill" d="M 30 20 L 132 15 L 244 22 L 348 16 L 348 62 L 244 68 L 132 61 L 30 66 Z" />
                 <text x="42" y="46" class="geo-code" translate="no">L3</text>
-                <text x="76" y="46" class="geo-label" data-geo-label="3">Tooling &amp; Profiles</text>
-                <text x="336" y="46" text-anchor="end" class="geo-meta" data-geo-meta="3">4 scripts</text>
+                <text x="76" y="46" class="geo-label" data-geo-label="3">Auto-checks &amp; tools</text>
+                <text x="336" y="46" text-anchor="end" class="geo-meta" data-geo-meta="3">4 check scripts</text>
               </g>
               <!-- L2 Record Guides -->
               <g class="geo-band" data-geo-stratum="2">
                 <path class="geo-fill" d="M 30 66 L 132 61 L 244 68 L 348 62 L 348 110 L 244 116 L 132 109 L 30 114 Z" />
                 <text x="42" y="94" class="geo-code" translate="no">L2</text>
-                <text x="76" y="94" class="geo-label" data-geo-label="2">Record Guides</text>
-                <text x="336" y="94" text-anchor="end" class="geo-meta" data-geo-meta="2">18 guides</text>
+                <text x="76" y="94" class="geo-label" data-geo-label="2">Note templates</text>
+                <text x="336" y="94" text-anchor="end" class="geo-meta" data-geo-meta="2">18 templates</text>
               </g>
               <!-- L1 Workflow Fault-Line -->
               <g class="geo-band" data-geo-stratum="1">
                 <path class="geo-fill" d="M 30 114 L 132 109 L 244 116 L 348 110 L 348 158 L 244 164 L 132 157 L 30 162 Z" />
                 <text x="42" y="142" class="geo-code" translate="no">L1</text>
-                <text x="76" y="142" class="geo-label" data-geo-label="1">Workflow</text>
-                <text x="336" y="142" text-anchor="end" class="geo-meta" data-geo-meta="1">4 risk tiers</text>
+                <text x="76" y="142" class="geo-label" data-geo-label="1">Work pace</text>
+                <text x="336" y="142" text-anchor="end" class="geo-meta" data-geo-meta="1">4 task sizes</text>
               </g>
               <!-- L0 Bedrock Constitution -->
               <g class="geo-band is-active" data-geo-stratum="0">
                 <path class="geo-fill" d="M 30 162 L 132 157 L 244 164 L 348 158 L 348 210 L 30 210 Z" />
                 <text x="42" y="191" class="geo-code" translate="no">L0</text>
-                <text x="76" y="191" class="geo-label" data-geo-label="0">Constitution</text>
-                <text x="336" y="191" text-anchor="end" class="geo-meta" data-geo-meta="0">Core charter</text>
+                <text x="76" y="191" class="geo-label" data-geo-label="0">Ground rules</text>
+                <text x="336" y="191" text-anchor="end" class="geo-meta" data-geo-meta="0">Core rules</text>
               </g>
             </svg>
           </div>
@@ -497,14 +537,14 @@
             <div class="stratum-item">
               <button type="button" class="stratum-trigger" aria-expanded="true" aria-controls="stratum-panel-0" data-stratum="0">
                 <span class="stratum-code">L0</span>
-                <span class="stratum-name" data-i18n="l0Name">Constitution</span>
+                <span class="stratum-name" data-i18n="l0Name">Ground rules</span>
                 <span class="stratum-chevron" aria-hidden="true">
                   <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
-                <span class="stratum-summary" data-i18n="l0Summary">Core principles: burden of proof, traceability, honest failure reporting, and human-only amendments.</span>
+                <span class="stratum-summary" data-i18n="l0Summary">The short non-negotiables: show proof, never hide failures, and never rewrite the rules without you.</span>
               </button>
               <div id="stratum-panel-0" class="stratum-panel">
-                <p class="stratum-detail-text" data-i18n="l0Detail">Short constitution (114 lines in EN, 116 in ZH) backed by 131 maintenance scenarios. Defines verification roles (script, review, human), exception tracking, and reversibility boundaries. AI can propose edits; only humans amend L0.</p>
+                <p class="stratum-detail-text" data-i18n="l0Detail">Only 114 lines long (116 in Chinese), backed by 131 real-world test cases. Clearly separates what scripts check, what a second AI checks, and what only you can approve.</p>
                 <a class="stratum-link" data-repo-link="constitution" href="https://github.com/daodaolee/piton/blob/main/en/constitution/constitution.md" target="_blank" rel="noopener noreferrer">en/constitution/constitution.md →</a>
               </div>
             </div>
@@ -512,14 +552,14 @@
             <div class="stratum-item">
               <button type="button" class="stratum-trigger" aria-expanded="false" aria-controls="stratum-panel-1" data-stratum="1">
                 <span class="stratum-code">L1</span>
-                <span class="stratum-name" data-i18n="l1Name">Workflow</span>
+                <span class="stratum-name" data-i18n="l1Name">Work pace</span>
                 <span class="stratum-chevron" aria-hidden="true">
                   <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
-                <span class="stratum-summary" data-i18n="l1Summary">Five concise pages covering risk triage, confirmation gates, independent review, discovery, and existing-project intake.</span>
+                <span class="stratum-summary" data-i18n="l1Summary">Five short playbooks that decide when AI should move fast, pause to ask, or bring in a second AI to check.</span>
               </button>
               <div id="stratum-panel-1" class="stratum-panel" hidden>
-                <p class="stratum-detail-text" data-i18n="l1Detail">Backed by 103 scenarios. Covers inspecting an existing repo's goals before coding, fresh-context independent review with concrete counterexamples, and urgent hotfix recovery plus 24-hour backfill.</p>
+                <p class="stratum-detail-text" data-i18n="l1Detail">Backed by 103 scenarios. Covers understanding an existing codebase before touching it, catching blind spots with a separate reviewer AI, and handling live emergencies calmly.</p>
                 <a class="stratum-link" data-repo-link="flow" href="https://github.com/daodaolee/piton/tree/main/en/flow" target="_blank" rel="noopener noreferrer">en/flow/ →</a>
               </div>
             </div>
@@ -527,14 +567,14 @@
             <div class="stratum-item">
               <button type="button" class="stratum-trigger" aria-expanded="false" aria-controls="stratum-panel-2" data-stratum="2">
                 <span class="stratum-code">L2</span>
-                <span class="stratum-name" data-i18n="l2Name">Record Guides</span>
+                <span class="stratum-name" data-i18n="l2Name">Note templates</span>
                 <span class="stratum-chevron" aria-hidden="true">
                   <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
-                <span class="stratum-summary" data-i18n="l2Summary">Eighteen field guides with exact required fields and minimal examples, leaving zero guesswork on what to write.</span>
+                <span class="stratum-summary" data-i18n="l2Summary">Eighteen bite-sized templates with concrete examples, so AI always writes clear, readable project notes.</span>
               </button>
               <div id="stratum-panel-2" class="stratum-panel" hidden>
-                <p class="stratum-detail-text" data-i18n="l2Detail">Every guide stays strictly length-budgeted and uses the same balance-reminder case study end to end, aligned field-for-field with locales/en.json and locales/zh.json.</p>
+                <p class="stratum-detail-text" data-i18n="l2Detail">Every template is kept short on purpose and follows the same balance-reminder story from start to finish, with matching English and Chinese fields.</p>
                 <a class="stratum-link" data-repo-link="paradigms" href="https://github.com/daodaolee/piton/tree/main/en/paradigms" target="_blank" rel="noopener noreferrer">en/paradigms/ →</a>
               </div>
             </div>
@@ -542,71 +582,30 @@
             <div class="stratum-item">
               <button type="button" class="stratum-trigger" aria-expanded="false" aria-controls="stratum-panel-3" data-stratum="3">
                 <span class="stratum-code">L3</span>
-                <span class="stratum-name" data-i18n="l3Name">Tooling &amp; Profiles</span>
+                <span class="stratum-name" data-i18n="l3Name">Auto-checks &amp; tools</span>
                 <span class="stratum-chevron" aria-hidden="true">
                   <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
-                <span class="stratum-summary" data-i18n="l3Summary">Safe hash-tracked installer, four offline Python checkers, 14 official-source tech profiles, and bilingual Agent Skills.</span>
+                <span class="stratum-summary" data-i18n="l3Summary">One-command installer, four automatic check scripts, and 14 up-to-date guides for popular tools.</span>
               </button>
               <div id="stratum-panel-3" class="stratum-panel" hidden>
-                <p class="stratum-detail-text" data-i18n="l3Detail">Runs anywhere Python 3 exists with zero pip packages and zero Node build. Safe --upgrade preserves local edits and never overwrites status.md or task history.</p>
+                <p class="stratum-detail-text" data-i18n="l3Detail">Runs anywhere Python 3 is installed—no extra packages or build step. Upgrading later refreshes the rules without touching your own notes or task history.</p>
                 <a class="stratum-link" data-repo-link="profiles" href="https://github.com/daodaolee/piton/tree/main/en/profiles" target="_blank" rel="noopener noreferrer">en/profiles/ →</a>
               </div>
             </div>
           </div>
         </div>
-
-        <!-- Open Expedition Field Log -->
-        <div id="case-study" class="case-section">
-          <div class="case-header">
-            <div>
-              <h3 class="case-title" data-i18n="caseTitle">One ascent from idea to phase two: Balance Reminder</h3>
-              <p class="case-lead" data-i18n="caseLead">
-                A freelance photographer who doesn't write code starts with one sentence: “Automatically remind clients with unpaid balances.” Every Piton guide shares this single working timeline.
-              </p>
-            </div>
-            <a class="stratum-link" data-repo-link="demo" href="https://github.com/daodaolee/piton/blob/main/en/demo/balance-reminder.md" target="_blank" rel="noopener noreferrer" data-i18n="caseLink">Read full case study →</a>
-          </div>
-
-          <ol class="case-timeline">
-            <li class="case-step">
-              <span class="case-stage" data-i18n="case1Stage">01 · Discovery</span>
-              <h4 class="case-step-title" data-i18n="case1Title">Plain-language intake</h4>
-              <p class="case-step-body" data-i18n="case1Body">AI adapts questions to non-technical experience and turns “late clients” into evidence: 4 of 6 closed shoots overdue past 7 days.</p>
-            </li>
-            <li class="case-step">
-              <span class="case-stage" data-i18n="case2Stage">02 · Scope lock</span>
-              <h4 class="case-step-title" data-i18n="case2Title">Confirmed scope</h4>
-              <p class="case-step-body" data-i18n="case2Body">Human locks the first version: email reminder one day before due date, explicit exclusions, and verifiable empty-email failure scenarios.</p>
-            </li>
-            <li class="case-step">
-              <span class="case-stage" data-i18n="case3Stage">03 · Fresh review</span>
-              <h4 class="case-step-title" data-i18n="case3Title">Fresh review catches the bug</h4>
-              <p class="case-step-body" data-i18n="case3Body">An independent reviewer with zero implementation context finds that whitespace-only email cells aren't skipped. Fixed and re-verified.</p>
-            </li>
-            <li class="case-step">
-              <span class="case-stage" data-i18n="case4Stage">04 · Hotfix</span>
-              <h4 class="case-step-title" data-i18n="case4Title">Calm hotfix recovery</h4>
-              <p class="case-step-body" data-i18n="case4Body">Manual script rerun sends duplicate reminders to 3 clients. Piton pauses sending first, logs recovery, and tracks the 24-hour backfill.</p>
-            </li>
-            <li class="case-step">
-              <span class="case-stage" data-i18n="case5Stage">05 · Phase two</span>
-              <h4 class="case-step-title" data-i18n="case5Title">Controlled phase two</h4>
-              <p class="case-step-body" data-i18n="case5Body">Installment reminders add a mid-flight request to CC the photographer; Piton marks the spec increment and pauses for confirmation.</p>
-            </li>
-          </ol>
-        </div>
       </div>
     </section>
 
-    <!-- Plate 5: Forged Iron Closing Plate & Bookend Footer -->
+    <!-- Closing Plate & Bookend Footer -->
     <section class="closing-band basalt-band" aria-labelledby="closing-heading">
       <div class="container">
         <div class="closing-grid">
           <div>
-            <h2 id="closing-heading" class="closing-title" data-i18n="closingTitle">Drive your first anchor in ten seconds.</h2>
+            <h2 id="closing-heading" class="closing-title" data-i18n="closingTitle">Get your AI using Piton in ten seconds.</h2>
             <p class="closing-copy" data-i18n="closingCopy">
-              Install Piton globally as an Agent Skill, or hand the repository URL straight to your coding agent in one sentence. Both English and Simplified Chinese editions stay byte-verified in CI.
+              Add it to your AI assistant with one command, or paste the one-sentence prompt at the top of the page. Both English and Simplified Chinese versions are open-source and free to use.
             </p>
           </div>
 
