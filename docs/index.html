@@ -100,113 +100,64 @@
         </div>
 
         <div class="opening-art">
-          <div class="specimen-stage" id="specimen-stage" data-anchor-state="locked" data-active-part="l1">
-            <svg class="piton-specimen" viewBox="0 0 460 396" role="img" aria-label="Interactive technical engraving combining Piton's hand-drawn climbing piton illustration with layer callouts and tensioned belay rope">
-              <!-- Minimalist Swiss Drafting Registration Frame (open on limestone ground) -->
+          <div class="specimen-stage" id="specimen-stage">
+            <svg class="piton-specimen" viewBox="0 0 460 396" role="img" aria-label="Anatomy of a hand-drawn piton in four parts">
               <g class="draft-guides" aria-hidden="true">
-                <path d="M 10 14 H 26 M 18 6 V 22" stroke="#C2C8D2" stroke-width="1" />
-                <path d="M 434 14 H 450 M 442 6 V 22" stroke="#C2C8D2" stroke-width="1" />
-                <path d="M 10 374 H 26 M 18 366 V 382" stroke="#C2C8D2" stroke-width="1" />
-                <path d="M 434 374 H 450 M 442 366 V 382" stroke="#C2C8D2" stroke-width="1" />
-                <!-- Fine elevation calibration axes centered on the hand-drawn piton eye -->
-                <line x1="40" y1="72" x2="424" y2="72" stroke="#CFD5DF" stroke-width="1" stroke-dasharray="3 5" />
-                <line x1="281" y1="24" x2="281" y2="314" stroke="#D7DCE4" stroke-width="1" stroke-dasharray="3 6" />
-                <circle cx="281" cy="72" r="56" fill="none" stroke="#D3D8E1" stroke-width="0.9" stroke-dasharray="2 5" />
-                <!-- Subtle right-hand scale ticks -->
-                <path d="M 436 52 H 442 M 438 72 H 442 M 436 92 H 442 M 438 112 H 442 M 436 132 H 442 M 438 152 H 442 M 436 172 H 442 M 438 192 H 442 M 436 212 H 442 M 438 232 H 442 M 436 252 H 442" stroke="#C2C8D2" stroke-width="1" />
-                <text x="34" y="18" class="draft-micro" translate="no">FIG. 01 · BELAY PLATE</text>
-                <text x="424" y="18" text-anchor="end" class="draft-micro" id="specimen-load-tag">18 kN · LOCKED</text>
+                <path d="M10 8h16m-8 -6v12 M434 8h16m-8 -6v12 M10 374h16m-8 -8v16 M434 374h16m-8 -8v16" />
+                <text x="34" y="11" class="draft-micro" translate="no">FIG. 01 · ANATOMY</text>
+                <text x="424" y="11" text-anchor="end" class="draft-micro" id="specimen-status-tag">ASSEMBLED · 4 PARTS</text>
               </g>
-
-              <!-- Interactive Belay Rope passing cleanly out of the real hand-drawn carabiner basket -->
-              <g class="specimen-rope-group">
-                <path class="rope-slip-ghost" d="M 318 161 C 352 194, 378 242, 404 294" fill="none" stroke="#BD3E19" stroke-width="1.25" stroke-dasharray="4 4" />
-                <path id="specimen-rope" class="specimen-rope" d="M 318 161 Q 374 184, 434 202" fill="none" stroke-width="3.2" stroke-linecap="round" />
-                <path id="specimen-rope-core" class="specimen-rope-core" d="M 318 161 Q 374 184, 434 202" fill="none" stroke-width="1.1" stroke-dasharray="6 5" stroke-linecap="round" />
-                <g id="specimen-tension-arrow" class="tension-arrow" transform="translate(422, 198) rotate(17)">
-                  <path d="M -8 -4.5 L 2 0 L -8 4.5" fill="none" stroke="#BD3E19" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                </g>
+              <g class="explosion-axes" aria-hidden="true" opacity="0">
+                <path d="M175 313 320 37 M293 131 418 153" stroke-dasharray="3 5" />
+                <path d="m170 310 10 5m33-93 10 5m33-93 10 5m49-104 10 5 M294 126l-2 10m62 0-2 10m67 2-2 10" />
               </g>
-
-              <!-- Exact Vector-Traced Original Hand-Drawn Piton Emblem Only (wordmark split out as crisp vector type) -->
-              <image href="assets/piton-logo.svg" x="80" y="16" width="300" height="294" preserveAspectRatio="xMidYMid meet" />
-
-              <!-- Precision Interactive Hit Targets & Subtle Focus Halos Aligned to Hand-Drawn Anatomy -->
-              <g class="specimen-hotspots">
-                <!-- L1: Hand-drawn Eye Ring -->
-                <g class="specimen-part" data-part="l1" role="button" tabindex="0" aria-label="L1 Piton eye ring and risk workflow">
-                  <circle cx="281" cy="72" r="40" fill="transparent" />
-                  <circle class="part-glow" cx="281" cy="72" r="41" fill="none" stroke="#BD3E19" stroke-width="2" stroke-dasharray="5 3" />
+              <g class="specimen-leaders" aria-hidden="true" opacity="0">
+                <path data-leader="l0" />
+                <path data-leader="l1" />
+                <path data-leader="l2" />
+                <path data-leader="l3" />
+              </g>
+              <g class="parts-assembly" transform="translate(80, 32)" aria-hidden="true">
+                <g class="specimen-part" id="piton-part-l3" data-part="l3">
+                  <image href="assets/piton-part-l3.svg" width="300" height="294" />
+                  <path class="part-hit" d="M13 287 45 255 45 227 34 198 75 196 104 190 155 192 190 200 217 175 254 176 286 168 271 185 230 196 215 225 250 246 217 243 187 248 192 274 149 275 115 264 70 270 31 283Z" />
                 </g>
-                <!-- L2: Hand-drawn Locking Carabiner Screwgate -->
-                <g class="specimen-part" data-part="l2" role="button" tabindex="0" aria-label="L2 Locking carabiner and confirmation gates">
-                  <ellipse cx="314" cy="128" rx="22" ry="38" transform="rotate(-18 314 128)" fill="transparent" />
-                  <!-- Tactile gate lock / open status ring right on the real screwgate -->
-                  <circle class="gate-status-ring" cx="323" cy="121" r="9.5" fill="none" stroke-width="2" />
-                  <circle class="gate-status-dot" cx="323" cy="121" r="3" />
+                <g class="specimen-part" id="piton-part-l0" data-part="l0">
+                  <image href="assets/piton-part-l0.svg" width="300" height="294" />
+                  <path class="part-hit" d="M163 79 199 99 199 111 134 234 108 259 79 264 75 258Z" />
                 </g>
-                <!-- L0: Hand-drawn Forged Steel Blade Spine -->
-                <g class="specimen-part" data-part="l0" role="button" tabindex="0" aria-label="L0 Forged piton spine and constitution">
-                  <polygon points="244,104 268,116 206,256 184,250" fill="transparent" />
-                  <line class="part-glow" x1="242" y1="114" x2="188" y2="246" stroke="#BD3E19" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="5 4" />
+                <g class="specimen-part" id="piton-part-l1" data-part="l1">
+                  <image href="assets/piton-part-l1.svg" width="300" height="294" />
+                  <path class="part-hit" fill-rule="evenodd" d="M155 63C147 35 164 7 197 7S247 28 248 53 231 99 199 105L188 90C174 91 159 77 155 63ZM177 56C177 71 189 79 201 79S223 68 223 54 215 31 201 31 177 41 177 56Z" />
                 </g>
-                <!-- L3: Hand-drawn Fractured Limestone Anchor -->
-                <g class="specimen-part" data-part="l3" role="button" tabindex="0" aria-label="L3 Limestone anchor and offline checks">
-                  <rect x="130" y="206" width="210" height="62" fill="transparent" />
-                  <path class="part-glow" d="M 156 266 L 204 252 L 246 238 L 288 232 L 324 242" fill="none" stroke="#BD3E19" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 4" />
+                <g class="specimen-part" id="piton-part-l2" data-part="l2">
+                  <image href="assets/piton-part-l2.svg" width="300" height="294" />
+                  <path class="part-hit" fill-rule="evenodd" d="M193 82C192 66 203 58 217 59S239 73 243 85L257 124Q267 152 246 156 225 160 215 135ZM207 83 225 131Q233 151 243 142L235 118 223 93Q220 76 215 75T207 83Z" />
                 </g>
               </g>
-
-              <!-- Hairline Survey Callout Leaders Pointing to Exact Hand-Drawn Landmarks -->
-              <g class="callout-leaders">
-                <g class="callout-node" data-part-trigger="l1" role="button" tabindex="0" aria-label="Inspect L1 workflow layer">
-                  <polyline points="241,62 162,62 106,62" fill="none" class="leader-line" />
-                  <circle cx="241" cy="62" r="3.5" class="leader-dot" />
-                  <rect x="64" y="50" width="42" height="24" rx="4" class="leader-pill" />
-                  <text x="85" y="66" text-anchor="middle" class="leader-label" translate="no">L1</text>
-                </g>
-
-                <g class="callout-node" data-part-trigger="l2" role="button" tabindex="0" aria-label="Inspect L2 record guides layer">
-                  <polyline points="333,121 364,106 386,106" fill="none" class="leader-line" />
-                  <circle cx="333" cy="121" r="3.5" class="leader-dot" />
-                  <rect x="386" y="94" width="42" height="24" rx="4" class="leader-pill" />
-                  <text x="407" y="110" text-anchor="middle" class="leader-label" translate="no">L2</text>
-                </g>
-
-                <g class="callout-node" data-part-trigger="l0" role="button" tabindex="0" aria-label="Inspect L0 constitution layer">
-                  <polyline points="218,166 150,158 106,158" fill="none" class="leader-line" />
-                  <circle cx="218" cy="166" r="3.5" class="leader-dot" />
-                  <rect x="64" y="146" width="42" height="24" rx="4" class="leader-pill" />
-                  <text x="85" y="162" text-anchor="middle" class="leader-label" translate="no">L0</text>
-                </g>
-
-                <g class="callout-node" data-part-trigger="l3" role="button" tabindex="0" aria-label="Inspect L3 offline checks layer">
-                  <polyline points="282,235 352,250 386,250" fill="none" class="leader-line" />
-                  <circle cx="282" cy="235" r="3.5" class="leader-dot" />
-                  <rect x="386" y="238" width="42" height="24" rx="4" class="leader-pill" />
-                  <text x="407" y="254" text-anchor="middle" class="leader-label" translate="no">L3</text>
-                </g>
+              <g class="specimen-labels" aria-hidden="true" translate="no" opacity="0">
+                <text data-callout="l0" text-anchor="end">L0</text>
+                <text data-callout="l1">L1</text>
+                <text data-callout="l2">L2</text>
+                <text data-callout="l3" text-anchor="end">L3</text>
               </g>
-
-              <!-- Crisp Native Vector Wordmark (split cleanly from illustration, zero raster artifacts) -->
-              <text x="230" y="362" text-anchor="middle" class="specimen-wordmark" translate="no">piton</text>
+              <text x="230" y="377" text-anchor="middle" class="specimen-wordmark" translate="no">piton</text>
             </svg>
 
-            <!-- Tactile Drafting Plate Instrument Readout & Anchor Load Toggle -->
             <div class="specimen-console">
               <div class="specimen-console-top">
-                <div class="specimen-part-tabs" role="tablist" aria-label="Piton layer anatomy">
-                  <button type="button" class="part-tab" role="tab" data-part-btn="l0" aria-selected="false" translate="no">L0</button>
-                  <button type="button" class="part-tab" role="tab" data-part-btn="l1" aria-selected="true" translate="no">L1</button>
-                  <button type="button" class="part-tab" role="tab" data-part-btn="l2" aria-selected="false" translate="no">L2</button>
-                  <button type="button" class="part-tab" role="tab" data-part-btn="l3" aria-selected="false" translate="no">L3</button>
+                <div class="specimen-modes" role="group" aria-label="Assembly view">
+                  <button type="button" data-specimen-view="assembled" aria-pressed="true">Assembled</button>
+                  <button type="button" data-specimen-view="exploded" aria-pressed="false">Exploded</button>
                 </div>
-                <button type="button" class="load-toggle-btn" id="anchor-load-btn" aria-pressed="false">
-                  <span class="load-led" aria-hidden="true"></span>
-                  <span id="anchor-load-label">Test unanchored</span>
-                </button>
+                <div class="specimen-part-tabs" role="group" aria-label="Isolate a part">
+                  <button type="button" data-specimen-view="l0" aria-pressed="false" translate="no">L0</button>
+                  <button type="button" data-specimen-view="l1" aria-pressed="false" translate="no">L1</button>
+                  <button type="button" data-specimen-view="l2" aria-pressed="false" translate="no">L2</button>
+                  <button type="button" data-specimen-view="l3" aria-pressed="false" translate="no">L3</button>
+                </div>
               </div>
-              <p class="specimen-readout" id="specimen-readout" aria-live="polite"></p>
+              <p class="specimen-readout" id="specimen-readout" aria-live="polite"><strong>ASSEMBLED</strong> Four layers form one workflow.</p>
             </div>
           </div>
         </div>
@@ -216,11 +167,14 @@
     <!-- Plate 2: Full-Width Stepped Alpine Pitch Wall & Belay Router -->
     <section id="router" class="router-band" aria-labelledby="router-heading">
       <div class="container">
+    <!-- Plate 2: Canvas-Design Alpine Elevation Belay Wall & Linked Risk Workbench -->
+    <section id="router" class="router-band" aria-labelledby="router-heading">
+      <div class="container">
         <div class="split-head">
           <div class="split-head-copy">
             <h2 id="router-heading" class="section-title" data-i18n="routerTitle">Scale the anchors to the fall.</h2>
             <p class="section-lead" data-i18n="routerLead">
-              Toggle the real risk signals of a task or pick a preset to inspect which Piton tier applies, where the AI must stop for your approval, and which offline check guards delivery.
+              Pick a realistic task or toggle its risk signals below. Watch the cliff exposure, hammered piton stops, saved records, and offline checks adapt in lockstep.
             </p>
           </div>
           <div class="preset-strip" role="group" aria-label="Task presets">
@@ -231,143 +185,211 @@
           </div>
         </div>
 
-        <div class="pitch-wall" aria-live="polite">
-          <div class="pitch-wall-bar">
-            <div class="pitch-tier-group">
-              <h3 class="route-tier-name" id="route-tier-name">New feature</h3>
-              <span class="route-stop-badge" id="route-stop-badge">1 human stop + fresh review</span>
-            </div>
-            <span class="mono" style="font-size: 0.78rem; color: var(--slate-muted);" id="route-rule-summary">F7 · F12 · F15 · F16</span>
-          </div>
-
-          <div class="pitch-scroll">
-          <svg class="pitch-svg" viewBox="0 0 1120 242" role="img" aria-label="Alpine climbing pitch profile showing where Piton places human confirmation anchors">
-            <!-- Stepped Alpine Rock Wall (strictly below the node labels) -->
-            <path class="cliff-fill" d="M 0 242 L 0 192 L 195 178 L 420 156 L 660 134 L 895 112 L 1120 94 L 1120 242 Z" />
-            <path class="cliff-ridge" d="M 0 192 L 195 178 L 420 156 L 660 134 L 895 112 L 1120 94" />
-            <path class="cliff-strata" d="M 0 218 L 240 206 L 520 184 L 820 160 L 1120 140" />
-            <path class="cliff-strata" d="M 160 242 L 480 218 L 840 194 L 1120 178" />
-
-            <!-- Four Interactive Rope Segments (taut straight line vs slack catenary sag) -->
-            <path id="rope-seg-0" class="rope-segment" d="M 100 184 L 330 164" />
-            <path id="rope-seg-1" class="rope-segment" d="M 330 164 L 560 142" />
-            <path id="rope-seg-2" class="rope-segment" d="M 560 142 L 790 120" />
-            <path id="rope-seg-3" class="rope-segment" d="M 790 120 L 1020 100" />
-
-            <!-- Five Pitch Anchors (labels cleanly ABOVE forged piton glyphs with generous air) -->
-            <g class="pitch-node" data-node="0" transform="translate(100, 184)">
-              <circle class="anchor-base" r="10" />
-              <g class="anchor-piton-glyph" aria-hidden="true">
-                <circle cx="0" cy="-23" r="5.5" fill="#FBECE6" stroke="#BD3E19" stroke-width="2.2" />
-                <path d="M -2.5 -17.5 L 2.5 -17.5 L 0 -5 Z" fill="#BD3E19" />
-              </g>
-              <text class="pitch-node-label" y="-60" text-anchor="middle" data-node-label="0">Intake</text>
-              <text class="pitch-node-sub" y="-42" text-anchor="middle" data-node-sub="0">F1 / F22</text>
-            </g>
-
-            <g class="pitch-node" data-node="1" transform="translate(330, 164)">
-              <circle class="anchor-base" r="10" />
-              <g class="anchor-piton-glyph" aria-hidden="true">
-                <circle cx="0" cy="-23" r="5.5" fill="#FBECE6" stroke="#BD3E19" stroke-width="2.2" />
-                <path d="M -2.5 -17.5 L 2.5 -17.5 L 0 -5 Z" fill="#BD3E19" />
-              </g>
-              <text class="pitch-node-label" y="-60" text-anchor="middle" data-node-label="1">Confirm</text>
-              <text class="pitch-node-sub" y="-42" text-anchor="middle" data-node-sub="1">Spec + scenarios</text>
-            </g>
-
-            <g class="pitch-node" data-node="2" transform="translate(560, 142)">
-              <circle class="anchor-base" r="10" />
-              <g class="anchor-piton-glyph" aria-hidden="true">
-                <circle cx="0" cy="-23" r="5.5" fill="#FBECE6" stroke="#BD3E19" stroke-width="2.2" />
-                <path d="M -2.5 -17.5 L 2.5 -17.5 L 0 -5 Z" fill="#BD3E19" />
-              </g>
-              <text class="pitch-node-label" y="-60" text-anchor="middle" data-node-label="2">Build</text>
-              <text class="pitch-node-sub" y="-42" text-anchor="middle" data-node-sub="2">Small loops</text>
-            </g>
-
-            <g class="pitch-node" data-node="3" transform="translate(790, 120)">
-              <circle class="anchor-base" r="10" />
-              <g class="anchor-piton-glyph" aria-hidden="true">
-                <circle cx="0" cy="-23" r="5.5" fill="#FBECE6" stroke="#BD3E19" stroke-width="2.2" />
-                <path d="M -2.5 -17.5 L 2.5 -17.5 L 0 -5 Z" fill="#BD3E19" />
-              </g>
-              <text class="pitch-node-label" y="-60" text-anchor="middle" data-node-label="3">Review</text>
-              <text class="pitch-node-sub" y="-42" text-anchor="middle" data-node-sub="3">Fresh context</text>
-            </g>
-
-            <g class="pitch-node" data-node="4" transform="translate(1020, 100)">
-              <circle class="anchor-base" r="10" />
-              <g class="anchor-piton-glyph" aria-hidden="true">
-                <circle cx="0" cy="-23" r="5.5" fill="#FBECE6" stroke="#BD3E19" stroke-width="2.2" />
-                <path d="M -2.5 -17.5 L 2.5 -17.5 L 0 -5 Z" fill="#BD3E19" />
-              </g>
-              <text class="pitch-node-label" y="-60" text-anchor="middle" data-node-label="4">Deliver</text>
-              <text class="pitch-node-sub" y="-42" text-anchor="middle" data-node-sub="4">Script check</text>
-            </g>
-          </svg>
-          </div>
-
-          <p class="route-rationale" id="route-rationale"></p>
-        </div>
-
-        <div class="router-details">
-          <div>
-            <h3 class="subcolumn-head">
-              <span data-i18n="signalsTitle">Risk signals</span>
-              <span class="subcolumn-ref">F1 · F2 · F3</span>
-            </h3>
-            <div class="signal-list">
-              <label class="signal-option" data-signal-wrap="greenfield">
-                <input type="checkbox" id="sig-greenfield" data-signal="greenfield" />
-                <span>
-                  <span class="signal-title" data-i18n="sigGreenfieldTitle">New standalone product or system</span>
-                  <span class="signal-desc" data-i18n="sigGreenfieldDesc">No established architecture, boundaries, or PRD yet.</span>
-                </span>
-              </label>
-
-              <label class="signal-option" data-signal-wrap="outage">
-                <input type="checkbox" id="sig-outage" data-signal="outage" />
-                <span>
-                  <span class="signal-title" data-i18n="sigOutageTitle">Live production failure + marked urgent</span>
-                  <span class="signal-desc" data-i18n="sigOutageDesc">Service is broken right now and the user explicitly calls an emergency.</span>
-                </span>
-              </label>
-
-              <label class="signal-option" data-signal-wrap="sensitive">
-                <input type="checkbox" id="sig-sensitive" data-signal="sensitive" />
-                <span>
-                  <span class="signal-title" data-i18n="sigSensitiveTitle">Touches money, auth, schema, or public contract</span>
-                  <span class="signal-desc" data-i18n="sigSensitiveDesc">Hits any of F2's seven irreversible or cross-boundary risk classes.</span>
-                </span>
-              </label>
-
-              <label class="signal-option" data-signal-wrap="broad">
-                <input type="checkbox" id="sig-broad" data-signal="broad" />
-                <span>
-                  <span class="signal-title" data-i18n="sigBroadTitle">Expands capability beyond a single local change</span>
-                  <span class="signal-desc" data-i18n="sigBroadDesc">Needs new acceptance scenarios or affects multiple callers.</span>
-                </span>
-              </label>
-            </div>
-          </div>
-
-          <div>
-            <h3 class="subcolumn-head">
-              <span data-i18n="blueprintTitle">Execution ledger</span>
-              <span class="subcolumn-ref">piton/</span>
-            </h3>
-            <div class="spec-ledger">
-              <div class="spec-row">
-                <h4 class="spec-label" data-i18n="specStops">Human stops</h4>
-                <ul class="spec-list" id="spec-stops"></ul>
+        <div class="belay-instrument" id="belay-instrument" data-tier="feature">
+          <!-- Upper Dark Topographic Elevation Wall -->
+          <div class="belay-wall" aria-live="polite">
+            <div class="belay-wall-head">
+              <div class="belay-tier-cluster">
+                <h3 class="route-tier-name" id="route-tier-name">New feature</h3>
+                <span class="route-stop-badge" id="route-stop-badge">1 human stop + fresh review</span>
               </div>
-              <div class="spec-row">
-                <h4 class="spec-label" data-i18n="specFiles">Record files</h4>
-                <ul class="spec-list" id="spec-files"></ul>
+              <div class="belay-exposure-readout">
+                <span class="exposure-dot" aria-hidden="true"></span>
+                <span class="mono" id="route-exposure-tag">EXPOSURE · 60M PITCH</span>
               </div>
-              <div class="spec-row">
-                <h4 class="spec-label" data-i18n="specGate">Offline checker</h4>
-                <ul class="spec-list" id="spec-gate"></ul>
+            </div>
+
+            <div class="pitch-scroll">
+              <svg class="pitch-svg" id="pitch-svg" viewBox="0 0 1120 326" role="img" aria-label="Interactive alpine elevation profile showing how Piton places human confirmation anchors according to task risk">
+                <defs>
+                  <pattern id="wall-rock-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+                    <line x1="0" y1="0" x2="0" y2="10" stroke="#2D3442" stroke-width="1.1" />
+                  </pattern>
+                  <linearGradient id="cliff-mass-grad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#222732" />
+                    <stop offset="100%" stop-color="#14171E" />
+                  </linearGradient>
+                  <linearGradient id="fall-zone-grad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#E25B30" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#E25B30" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Precision Alpine Elevation Grid (0m to 120m) -->
+                <g class="wall-grid" aria-hidden="true">
+                  <line x1="56" y1="76" x2="1096" y2="76" class="grid-rule" />
+                  <line x1="56" y1="142" x2="1096" y2="142" class="grid-rule" />
+                  <line x1="56" y1="208" x2="1096" y2="208" class="grid-rule" />
+                  <line x1="56" y1="274" x2="1096" y2="274" class="grid-rule" />
+                  <text x="44" y="80" text-anchor="end" class="grid-elev">120m</text>
+                  <text x="44" y="146" text-anchor="end" class="grid-elev">80m</text>
+                  <text x="44" y="212" text-anchor="end" class="grid-elev">40m</text>
+                  <text x="44" y="278" text-anchor="end" class="grid-elev">0m</text>
+                </g>
+
+                <!-- Distant Back Ridge Silhouette -->
+                <path id="cliff-back" class="cliff-back" d="M 56 326 L 56 248 L 280 218 L 540 166 L 820 124 L 1096 98 L 1096 326 Z" />
+
+                <!-- Morphing Primary Alpine Cliff Mass + Lithographic Hatching -->
+                <path id="cliff-fill" class="cliff-fill" d="M 56 326 L 56 264 L 220 232 L 450 198 L 690 166 L 910 140 L 1096 124 L 1096 326 Z" />
+                <path id="cliff-hatch" class="cliff-hatch" d="M 56 326 L 56 264 L 220 232 L 450 198 L 690 166 L 910 140 L 1096 124 L 1096 326 Z" />
+                <path id="cliff-strata-a" class="cliff-strata" d="M 56 290 L 320 256 L 680 212 L 1096 168" />
+                <path id="cliff-strata-b" class="cliff-strata" d="M 220 326 L 560 278 L 880 238 L 1096 212" />
+                <path id="cliff-ridge" class="cliff-ridge" d="M 56 264 L 220 232 L 450 198 L 690 166 L 910 140 L 1096 124" />
+
+                <!-- Subtle Vertical Exposure Columns Under Anchored Pitons -->
+                <g class="fall-zones" aria-hidden="true">
+                  <rect id="fall-zone-0" class="fall-zone" x="132" y="248" width="28" height="78" />
+                  <rect id="fall-zone-1" class="fall-zone" x="346" y="212" width="28" height="114" />
+                  <rect id="fall-zone-2" class="fall-zone" x="566" y="182" width="28" height="144" />
+                  <rect id="fall-zone-3" class="fall-zone" x="786" y="154" width="28" height="172" />
+                  <rect id="fall-zone-4" class="fall-zone" x="1006" y="132" width="28" height="194" />
+                </g>
+
+                <!-- Four Dynamic Belay Rope Segments -->
+                <path id="rope-seg-0" class="rope-segment" d="M 146 248 L 360 212" />
+                <path id="rope-seg-1" class="rope-segment" d="M 360 212 L 580 182" />
+                <path id="rope-seg-2" class="rope-segment" d="M 580 182 L 800 154" />
+                <path id="rope-seg-3" class="rope-segment" d="M 800 154 L 1020 132" />
+
+                <!-- Five Clickable Alpine Route Stations -->
+                <g class="pitch-node" data-node="0" transform="translate(146, 248)">
+                  <circle class="node-hit" r="28" fill="transparent" />
+                  <circle class="anchor-halo" r="18" />
+                  <circle class="anchor-base" r="7.5" />
+                  <g class="anchor-piton-glyph" aria-hidden="true">
+                    <path d="M -3.5 -22 L 3.5 -22 L 0 -3 Z" fill="#E25B30" />
+                    <circle cx="0" cy="-28" r="7" fill="#15181F" stroke="#E25B30" stroke-width="2.6" />
+                    <circle cx="0" cy="-28" r="2.2" fill="#F4A58A" />
+                  </g>
+                  <text class="pitch-node-label" y="-62" text-anchor="middle" data-node-label="0">Assess</text>
+                  <text class="pitch-node-sub" y="-44" text-anchor="middle" data-node-sub="0">Scope &amp; risk</text>
+                </g>
+
+                <g class="pitch-node" data-node="1" transform="translate(360, 212)">
+                  <circle class="node-hit" r="28" fill="transparent" />
+                  <circle class="anchor-halo" r="18" />
+                  <circle class="anchor-base" r="7.5" />
+                  <g class="anchor-piton-glyph" aria-hidden="true">
+                    <path d="M -3.5 -22 L 3.5 -22 L 0 -3 Z" fill="#E25B30" />
+                    <circle cx="0" cy="-28" r="7" fill="#15181F" stroke="#E25B30" stroke-width="2.6" />
+                    <circle cx="0" cy="-28" r="2.2" fill="#F4A58A" />
+                  </g>
+                  <text class="pitch-node-label" y="-62" text-anchor="middle" data-node-label="1">Confirm</text>
+                  <text class="pitch-node-sub" y="-44" text-anchor="middle" data-node-sub="1">Spec + scenarios</text>
+                </g>
+
+                <g class="pitch-node" data-node="2" transform="translate(580, 182)">
+                  <circle class="node-hit" r="28" fill="transparent" />
+                  <circle class="anchor-halo" r="18" />
+                  <circle class="anchor-base" r="7.5" />
+                  <g class="anchor-piton-glyph" aria-hidden="true">
+                    <path d="M -3.5 -22 L 3.5 -22 L 0 -3 Z" fill="#E25B30" />
+                    <circle cx="0" cy="-28" r="7" fill="#15181F" stroke="#E25B30" stroke-width="2.6" />
+                    <circle cx="0" cy="-28" r="2.2" fill="#F4A58A" />
+                  </g>
+                  <text class="pitch-node-label" y="-62" text-anchor="middle" data-node-label="2">Build</text>
+                  <text class="pitch-node-sub" y="-44" text-anchor="middle" data-node-sub="2">Small loops</text>
+                </g>
+
+                <g class="pitch-node" data-node="3" transform="translate(800, 154)">
+                  <circle class="node-hit" r="28" fill="transparent" />
+                  <circle class="anchor-halo" r="18" />
+                  <circle class="anchor-base" r="7.5" />
+                  <g class="anchor-piton-glyph" aria-hidden="true">
+                    <path d="M -3.5 -22 L 3.5 -22 L 0 -3 Z" fill="#E25B30" />
+                    <circle cx="0" cy="-28" r="7" fill="#15181F" stroke="#E25B30" stroke-width="2.6" />
+                    <circle cx="0" cy="-28" r="2.2" fill="#F4A58A" />
+                  </g>
+                  <text class="pitch-node-label" y="-62" text-anchor="middle" data-node-label="3">Review</text>
+                  <text class="pitch-node-sub" y="-44" text-anchor="middle" data-node-sub="3">Fresh context</text>
+                </g>
+
+                <g class="pitch-node" data-node="4" transform="translate(1020, 132)">
+                  <circle class="node-hit" r="28" fill="transparent" />
+                  <circle class="anchor-halo" r="18" />
+                  <circle class="anchor-base" r="7.5" />
+                  <g class="anchor-piton-glyph" aria-hidden="true">
+                    <path d="M -3.5 -22 L 3.5 -22 L 0 -3 Z" fill="#E25B30" />
+                    <circle cx="0" cy="-28" r="7" fill="#15181F" stroke="#E25B30" stroke-width="2.6" />
+                    <circle cx="0" cy="-28" r="2.2" fill="#F4A58A" />
+                  </g>
+                  <text class="pitch-node-label" y="-62" text-anchor="middle" data-node-label="4">Deliver</text>
+                  <text class="pitch-node-sub" y="-44" text-anchor="middle" data-node-sub="4">Offline check</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="belay-wall-foot">
+              <p class="route-rationale" id="route-rationale"></p>
+              <span class="station-tip mono" id="station-tip"></span>
+            </div>
+          </div>
+
+          <!-- Lower Seamless Split: Tactile Risk Switches <-> Linked Execution Ledger -->
+          <div class="router-details">
+            <div class="signals-col">
+              <h3 class="subcolumn-head">
+                <span data-i18n="signalsTitle">Risk signals</span>
+                <span class="subcolumn-ref" data-i18n="signalsRef">Toggle to test</span>
+              </h3>
+              <div class="signal-list">
+                <label class="signal-option" data-signal-wrap="greenfield">
+                  <input type="checkbox" class="sr-only" id="sig-greenfield" data-signal="greenfield" />
+                  <span class="signal-copy">
+                    <span class="signal-title" data-i18n="sigGreenfieldTitle">New standalone product or system</span>
+                    <span class="signal-desc" data-i18n="sigGreenfieldDesc">No established architecture, boundaries, or PRD yet.</span>
+                  </span>
+                  <span class="signal-switch" aria-hidden="true"><span class="signal-thumb"></span></span>
+                </label>
+
+                <label class="signal-option" data-signal-wrap="outage">
+                  <input type="checkbox" class="sr-only" id="sig-outage" data-signal="outage" />
+                  <span class="signal-copy">
+                    <span class="signal-title" data-i18n="sigOutageTitle">Live production failure + marked urgent</span>
+                    <span class="signal-desc" data-i18n="sigOutageDesc">Service is broken right now and recovery comes first.</span>
+                  </span>
+                  <span class="signal-switch" aria-hidden="true"><span class="signal-thumb"></span></span>
+                </label>
+
+                <label class="signal-option" data-signal-wrap="sensitive">
+                  <input type="checkbox" class="sr-only" id="sig-sensitive" data-signal="sensitive" />
+                  <span class="signal-copy">
+                    <span class="signal-title" data-i18n="sigSensitiveTitle">Touches money, auth, schema, or public contract</span>
+                    <span class="signal-desc" data-i18n="sigSensitiveDesc">High cost of mistake, data loss, or breaking downstream callers.</span>
+                  </span>
+                  <span class="signal-switch" aria-hidden="true"><span class="signal-thumb"></span></span>
+                </label>
+
+                <label class="signal-option" data-signal-wrap="broad">
+                  <input type="checkbox" class="sr-only" id="sig-broad" data-signal="broad" />
+                  <span class="signal-copy">
+                    <span class="signal-title" data-i18n="sigBroadTitle">Expands capability beyond a single local change</span>
+                    <span class="signal-desc" data-i18n="sigBroadDesc">Needs new acceptance scenarios or affects multiple callers.</span>
+                  </span>
+                  <span class="signal-switch" aria-hidden="true"><span class="signal-thumb"></span></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="ledger-col">
+              <h3 class="subcolumn-head">
+                <span data-i18n="blueprintTitle">Execution &amp; gate ledger</span>
+                <span class="subcolumn-ref" translate="no">piton/</span>
+              </h3>
+              <div class="spec-ledger" id="spec-ledger">
+                <div class="spec-row" data-ledger-row="stops">
+                  <h4 class="spec-label" data-i18n="specStops">Human stops</h4>
+                  <ul class="spec-list" id="spec-stops"></ul>
+                </div>
+                <div class="spec-row" data-ledger-row="files">
+                  <h4 class="spec-label" data-i18n="specFiles">Record files</h4>
+                  <ul class="spec-list" id="spec-files"></ul>
+                </div>
+                <div class="spec-row" data-ledger-row="gate">
+                  <h4 class="spec-label" data-i18n="specGate">Offline checker</h4>
+                  <ul class="spec-list" id="spec-gate"></ul>
+                </div>
               </div>
             </div>
           </div>
@@ -392,11 +414,11 @@
             </button>
             <button type="button" class="proof-btn" role="tab" aria-selected="false" data-proof="placeholder">
               <span class="proof-dot is-fail" aria-hidden="true"></span>
-              <span data-i18n="proofPlaceholder">Unfilled reply placeholder (F12)</span>
+              <span data-i18n="proofPlaceholder">Unfilled reply placeholder</span>
             </button>
             <button type="button" class="proof-btn" role="tab" aria-selected="false" data-proof="review">
               <span class="proof-dot is-fail" aria-hidden="true"></span>
-              <span data-i18n="proofReview">Unresolved review issue (F15)</span>
+              <span data-i18n="proofReview">Unresolved review finding</span>
             </button>
           </div>
         </div>
@@ -405,7 +427,7 @@
           <div class="proof-pane">
             <div class="proof-pane-head">
               <span id="proof-filename">piton/tasks/1/confirmations/1.md</span>
-              <span id="proof-rule-tag">F12</span>
+              <span id="proof-rule-tag">Confirmation &amp; Review</span>
             </div>
             <div class="record-lines" id="proof-record-lines" role="region" aria-label="Markdown record excerpt"></div>
           </div>
@@ -432,41 +454,41 @@
               An agent never dumps the entire rulebook into context. It reads the short constitution first, then pulls only the workflow page, record guide, and technology profile required for the current stage.
             </p>
 
-            <!-- Interactive Geological Strata Cross-Section (synchronized with right ledger) -->
+            <!-- Interactive Geological Strata Cross-Section (no tabindex trap; mirrors right accordion buttons) -->
             <svg class="strata-cross-section" id="strata-cross-section" viewBox="0 0 360 226" role="img" aria-label="Geological cross-section showing layers L3 through L0 anchored by a vertical piton shaft">
+              <!-- Forged vertical piton spine cleanly tucked on the left architectural rail (zero text overlap!) -->
+              <g class="geo-spine" aria-hidden="true">
+                <line x1="14" y1="14" x2="14" y2="196" stroke="#15171C" stroke-width="1.75" stroke-dasharray="3 3" opacity="0.34" />
+                <circle cx="14" cy="12" r="5" fill="#F1F2F4" stroke="#BD3E19" stroke-width="2" />
+                <polygon points="10,192 18,192 14,206" fill="#BD3E19" />
+              </g>
               <!-- L3 Surface Tooling -->
-              <g class="geo-band" data-geo-stratum="3" role="button" tabindex="0">
-                <path class="geo-fill" d="M 16 20 L 118 15 L 236 22 L 344 16 L 344 62 L 236 68 L 118 61 L 16 66 Z" />
-                <text x="28" y="46" class="geo-code">L3</text>
-                <text x="64" y="46" class="geo-label" data-geo-label="3">Tooling &amp; Profiles</text>
-                <text x="332" y="46" text-anchor="end" class="geo-meta">4 checks</text>
+              <g class="geo-band" data-geo-stratum="3">
+                <path class="geo-fill" d="M 30 20 L 132 15 L 244 22 L 348 16 L 348 62 L 244 68 L 132 61 L 30 66 Z" />
+                <text x="42" y="46" class="geo-code" translate="no">L3</text>
+                <text x="76" y="46" class="geo-label" data-geo-label="3">Tooling &amp; Profiles</text>
+                <text x="336" y="46" text-anchor="end" class="geo-meta" data-geo-meta="3">4 scripts</text>
               </g>
               <!-- L2 Record Guides -->
-              <g class="geo-band" data-geo-stratum="2" role="button" tabindex="0">
-                <path class="geo-fill" d="M 16 66 L 118 61 L 236 68 L 344 62 L 344 110 L 236 116 L 118 109 L 16 114 Z" />
-                <text x="28" y="94" class="geo-code">L2</text>
-                <text x="64" y="94" class="geo-label" data-geo-label="2">Record Guides</text>
-                <text x="332" y="94" text-anchor="end" class="geo-meta">18 guides</text>
+              <g class="geo-band" data-geo-stratum="2">
+                <path class="geo-fill" d="M 30 66 L 132 61 L 244 68 L 348 62 L 348 110 L 244 116 L 132 109 L 30 114 Z" />
+                <text x="42" y="94" class="geo-code" translate="no">L2</text>
+                <text x="76" y="94" class="geo-label" data-geo-label="2">Record Guides</text>
+                <text x="336" y="94" text-anchor="end" class="geo-meta" data-geo-meta="2">18 guides</text>
               </g>
               <!-- L1 Workflow Fault-Line -->
-              <g class="geo-band" data-geo-stratum="1" role="button" tabindex="0">
-                <path class="geo-fill" d="M 16 114 L 118 109 L 236 116 L 344 110 L 344 158 L 236 164 L 118 157 L 16 162 Z" />
-                <text x="28" y="142" class="geo-code">L1</text>
-                <text x="64" y="142" class="geo-label" data-geo-label="1">Workflow</text>
-                <text x="332" y="142" text-anchor="end" class="geo-meta">F1–F22</text>
+              <g class="geo-band" data-geo-stratum="1">
+                <path class="geo-fill" d="M 30 114 L 132 109 L 244 116 L 348 110 L 348 158 L 244 164 L 132 157 L 30 162 Z" />
+                <text x="42" y="142" class="geo-code" translate="no">L1</text>
+                <text x="76" y="142" class="geo-label" data-geo-label="1">Workflow</text>
+                <text x="336" y="142" text-anchor="end" class="geo-meta" data-geo-meta="1">4 risk tiers</text>
               </g>
               <!-- L0 Bedrock Constitution -->
-              <g class="geo-band is-active" data-geo-stratum="0" role="button" tabindex="0">
-                <path class="geo-fill" d="M 16 162 L 118 157 L 236 164 L 344 158 L 344 210 L 16 210 Z" />
-                <text x="28" y="191" class="geo-code">L0</text>
-                <text x="64" y="191" class="geo-label" data-geo-label="0">Constitution</text>
-                <text x="332" y="191" text-anchor="end" class="geo-meta">M1–C13</text>
-              </g>
-              <!-- Forged vertical piton spine pinning all four strata to L0 bedrock -->
-              <g class="geo-spine" aria-hidden="true">
-                <line x1="242" y1="8" x2="242" y2="196" stroke="#15171C" stroke-width="1.75" stroke-dasharray="3 3" opacity="0.34" />
-                <circle cx="242" cy="10" r="5" fill="#F1F2F4" stroke="#BD3E19" stroke-width="2" />
-                <polygon points="238,188 246,188 242,202" fill="#BD3E19" />
+              <g class="geo-band is-active" data-geo-stratum="0">
+                <path class="geo-fill" d="M 30 162 L 132 157 L 244 164 L 348 158 L 348 210 L 30 210 Z" />
+                <text x="42" y="191" class="geo-code" translate="no">L0</text>
+                <text x="76" y="191" class="geo-label" data-geo-label="0">Constitution</text>
+                <text x="336" y="191" text-anchor="end" class="geo-meta" data-geo-meta="0">Core charter</text>
               </g>
             </svg>
           </div>
@@ -479,10 +501,10 @@
                 <span class="stratum-chevron" aria-hidden="true">
                   <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
-                <span class="stratum-summary" data-i18n="l0Summary">M1–M6 and C1–C13: burden of proof, traceability, honest failure reporting, and human-only amendments.</span>
+                <span class="stratum-summary" data-i18n="l0Summary">Core principles: burden of proof, traceability, honest failure reporting, and human-only amendments.</span>
               </button>
               <div id="stratum-panel-0" class="stratum-panel">
-                <p class="stratum-detail-text" data-i18n="l0Detail">Short constitution (114 lines in EN, 116 in ZH) backed by 131 maintenance scenarios. Defines check markers ([Script], [Review], [Human]), exception tracking (M5), and reversibility boundaries (C8). AI can propose edits; only humans amend L0.</p>
+                <p class="stratum-detail-text" data-i18n="l0Detail">Short constitution (114 lines in EN, 116 in ZH) backed by 131 maintenance scenarios. Defines verification roles (script, review, human), exception tracking, and reversibility boundaries. AI can propose edits; only humans amend L0.</p>
                 <a class="stratum-link" data-repo-link="constitution" href="https://github.com/daodaolee/piton/blob/main/en/constitution/constitution.md" target="_blank" rel="noopener noreferrer">en/constitution/constitution.md →</a>
               </div>
             </div>
@@ -494,10 +516,10 @@
                 <span class="stratum-chevron" aria-hidden="true">
                   <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
-                <span class="stratum-summary" data-i18n="l1Summary">Five concise pages (F1–F22) covering risk triage, confirmation gates, independent review, discovery, and existing-project intake.</span>
+                <span class="stratum-summary" data-i18n="l1Summary">Five concise pages covering risk triage, confirmation gates, independent review, discovery, and existing-project intake.</span>
               </button>
               <div id="stratum-panel-1" class="stratum-panel" hidden>
-                <p class="stratum-detail-text" data-i18n="l1Detail">Backed by 103 scenarios. Includes F22 (inspect an existing repo's goals and requirements before coding), F15/F16 (fresh-context independent review with concrete counterexamples), and F5/F6 (emergency hotfix recovery plus 24h backfill).</p>
+                <p class="stratum-detail-text" data-i18n="l1Detail">Backed by 103 scenarios. Covers inspecting an existing repo's goals before coding, fresh-context independent review with concrete counterexamples, and urgent hotfix recovery plus 24-hour backfill.</p>
                 <a class="stratum-link" data-repo-link="flow" href="https://github.com/daodaolee/piton/tree/main/en/flow" target="_blank" rel="noopener noreferrer">en/flow/ →</a>
               </div>
             </div>
@@ -548,27 +570,27 @@
 
           <ol class="case-timeline">
             <li class="case-step">
-              <span class="case-stage">F17 · F18</span>
+              <span class="case-stage" data-i18n="case1Stage">01 · Discovery</span>
               <h4 class="case-step-title" data-i18n="case1Title">Plain-language intake</h4>
               <p class="case-step-body" data-i18n="case1Body">AI adapts questions to non-technical experience and turns “late clients” into evidence: 4 of 6 closed shoots overdue past 7 days.</p>
             </li>
             <li class="case-step">
-              <span class="case-stage">F8 · F12</span>
+              <span class="case-stage" data-i18n="case2Stage">02 · Scope lock</span>
               <h4 class="case-step-title" data-i18n="case2Title">Confirmed scope</h4>
               <p class="case-step-body" data-i18n="case2Body">Human locks the first version: email reminder one day before due date, explicit exclusions, and verifiable empty-email failure scenarios.</p>
             </li>
             <li class="case-step">
-              <span class="case-stage">F15 · F16</span>
+              <span class="case-stage" data-i18n="case3Stage">03 · Fresh review</span>
               <h4 class="case-step-title" data-i18n="case3Title">Fresh review catches the bug</h4>
               <p class="case-step-body" data-i18n="case3Body">An independent reviewer with zero implementation context finds that whitespace-only email cells aren't skipped. Fixed and re-verified.</p>
             </li>
             <li class="case-step">
-              <span class="case-stage">F5 · F6</span>
+              <span class="case-stage" data-i18n="case4Stage">04 · Hotfix</span>
               <h4 class="case-step-title" data-i18n="case4Title">Calm hotfix recovery</h4>
               <p class="case-step-body" data-i18n="case4Body">Manual script rerun sends duplicate reminders to 3 clients. Piton pauses sending first, logs recovery, and tracks the 24-hour backfill.</p>
             </li>
             <li class="case-step">
-              <span class="case-stage">F14 · C12</span>
+              <span class="case-stage" data-i18n="case5Stage">05 · Phase two</span>
               <h4 class="case-step-title" data-i18n="case5Title">Controlled phase two</h4>
               <p class="case-step-body" data-i18n="case5Body">Installment reminders add a mid-flight request to CC the photographer; Piton marks the spec increment and pauses for confirmation.</p>
             </li>
