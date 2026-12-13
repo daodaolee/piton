@@ -1,645 +1,78 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>piton: Let AI climb fast. Never let go of the rope.</title>
-  <meta name="description" content="Plain-language guardrails for building software with AI: turn rough ideas into clear scope, skip ceremony on tiny edits, pause before big changes, and check work before shipping." />
-  <meta property="og:title" content="piton: Let AI climb fast. Never let go of the rope." />
-  <meta property="og:description" content="Skip ceremony on tiny edits, pause to confirm before big changes, and automatically verify AI work before you ship." />
-  <meta property="og:type" content="website" />
-  <meta name="theme-color" content="#F1F2F4" />
-  <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="icon" type="image/png" href="assets/favicon.png" />
-  <link rel="icon" type="image/png" href="assets/favicon.png" media="(prefers-color-scheme: light)" />
-  <link rel="icon" type="image/png" href="assets/favicon-dark.png" media="(prefers-color-scheme: dark)" />
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>piton — 用 AI 做软件，方向由你定。</title>
+  <meta name="description" content="跟着摄影师小林走一遍，看看用上 Piton 的 AI 编程助手，什么时候能自己做，什么时候会停下来问你。">
+  <meta name="application-name" content="Piton v0.3.0">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="piton — 用 AI 做软件，方向由你定。">
+  <meta property="og:description" content="跟着摄影师小林走一遍，看看用上 Piton 的 AI 编程助手，什么时候能自己做，什么时候会停下来问你。">
+  <meta property="og:image" content="https://daodaolee.cn/piton/assets/summit.jpg">
+  <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="icon" href="assets/favicon-dark.png" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="styles.css?v=ascent">
+  <script defer src="routes.js"></script>
+  <script defer src="map.js"></script>
+  <script defer src="app.js?v=ascent"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
-
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand-link" href="#top" aria-label="piton home" translate="no">
-        <span class="brand-wordmark">piton</span>
-        <span class="brand-version">v0.3.0</span>
-      </a>
-
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#case-study" data-i18n="navCase">Real story</a>
-        <a href="#router" data-i18n="navRouter">How it adapts</a>
-        <a href="#proof" data-i18n="navProof">Auto-check</a>
-        <a href="#strata" data-i18n="navStrata">Under the hood</a>
-      </nav>
-
-      <div class="header-actions">
-        <div class="lang-switch" role="group" aria-label="Language">
-          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
-          <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false">中文</button>
-        </div>
-        <a class="github-link" href="https://github.com/daodaolee/piton" target="_blank" rel="noopener noreferrer">
-          <span>GitHub</span>
-          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M4.5 11.5L11.5 4.5M11.5 4.5H5.75M11.5 4.5V10.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol viewBox="0 0 24 24" id="arrow"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+    <symbol viewBox="0 0 24 24" id="copy"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+  </svg>
+  <header>
+    <nav class="wrap">
+      <a class="logo" href="#top"><img src="assets/piton-logo.svg" alt="">piton</a>
+      <details id="menu">
+        <summary data-t="example">场景</summary>
+        <div id="list"></div>
+      </details>
+      <a class="wide" href="https://github.com/daodaolee/piton/blob/main/README.zh-CN.md" id="docs" data-t="docs">使用文档</a>
+      <a class="repo" href="https://github.com/daodaolee/piton">GitHub <svg class="icon"><use href="#arrow"/></svg></a>
+      <button id="lang" lang="en">EN</button>
+      <a class="start" href="#start" data-t="start">开始使用</a>
+    </nav>
+  </header>
+  <div class="mist" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div id="crossing" aria-hidden="true"><span></span><strong></strong><p></p></div>
+  <main id="top">
+    <div class="landscape">
+      <div class="art">
+        <img src="assets/summit.jpg" alt="" fetchpriority="high" width="1672" height="941">
+        <svg viewBox="0 0 1672 941" aria-hidden="true">
+          <defs><path id="trail"/></defs>
+          <use href="#trail" class="halo"/>
+          <use href="#trail" class="plan"/>
+          <use href="#trail" id="rope"/>
+          <circle id="tip" r="9" fill="#fa581c" stroke="#fff" stroke-width="3"/>
+          <g id="pins"></g>
+        </svg>
+        <div id="stops" role="group" aria-label="路线节点"></div>
       </div>
     </div>
-  </header>
-
-  <main id="main">
-    <!-- Plate 1: Monumental Opening Engraving Plate -->
-    <section id="top" class="opening-plate" aria-labelledby="hero-heading">
-      <svg class="opening-topo-ribbon" viewBox="0 0 1440 720" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M-40 610 C 260 560, 520 640, 860 520 C 1100 435, 1280 410, 1480 350" fill="none" stroke="#D3D8E0" stroke-width="1"/>
-        <path d="M-40 660 C 280 615, 560 680, 900 570 C 1140 492, 1300 468, 1480 415" fill="none" stroke="#D3D8E0" stroke-width="1"/>
-        <path d="M720 -20 C 860 120, 1020 155, 1480 95" fill="none" stroke="#D3D8E0" stroke-width="1"/>
-      </svg>
-
-      <div class="container opening-grid">
-        <div class="opening-copy">
-          <h1 id="hero-heading" class="hero-title" data-i18n-html="heroTitle">
-            Let AI climb fast.<br /><span class="hero-accent">Never let go</span> of the rope.
-          </h1>
-          <p class="hero-lead" data-i18n="heroLead">
-            Plain-language guardrails for building software with AI: turn a rough idea into clear scope, skip ceremony on tiny edits, pause before big changes, and check the work before you ship.
-          </p>
-
-          <div class="starter-plate" aria-label="Quick start">
-            <div class="starter-tabs" role="tablist" aria-label="Install or invoke mode">
-              <button type="button" class="starter-tab" role="tab" id="tab-prompt" aria-controls="starter-panel" aria-selected="true" data-starter="prompt" data-i18n="tabPrompt">Tell your AI</button>
-              <button type="button" class="starter-tab" role="tab" id="tab-skill" aria-controls="starter-panel" aria-selected="false" data-starter="skill" data-i18n="tabSkill">Add to your AI</button>
-              <button type="button" class="starter-tab" role="tab" id="tab-cli" aria-controls="starter-panel" aria-selected="false" data-starter="cli" data-i18n="tabCli">Add to a repo</button>
-            </div>
-            <div id="starter-panel" role="tabpanel" aria-labelledby="tab-prompt">
-              <p class="starter-caption" id="starter-caption"></p>
-              <div class="starter-output" id="starter-output"></div>
-              <div class="starter-footer">
-                <button type="button" class="btn-primary" id="starter-copy-btn">
-                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <rect x="5" y="5" width="8.5" height="8.5" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
-                    <path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2H3.5A1.5 1.5 0 0 0 2 3.5V9.5A1.5 1.5 0 0 0 3.5 11H5" stroke="currentColor" stroke-width="1.5"/>
-                  </svg>
-                  <span id="starter-copy-label">Copy prompt</span>
-                </button>
-                <span class="starter-hint" id="starter-hint"></span>
-              </div>
-            </div>
-          </div>
-
-          <div class="opening-meta">
-            <a class="jump-link" href="#case-study">
-              <span data-i18n="heroJump">See a real example</span>
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M8 3.25V12.75M8 12.75L4.25 9M8 12.75L11.75 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </a>
-            <span class="opening-meta-note" data-i18n="heroMeta">Zero dependencies · EN &amp; 简体中文 · MIT License</span>
-          </div>
-        </div>
-
-        <div class="opening-art">
-          <div class="specimen-stage" id="specimen-stage">
-            <svg class="piton-specimen" viewBox="0 0 460 396" role="img" aria-label="Hand-drawn piton in four interactive parts">
-              <g class="draft-guides" aria-hidden="true">
-                <path d="M10 8h16m-8 -6v12 M434 8h16m-8 -6v12 M10 374h16m-8 -8v16 M434 374h16m-8 -8v16" />
-                <text x="34" y="11" class="draft-micro" id="specimen-title-tag">PITON · 4 PARTS</text>
-                <text x="424" y="11" text-anchor="end" class="draft-micro" id="specimen-status-tag">ASSEMBLED · 4 PARTS</text>
-              </g>
-              <g class="explosion-axes" aria-hidden="true" opacity="0">
-                <path d="M175 313 320 37 M293 131 418 153" stroke-dasharray="3 5" />
-                <path d="m170 310 10 5m33-93 10 5m33-93 10 5m49-104 10 5 M294 126l-2 10m62 0-2 10m67 2-2 10" />
-              </g>
-              <g class="specimen-leaders" aria-hidden="true" opacity="0">
-                <path data-leader="l0" />
-                <path data-leader="l1" />
-                <path data-leader="l2" />
-                <path data-leader="l3" />
-              </g>
-              <g class="parts-assembly" transform="translate(80, 32)" aria-hidden="true">
-                <g class="specimen-part" id="piton-part-l3" data-part="l3">
-                  <image href="assets/piton-part-l3.svg" width="300" height="294" />
-                  <path class="part-hit" d="M13 287 45 255 45 227 34 198 75 196 104 190 155 192 190 200 217 175 254 176 286 168 271 185 230 196 215 225 250 246 217 243 187 248 192 274 149 275 115 264 70 270 31 283Z" />
-                </g>
-                <g class="specimen-part" id="piton-part-l0" data-part="l0">
-                  <image href="assets/piton-part-l0.svg" width="300" height="294" />
-                  <path class="part-hit" d="M163 79 199 99 199 111 134 234 108 259 79 264 75 258Z" />
-                </g>
-                <g class="specimen-part" id="piton-part-l1" data-part="l1">
-                  <image href="assets/piton-part-l1.svg" width="300" height="294" />
-                  <path class="part-hit" fill-rule="evenodd" d="M155 63C147 35 164 7 197 7S247 28 248 53 231 99 199 105L188 90C174 91 159 77 155 63ZM177 56C177 71 189 79 201 79S223 68 223 54 215 31 201 31 177 41 177 56Z" />
-                </g>
-                <g class="specimen-part" id="piton-part-l2" data-part="l2">
-                  <image href="assets/piton-part-l2.svg" width="300" height="294" />
-                  <path class="part-hit" fill-rule="evenodd" d="M193 82C192 66 203 58 217 59S239 73 243 85L257 124Q267 152 246 156 225 160 215 135ZM207 83 225 131Q233 151 243 142L235 118 223 93Q220 76 215 75T207 83Z" />
-                </g>
-              </g>
-              <g class="specimen-labels" aria-hidden="true" opacity="0">
-                <text data-callout="l0" text-anchor="end">Rules</text>
-                <text data-callout="l1">Pace</text>
-                <text data-callout="l2">Notes</text>
-                <text data-callout="l3" text-anchor="end">Check</text>
-              </g>
-              <text x="230" y="377" text-anchor="middle" class="specimen-wordmark" translate="no">piton</text>
-            </svg>
-
-            <div class="specimen-console">
-              <div class="specimen-console-top">
-                <div class="specimen-modes" role="group" aria-label="Assembly view">
-                  <button type="button" data-specimen-view="assembled" aria-pressed="true">Assembled</button>
-                  <button type="button" data-specimen-view="exploded" aria-pressed="false">Exploded</button>
-                </div>
-                <div class="specimen-part-tabs" role="group" aria-label="Inspect a part">
-                  <button type="button" data-specimen-view="l0" aria-pressed="false">Rules</button>
-                  <button type="button" data-specimen-view="l1" aria-pressed="false">Pace</button>
-                  <button type="button" data-specimen-view="l2" aria-pressed="false">Notes</button>
-                  <button type="button" data-specimen-view="l3" aria-pressed="false">Check</button>
-                </div>
-              </div>
-              <p class="specimen-readout" id="specimen-readout" aria-live="polite"><strong>Assembled</strong> Four habits working together so AI moves fast without going off track.</p>
-            </div>
-          </div>
-        </div>
+    <section class="wrap intro">
+      <div>
+        <h1><span data-t="title">用 AI 做软件，</span><br><em data-t="accent">方向由你定。</em></h1>
+        <p data-t="lead">Piton 是一套给 AI 编程助手用的开源规则。你说“帮我做个催款提醒”，助手会先问一句：“提醒你去催，还是直接给客户发邮件？”</p>
+        <a class="primary" href="#new"><span data-t="try">看看摄影师小林怎么用</span><svg class="icon down"><use href="#arrow"/></svg></a>
       </div>
     </section>
-
-    <!-- Plate 2: Real Human Story First (What Piton Actually Does) -->
-    <section id="case-study" class="case-band" aria-labelledby="case-heading">
-      <div class="container">
-        <div class="case-header">
-          <div>
-            <h2 id="case-heading" class="section-title" data-i18n="caseTitle">What does it actually do? Follow one real project.</h2>
-            <p class="section-lead" data-i18n="caseLead">
-              Lin is a freelance photographer who does not write code. She started with one sentence: “Automatically remind clients with unpaid balances.” Here is how Piton guided her from idea to launch and version two.
-            </p>
-          </div>
-          <a class="stratum-link" data-repo-link="demo" href="https://github.com/daodaolee/piton/blob/main/en/demo/balance-reminder.md" target="_blank" rel="noopener noreferrer" data-i18n="caseLink">Read full story →</a>
-        </div>
-
-        <ol class="case-timeline">
-          <li class="case-step">
-            <span class="case-stage" data-i18n="case1Stage">01 · Clarify the idea</span>
-            <h3 class="case-step-title" data-i18n="case1Title">Plain questions, no jargon</h3>
-            <p class="case-step-body" data-i18n="case1Body">AI asks a few everyday questions instead of throwing tech terms at her, turning a vague headache into clear facts: 4 of her last 6 shoots were paid over a week late.</p>
-          </li>
-          <li class="case-step">
-            <span class="case-stage" data-i18n="case2Stage">02 · Agree before coding</span>
-            <h3 class="case-step-title" data-i18n="case2Title">Lock what version one does</h3>
-            <p class="case-step-body" data-i18n="case2Body">Before writing code, Lin confirms the exact boundary: send an email reminder one day before the due date, skip blank email cells, and leave everything else out of v1.</p>
-          </li>
-          <li class="case-step">
-            <span class="case-stage" data-i18n="case3Stage">03 · Second AI checks</span>
-            <h3 class="case-step-title" data-i18n="case3Title">A fresh AI catches a hidden bug</h3>
-            <p class="case-step-body" data-i18n="case3Body">A separate AI that didn’t write the code tests edge cases and spots that a cell containing only spaces would crash sending. Fixed and re-checked before launch.</p>
-          </li>
-          <li class="case-step">
-            <span class="case-stage" data-i18n="case4Stage">04 · Calm recovery</span>
-            <h3 class="case-step-title" data-i18n="case4Title">Fix accidents first, log after</h3>
-            <p class="case-step-body" data-i18n="case4Body">Running the script twice sends duplicate reminders to 3 clients. Piton pauses sending immediately to stop the damage, then records what happened and follows up within 24 hours.</p>
-          </li>
-          <li class="case-step">
-            <span class="case-stage" data-i18n="case5Stage">05 · Version two</span>
-            <h3 class="case-step-title" data-i18n="case5Title">New requests never sneak in</h3>
-            <p class="case-step-body" data-i18n="case5Body">Midway through adding installment reminders, Lin asks to CC herself too. Piton notes the extra request and pauses to confirm before changing the rest of the project.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- Plate 3: Canvas-Design Alpine Elevation Belay Wall & Linked Everyday Workbench -->
-    <section id="router" class="router-band" aria-labelledby="router-heading">
-      <div class="container">
-        <div class="split-head">
-          <div class="split-head-copy">
-            <h2 id="router-heading" class="section-title" data-i18n="routerTitle">Hands-off for small tweaks. Pause before big moves.</h2>
-            <p class="section-lead" data-i18n="routerLead">
-              Pick a task or flip the everyday switches below. Watch when Piton stays out of your way, when it asks you first, and what it checks before you ship.
-            </p>
-          </div>
-          <div class="preset-strip" role="group" aria-label="Task presets">
-            <button type="button" class="preset-btn" data-preset="small" aria-pressed="false" data-i18n="presetSmall">Tweak a button icon</button>
-            <button type="button" class="preset-btn" data-preset="feature" aria-pressed="true" data-i18n="presetFeature">Add balance reminders</button>
-            <button type="button" class="preset-btn" data-preset="hotfix" aria-pressed="false" data-i18n="presetHotfix">Duplicate emails live</button>
-            <button type="button" class="preset-btn" data-preset="project" aria-pressed="false" data-i18n="presetProject">Build a new app</button>
-          </div>
-        </div>
-
-        <div class="belay-instrument" id="belay-instrument" data-tier="feature">
-          <!-- Upper Dark Topographic Elevation Wall -->
-          <div class="belay-wall" aria-live="polite">
-            <div class="belay-wall-head">
-              <div class="belay-tier-cluster">
-                <h3 class="route-tier-name" id="route-tier-name">New feature</h3>
-                <span class="route-stop-badge" id="route-stop-badge">Ask once first · second AI checks</span>
-              </div>
-              <div class="belay-exposure-readout">
-                <span class="exposure-dot" aria-hidden="true"></span>
-                <span id="route-exposure-tag">Medium risk · Confirm &amp; review</span>
-              </div>
-            </div>
-
-            <div class="pitch-scroll">
-              <svg class="pitch-svg" id="pitch-svg" viewBox="0 0 1120 326" role="img" aria-label="Interactive alpine elevation profile showing how Piton places human confirmation anchors according to task risk">
-                <defs>
-                  <pattern id="wall-rock-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
-                    <line x1="0" y1="0" x2="0" y2="10" stroke="#2D3442" stroke-width="1.1" />
-                  </pattern>
-                  <linearGradient id="cliff-mass-grad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#222732" />
-                    <stop offset="100%" stop-color="#14171E" />
-                  </linearGradient>
-                  <linearGradient id="fall-zone-grad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#E25B30" stop-opacity="0.22" />
-                    <stop offset="100%" stop-color="#E25B30" stop-opacity="0" />
-                  </linearGradient>
-                </defs>
-
-                <!-- Precision Alpine Elevation Grid (0m to 120m) -->
-                <g class="wall-grid" aria-hidden="true">
-                  <line x1="56" y1="76" x2="1096" y2="76" class="grid-rule" />
-                  <line x1="56" y1="142" x2="1096" y2="142" class="grid-rule" />
-                  <line x1="56" y1="208" x2="1096" y2="208" class="grid-rule" />
-                  <line x1="56" y1="274" x2="1096" y2="274" class="grid-rule" />
-                  <text x="44" y="80" text-anchor="end" class="grid-elev">120m</text>
-                  <text x="44" y="146" text-anchor="end" class="grid-elev">80m</text>
-                  <text x="44" y="212" text-anchor="end" class="grid-elev">40m</text>
-                  <text x="44" y="278" text-anchor="end" class="grid-elev">0m</text>
-                </g>
-
-                <!-- Distant Back Ridge Silhouette -->
-                <path id="cliff-back" class="cliff-back" d="M 56 326 L 56 248 L 280 218 L 540 166 L 820 124 L 1096 98 L 1096 326 Z" />
-
-                <!-- Morphing Primary Alpine Cliff Mass + Lithographic Hatching -->
-                <path id="cliff-fill" class="cliff-fill" d="M 56 326 L 56 264 L 220 232 L 450 198 L 690 166 L 910 140 L 1096 124 L 1096 326 Z" />
-                <path id="cliff-hatch" class="cliff-hatch" d="M 56 326 L 56 264 L 220 232 L 450 198 L 690 166 L 910 140 L 1096 124 L 1096 326 Z" />
-                <path id="cliff-strata-a" class="cliff-strata" d="M 56 290 L 320 256 L 680 212 L 1096 168" />
-                <path id="cliff-strata-b" class="cliff-strata" d="M 220 326 L 560 278 L 880 238 L 1096 212" />
-                <path id="cliff-ridge" class="cliff-ridge" d="M 56 264 L 220 232 L 450 198 L 690 166 L 910 140 L 1096 124" />
-
-                <!-- Subtle Vertical Exposure Columns Under Anchored Pitons -->
-                <g class="fall-zones" aria-hidden="true">
-                  <rect id="fall-zone-0" class="fall-zone" x="132" y="248" width="28" height="78" />
-                  <rect id="fall-zone-1" class="fall-zone" x="346" y="212" width="28" height="114" />
-                  <rect id="fall-zone-2" class="fall-zone" x="566" y="182" width="28" height="144" />
-                  <rect id="fall-zone-3" class="fall-zone" x="786" y="154" width="28" height="172" />
-                  <rect id="fall-zone-4" class="fall-zone" x="1006" y="132" width="28" height="194" />
-                </g>
-
-                <!-- Four Dynamic Belay Rope Segments -->
-                <path id="rope-seg-0" class="rope-segment" d="M 146 248 L 360 212" />
-                <path id="rope-seg-1" class="rope-segment" d="M 360 212 L 580 182" />
-                <path id="rope-seg-2" class="rope-segment" d="M 580 182 L 800 154" />
-                <path id="rope-seg-3" class="rope-segment" d="M 800 154 L 1020 132" />
-
-                <!-- Five Clickable Alpine Route Stations -->
-                <g class="pitch-node" data-node="0" transform="translate(146, 248)">
-                  <circle class="node-hit" r="28" fill="transparent" />
-                  <circle class="anchor-halo" r="18" />
-                  <circle class="anchor-base" r="7.5" />
-                  <g class="anchor-piton-glyph" aria-hidden="true">
-                    <path d="M -3.5 -22 L 3.5 -22 L 0 -3 Z" fill="#E25B30" />
-                    <circle cx="0" cy="-28" r="7" fill="#15181F" stroke="#E25B30" stroke-width="2.6" />
-                    <circle cx="0" cy="-28" r="2.2" fill="#F4A58A" />
-                  </g>
-                  <text class="pitch-node-label" y="-66" text-anchor="middle" data-node-label="0">Assess</text>
-                  <text class="pitch-node-sub" y="-48" text-anchor="middle" data-node-sub="0">Scope &amp; risk</text>
-                </g>
-
-                <g class="pitch-node" data-node="1" transform="translate(360, 212)">
-                  <circle class="node-hit" r="28" fill="transparent" />
-                  <circle class="anchor-halo" r="18" />
-                  <circle class="anchor-base" r="7.5" />
-                  <g class="anchor-piton-glyph" aria-hidden="true">
-                    <path d="M -3.5 -22 L 3.5 -22 L 0 -3 Z" fill="#E25B30" />
-                    <circle cx="0" cy="-28" r="7" fill="#15181F" stroke="#E25B30" stroke-width="2.6" />
-                    <circle cx="0" cy="-28" r="2.2" fill="#F4A58A" />
-                  </g>
-                  <text class="pitch-node-label" y="-66" text-anchor="middle" data-node-label="1">Confirm</text>
-                  <text class="pitch-node-sub" y="-48" text-anchor="middle" data-node-sub="1">Spec + scenarios</text>
-                </g>
-
-                <g class="pitch-node" data-node="2" transform="translate(580, 182)">
-                  <circle class="node-hit" r="28" fill="transparent" />
-                  <circle class="anchor-halo" r="18" />
-                  <circle class="anchor-base" r="7.5" />
-                  <g class="anchor-piton-glyph" aria-hidden="true">
-                    <path d="M -3.5 -22 L 3.5 -22 L 0 -3 Z" fill="#E25B30" />
-                    <circle cx="0" cy="-28" r="7" fill="#15181F" stroke="#E25B30" stroke-width="2.6" />
-                    <circle cx="0" cy="-28" r="2.2" fill="#F4A58A" />
-                  </g>
-                  <text class="pitch-node-label" y="-66" text-anchor="middle" data-node-label="2">Build</text>
-                  <text class="pitch-node-sub" y="-48" text-anchor="middle" data-node-sub="2">Small loops</text>
-                </g>
-
-                <g class="pitch-node" data-node="3" transform="translate(800, 154)">
-                  <circle class="node-hit" r="28" fill="transparent" />
-                  <circle class="anchor-halo" r="18" />
-                  <circle class="anchor-base" r="7.5" />
-                  <g class="anchor-piton-glyph" aria-hidden="true">
-                    <path d="M -3.5 -22 L 3.5 -22 L 0 -3 Z" fill="#E25B30" />
-                    <circle cx="0" cy="-28" r="7" fill="#15181F" stroke="#E25B30" stroke-width="2.6" />
-                    <circle cx="0" cy="-28" r="2.2" fill="#F4A58A" />
-                  </g>
-                  <text class="pitch-node-label" y="-66" text-anchor="middle" data-node-label="3">Review</text>
-                  <text class="pitch-node-sub" y="-48" text-anchor="middle" data-node-sub="3">Fresh context</text>
-                </g>
-
-                <g class="pitch-node" data-node="4" transform="translate(1020, 132)">
-                  <circle class="node-hit" r="28" fill="transparent" />
-                  <circle class="anchor-halo" r="18" />
-                  <circle class="anchor-base" r="7.5" />
-                  <g class="anchor-piton-glyph" aria-hidden="true">
-                    <path d="M -3.5 -22 L 3.5 -22 L 0 -3 Z" fill="#E25B30" />
-                    <circle cx="0" cy="-28" r="7" fill="#15181F" stroke="#E25B30" stroke-width="2.6" />
-                    <circle cx="0" cy="-28" r="2.2" fill="#F4A58A" />
-                  </g>
-                  <text class="pitch-node-label" y="-66" text-anchor="middle" data-node-label="4">Deliver</text>
-                  <text class="pitch-node-sub" y="-48" text-anchor="middle" data-node-sub="4">Offline check</text>
-                </g>
-              </svg>
-            </div>
-
-            <div class="belay-wall-foot">
-              <p class="route-rationale" id="route-rationale"></p>
-              <span class="station-tip mono" id="station-tip"></span>
-            </div>
-          </div>
-
-          <!-- Lower Seamless Split: Everyday Switches <-> What Piton Does -->
-          <div class="router-details">
-            <div class="signals-col">
-              <h3 class="subcolumn-head">
-                <span data-i18n="signalsTitle">What kind of change is this?</span>
-                <span class="subcolumn-ref" data-i18n="signalsRef">Flip to test</span>
-              </h3>
-              <div class="signal-list">
-                <label class="signal-option" data-signal-wrap="greenfield">
-                  <input type="checkbox" class="sr-only" id="sig-greenfield" data-signal="greenfield" />
-                  <span class="signal-copy">
-                    <span class="signal-title" data-i18n="sigGreenfieldTitle">Starting a brand-new app or tool from scratch</span>
-                    <span class="signal-desc" data-i18n="sigGreenfieldDesc">You have an idea, not a finished plan or working codebase yet.</span>
-                  </span>
-                  <span class="signal-switch" aria-hidden="true"><span class="signal-thumb"></span></span>
-                </label>
-
-                <label class="signal-option" data-signal-wrap="outage">
-                  <input type="checkbox" class="sr-only" id="sig-outage" data-signal="outage" />
-                  <span class="signal-copy">
-                    <span class="signal-title" data-i18n="sigOutageTitle">Something live broke and needs an urgent fix</span>
-                    <span class="signal-desc" data-i18n="sigOutageDesc">Real users are affected right now—stop the damage first.</span>
-                  </span>
-                  <span class="signal-switch" aria-hidden="true"><span class="signal-thumb"></span></span>
-                </label>
-
-                <label class="signal-option" data-signal-wrap="sensitive">
-                  <input type="checkbox" class="sr-only" id="sig-sensitive" data-signal="sensitive" />
-                  <span class="signal-copy">
-                    <span class="signal-title" data-i18n="sigSensitiveTitle">Touches payments, logins, saved data, or user emails</span>
-                    <span class="signal-desc" data-i18n="sigSensitiveDesc">A mistake here costs money, loses data, or is hard to undo.</span>
-                  </span>
-                  <span class="signal-switch" aria-hidden="true"><span class="signal-thumb"></span></span>
-                </label>
-
-                <label class="signal-option" data-signal-wrap="broad">
-                  <input type="checkbox" class="sr-only" id="sig-broad" data-signal="broad" />
-                  <span class="signal-copy">
-                    <span class="signal-title" data-i18n="sigBroadTitle">Adds a new feature or touches several parts at once</span>
-                    <span class="signal-desc" data-i18n="sigBroadDesc">More than a tiny tweak—needs clear rules on what counts as done.</span>
-                  </span>
-                  <span class="signal-switch" aria-hidden="true"><span class="signal-thumb"></span></span>
-                </label>
-              </div>
-            </div>
-
-            <div class="ledger-col">
-              <h3 class="subcolumn-head">
-                <span data-i18n="blueprintTitle">What Piton does for you</span>
-                <span class="subcolumn-ref" translate="no">piton/</span>
-              </h3>
-              <div class="spec-ledger" id="spec-ledger">
-                <div class="spec-row" data-ledger-row="stops">
-                  <h4 class="spec-label" data-i18n="specStops">When it pauses</h4>
-                  <ul class="spec-list" id="spec-stops"></ul>
-                </div>
-                <div class="spec-row" data-ledger-row="files">
-                  <h4 class="spec-label" data-i18n="specFiles">What it saves</h4>
-                  <ul class="spec-list" id="spec-files"></ul>
-                </div>
-                <div class="spec-row" data-ledger-row="gate">
-                  <h4 class="spec-label" data-i18n="specGate">Before shipping</h4>
-                  <ul class="spec-list" id="spec-gate"></ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Plate 4: Obsidian Basalt Auto-Check Proof -->
-    <section id="proof" class="basalt-band" aria-labelledby="proof-heading">
-      <div class="container">
-        <div class="split-head">
-          <div class="split-head-copy">
-            <h2 id="proof-heading" class="section-title" data-i18n="proofTitle">AI loves to say “all done.” Piton checks the receipts.</h2>
-            <p class="section-lead" data-i18n="proofLead">
-              If an AI skips your sign-off or claims a bug is fixed without proof, plain chat instructions won’t stop it. Piton runs a built-in script on the actual notes and blocks delivery until the proof is real.
-            </p>
-          </div>
-          <div class="proof-controls" role="tablist" aria-label="Verification scenarios">
-            <button type="button" class="proof-btn" role="tab" aria-selected="true" data-proof="pass">
-              <span class="proof-dot" aria-hidden="true"></span>
-              <span data-i18n="proofPass">Ready to ship</span>
-            </button>
-            <button type="button" class="proof-btn" role="tab" aria-selected="false" data-proof="placeholder">
-              <span class="proof-dot is-fail" aria-hidden="true"></span>
-              <span data-i18n="proofPlaceholder">Skipped your sign-off</span>
-            </button>
-            <button type="button" class="proof-btn" role="tab" aria-selected="false" data-proof="review">
-              <span class="proof-dot is-fail" aria-hidden="true"></span>
-              <span data-i18n="proofReview">Claimed fixed without proof</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="proof-workbench">
-          <div class="proof-pane">
-            <div class="proof-pane-head">
-              <span id="proof-filename">piton/tasks/1/confirmations/1.md</span>
-              <span id="proof-rule-tag">Record written by AI</span>
-            </div>
-            <div class="record-lines" id="proof-record-lines" role="region" aria-label="Markdown record excerpt"></div>
-          </div>
-
-          <div class="proof-pane">
-            <div class="proof-pane-head">
-              <span id="proof-checker-name">check_feature_records.py</span>
-              <span class="exit-pill is-pass" id="proof-exit-pill">Passed · exit 0</span>
-            </div>
-            <div class="terminal-output" id="proof-terminal" aria-live="polite"></div>
-            <div class="proof-takeaway" id="proof-takeaway"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Plate 5: Under the Hood (Why It Stays Fast) -->
-    <section id="strata" class="strata-band" aria-labelledby="strata-heading">
-      <div class="container">
-        <div class="strata-split">
-          <div class="strata-intro">
-            <h2 id="strata-heading" class="section-title" data-i18n="strataTitle">Under the hood: why it stays thorough without slowing AI down.</h2>
-            <p class="section-lead" data-i18n="strataLead">
-              You never have to read a giant manual—and neither does your AI. Piton splits its rules into four small layers and loads only the exact page needed for the step you are on.
-            </p>
-
-            <!-- Interactive Geological Strata Cross-Section (no tabindex trap; mirrors right accordion buttons) -->
-            <svg class="strata-cross-section" id="strata-cross-section" viewBox="0 0 360 226" role="img" aria-label="Geological cross-section showing layers L3 through L0 anchored by a vertical piton shaft">
-              <!-- Forged vertical piton spine cleanly tucked on the left architectural rail (zero text overlap!) -->
-              <g class="geo-spine" aria-hidden="true">
-                <line x1="14" y1="14" x2="14" y2="196" stroke="#15171C" stroke-width="1.75" stroke-dasharray="3 3" opacity="0.34" />
-                <circle cx="14" cy="12" r="5" fill="#F1F2F4" stroke="#BD3E19" stroke-width="2" />
-                <polygon points="10,192 18,192 14,206" fill="#BD3E19" />
-              </g>
-              <!-- L3 Surface Tooling -->
-              <g class="geo-band" data-geo-stratum="3">
-                <path class="geo-fill" d="M 30 20 L 132 15 L 244 22 L 348 16 L 348 62 L 244 68 L 132 61 L 30 66 Z" />
-                <text x="42" y="46" class="geo-code" translate="no">L3</text>
-                <text x="76" y="46" class="geo-label" data-geo-label="3">Auto-checks &amp; tools</text>
-                <text x="336" y="46" text-anchor="end" class="geo-meta" data-geo-meta="3">4 check scripts</text>
-              </g>
-              <!-- L2 Record Guides -->
-              <g class="geo-band" data-geo-stratum="2">
-                <path class="geo-fill" d="M 30 66 L 132 61 L 244 68 L 348 62 L 348 110 L 244 116 L 132 109 L 30 114 Z" />
-                <text x="42" y="94" class="geo-code" translate="no">L2</text>
-                <text x="76" y="94" class="geo-label" data-geo-label="2">Note templates</text>
-                <text x="336" y="94" text-anchor="end" class="geo-meta" data-geo-meta="2">18 templates</text>
-              </g>
-              <!-- L1 Workflow Fault-Line -->
-              <g class="geo-band" data-geo-stratum="1">
-                <path class="geo-fill" d="M 30 114 L 132 109 L 244 116 L 348 110 L 348 158 L 244 164 L 132 157 L 30 162 Z" />
-                <text x="42" y="142" class="geo-code" translate="no">L1</text>
-                <text x="76" y="142" class="geo-label" data-geo-label="1">Work pace</text>
-                <text x="336" y="142" text-anchor="end" class="geo-meta" data-geo-meta="1">4 task sizes</text>
-              </g>
-              <!-- L0 Bedrock Constitution -->
-              <g class="geo-band is-active" data-geo-stratum="0">
-                <path class="geo-fill" d="M 30 162 L 132 157 L 244 164 L 348 158 L 348 210 L 30 210 Z" />
-                <text x="42" y="191" class="geo-code" translate="no">L0</text>
-                <text x="76" y="191" class="geo-label" data-geo-label="0">Ground rules</text>
-                <text x="336" y="191" text-anchor="end" class="geo-meta" data-geo-meta="0">Core rules</text>
-              </g>
-            </svg>
-          </div>
-
-          <div class="strata-ledger" id="strata-ledger">
-            <div class="stratum-item">
-              <button type="button" class="stratum-trigger" aria-expanded="true" aria-controls="stratum-panel-0" data-stratum="0">
-                <span class="stratum-code">L0</span>
-                <span class="stratum-name" data-i18n="l0Name">Ground rules</span>
-                <span class="stratum-chevron" aria-hidden="true">
-                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </span>
-                <span class="stratum-summary" data-i18n="l0Summary">The short non-negotiables: show proof, never hide failures, and never rewrite the rules without you.</span>
-              </button>
-              <div id="stratum-panel-0" class="stratum-panel">
-                <p class="stratum-detail-text" data-i18n="l0Detail">Only 114 lines long (116 in Chinese), backed by 131 real-world test cases. Clearly separates what scripts check, what a second AI checks, and what only you can approve.</p>
-                <a class="stratum-link" data-repo-link="constitution" href="https://github.com/daodaolee/piton/blob/main/en/constitution/constitution.md" target="_blank" rel="noopener noreferrer">en/constitution/constitution.md →</a>
-              </div>
-            </div>
-
-            <div class="stratum-item">
-              <button type="button" class="stratum-trigger" aria-expanded="false" aria-controls="stratum-panel-1" data-stratum="1">
-                <span class="stratum-code">L1</span>
-                <span class="stratum-name" data-i18n="l1Name">Work pace</span>
-                <span class="stratum-chevron" aria-hidden="true">
-                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </span>
-                <span class="stratum-summary" data-i18n="l1Summary">Five short playbooks that decide when AI should move fast, pause to ask, or bring in a second AI to check.</span>
-              </button>
-              <div id="stratum-panel-1" class="stratum-panel" hidden>
-                <p class="stratum-detail-text" data-i18n="l1Detail">Backed by 103 scenarios. Covers understanding an existing codebase before touching it, catching blind spots with a separate reviewer AI, and handling live emergencies calmly.</p>
-                <a class="stratum-link" data-repo-link="flow" href="https://github.com/daodaolee/piton/tree/main/en/flow" target="_blank" rel="noopener noreferrer">en/flow/ →</a>
-              </div>
-            </div>
-
-            <div class="stratum-item">
-              <button type="button" class="stratum-trigger" aria-expanded="false" aria-controls="stratum-panel-2" data-stratum="2">
-                <span class="stratum-code">L2</span>
-                <span class="stratum-name" data-i18n="l2Name">Note templates</span>
-                <span class="stratum-chevron" aria-hidden="true">
-                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </span>
-                <span class="stratum-summary" data-i18n="l2Summary">Eighteen bite-sized templates with concrete examples, so AI always writes clear, readable project notes.</span>
-              </button>
-              <div id="stratum-panel-2" class="stratum-panel" hidden>
-                <p class="stratum-detail-text" data-i18n="l2Detail">Every template is kept short on purpose and follows the same balance-reminder story from start to finish, with matching English and Chinese fields.</p>
-                <a class="stratum-link" data-repo-link="paradigms" href="https://github.com/daodaolee/piton/tree/main/en/paradigms" target="_blank" rel="noopener noreferrer">en/paradigms/ →</a>
-              </div>
-            </div>
-
-            <div class="stratum-item">
-              <button type="button" class="stratum-trigger" aria-expanded="false" aria-controls="stratum-panel-3" data-stratum="3">
-                <span class="stratum-code">L3</span>
-                <span class="stratum-name" data-i18n="l3Name">Auto-checks &amp; tools</span>
-                <span class="stratum-chevron" aria-hidden="true">
-                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </span>
-                <span class="stratum-summary" data-i18n="l3Summary">One-command installer, four automatic check scripts, and 14 up-to-date guides for popular tools.</span>
-              </button>
-              <div id="stratum-panel-3" class="stratum-panel" hidden>
-                <p class="stratum-detail-text" data-i18n="l3Detail">Runs anywhere Python 3 is installed—no extra packages or build step. Upgrading later refreshes the rules without touching your own notes or task history.</p>
-                <a class="stratum-link" data-repo-link="profiles" href="https://github.com/daodaolee/piton/tree/main/en/profiles" target="_blank" rel="noopener noreferrer">en/profiles/ →</a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Closing Plate & Bookend Footer -->
-    <section class="closing-band basalt-band" aria-labelledby="closing-heading">
-      <div class="container">
-        <div class="closing-grid">
-          <div>
-            <h2 id="closing-heading" class="closing-title" data-i18n="closingTitle">Get your AI using Piton in ten seconds.</h2>
-            <p class="closing-copy" data-i18n="closingCopy">
-              Add it to your AI assistant with one command, or paste the one-sentence prompt at the top of the page. Both English and Simplified Chinese versions are open-source and free to use.
-            </p>
-          </div>
-
-          <div class="closing-actions">
-            <div class="copy-strip">
-              <code class="copy-strip-code" id="closing-skill-cmd" translate="no">npx skills add daodaolee/piton --skill piton</code>
-              <button type="button" class="btn-quiet" data-copy-target="closing-skill-cmd" data-i18n="copyBtn">Copy</button>
-            </div>
-            <div class="copy-strip">
-              <code class="copy-strip-code" id="closing-install-cmd" translate="no">python3 -B tooling/install.py --lang en /path/to/project</code>
-              <button type="button" class="btn-quiet" data-copy-target="closing-install-cmd" data-i18n="copyBtn">Copy</button>
-            </div>
-          </div>
-        </div>
-
-        <footer class="site-footer">
-          <div class="footer-brand">
-            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <circle cx="10" cy="6" r="4" stroke="#F0805D" stroke-width="2" />
-              <path d="M8 10L12 10L10 19Z" fill="#F0805D" />
-            </svg>
-            <span class="mono">piton v0.3.0 · MIT</span>
-          </div>
-          <div class="footer-links">
-            <a href="https://github.com/daodaolee/piton" target="_blank" rel="noopener noreferrer" data-i18n="footRepo">Repository</a>
-            <a href="https://github.com/daodaolee/piton/blob/main/docs/localization.md" target="_blank" rel="noopener noreferrer" data-i18n="footL10n">Localization</a>
-            <a href="https://github.com/daodaolee/piton/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" data-i18n="footChangelog">Changelog</a>
-            <a href="https://github.com/daodaolee/piton/releases" target="_blank" rel="noopener noreferrer" data-i18n="footReleases">Releases</a>
-          </div>
-        </footer>
+    <div id="routes" class="wrap"></div>
+    <section class="wrap" id="start">
+      <div class="panel">
+        <h2 data-t="use">你手头有什么想做的？</h2>
+        <p data-t="how">选一句发给你的 AI 编程助手，再说说你遇到了什么麻烦。</p>
+        <select id="starter" aria-label="选择适合你的开场白"></select>
+        <p id="prompt"></p>
+        <button class="primary" id="copyPrompt"><svg class="icon"><use href="#copy"/></svg><span aria-live="polite" data-t="copy">复制这段话</span></button>
+        <a class="again" href="#new" data-t="another">回到小林的故事</a>
       </div>
     </section>
   </main>
-
-  <script src="app.js"></script>
 </body>
 </html>
