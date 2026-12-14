@@ -11,6 +11,12 @@ Capture the question and human reply for the current gate (F8, F12–F14). Use a
 - **Change item** links the original confirmation and applicable reply and states what survives. For wording-only edits, distinguish Approved version and Current wording version. Identify gates that must be repeated for a Direction change under C12.
 - **Backup evidence** links a restorable backup or revision before the authorized operation under C8.
 
+### Format pitfalls
+
+- Place `<a id="Q1"></a>` on its own line directly above `- Q1 ...` (never inline as `- <a id="Q1"></a>Q1`), and start every question entry with `Q<n>` so `Pending decisions` links resolve cleanly.
+- A gate marked `Gate status = Confirmed` requires **every** listed `Q<n>` to have `Source type = Human reply` and a resolvable **Reply link**. Mixing a human reply on `Q1` with `Source type = System receipt` on `Q2` fails F12; keep `Gate status = Pending confirmation` until every question has a human reply.
+- Record **Original message** verbatim and preserve superseded gates intact when appending a **Change item** for F14.
+
 ## Minimal example
 
 ```text

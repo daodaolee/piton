@@ -25,6 +25,12 @@ Material version = v1
 
 The first release runs once daily under Lin's local account and has no shared edit or execution path. Reassess on introduction of manual runs.
 
+### Format pitfalls
+
+- When storing scenarios in a Markdown table as above, add a numbered `## Behavior scenario index` in `piton/traceability.md` with standalone `<a id="S1"></a>` lines pointing to `tasks/<id>/scenarios.md`, and link the traceability matrix to `[S1](#S1)` so automated anchor checks can locate each scenario.
+- Keep `Material version = v1` on its own line matching the version cited in `confirmations/feature.md` and `review-request.md`.
+- Every requirement (`R1`, `R2`, ...) needs at least one explicit failure scenario under C3, and every observable result must specify persisted state as well as user-visible output.
+
 ## Checks
 
 Scripts check scenario references, versions, and matching review and delivery material (C2, C3, F3, F4, F7, F14–F16). Human audit or independent review assesses coverage, confirmation timing, and whether inputs and results are reproducible. For concurrency, use the same customer in both operations.

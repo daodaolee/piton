@@ -14,7 +14,14 @@ Use In progress, Pending confirmation, Pending review, Pending backfill, Unfinis
 
 ### Record links
 
-Resolve local Markdown links relative to the file containing them. Use exact artifact fragments and standalone HTML anchors for numbered entries. Keep evidence reachable from the project and retain original replies. Use None for an empty field where the schema permits it.
+Resolve local Markdown links relative to the file containing them (`2/delivery.md` from `piton/tasks/2.md`). Use exact artifact fragments and place standalone HTML anchors (`<a id="S1"></a>`) on their own line above the numbered entry. Keep evidence reachable from the project and retain original replies. Use None for an empty field where the schema permits it.
+
+### Format pitfalls
+
+- When no gate is waiting, write `Pending decisions = None` with no trailing parenthetical links (completed approvals belong in `Confirmation record`, not `Pending decisions`).
+- For a Small change marked `Delivered`, fill **Completion criteria**, **Delivery note**, and at least one **Verified** item with `Command` and `Output`. Under **Known issues**, give every entry a `Handling status` (`Still affects`, `Withdrawn`, or `Pending`).
+- While `Pending confirmation` before any verification command has run, write `- None` under **Verified**. Replace every `<TODO: ...>` placeholder before handoff.
+- Keep **Task ID** purely numeric (`1`, `2`, ...) matching `piton/tasks/<id>.md` and the row in `piton/status.md`.
 
 ## Minimal example
 

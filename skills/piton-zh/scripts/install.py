@@ -21,6 +21,7 @@ WORKSPACE_DIR = 'piton'
 MANIFEST_NAME = '.piton-manifest.json'
 RULE_DIRECTORIES = ('constitution', 'flow', 'paradigms')
 SKILL_VERSION_RE = re.compile(r'^\s*version:\s*"([^"]+)"\s*$', re.M)
+CONSTITUTION_VERSION_RE = re.compile(r'^(?:版本|Version)\s+(\d+\.\d+\.\d+)\s*$', re.M)
 TIER_EXAMPLES = (
     ('新功能', ('specification-increment.md', 'behavior-scenarios.md')),
     ('紧急修复', ('recovery-report-and-incident-tracking.md',)),
@@ -50,17 +51,46 @@ def read_kit_version():
     return 'unknown'
 
 
+def read_constitution_version(content_root):
+    constitution = content_root / 'constitution' / 'constitution.md'
+    if constitution.is_file():
+        match = CONSTITUTION_VERSION_RE.search(constitution.read_text(encoding='utf-8'))
+        if match:
+            return match.group(1)
+    return 'unknown'
+
+
 def copy_if_absent(source, destination):
     if lexists(destination):
         return False
     destination.parent.mkdir(parents=True, exist_ok=True)
+    data = source.read_bytes()
     with TemporaryDirectory(dir=destination.parent) as temporary:
         staged = Path(temporary) / source.name
-        staged.write_bytes(source.read_bytes())
+        staged.write_bytes(data)
         try:
             destination.hardlink_to(staged)
+            return True
         except FileExistsError:
             return False
+        except OSError:
+            pass
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    if hasattr(os, 'O_NOFOLLOW'):
+        flags |= os.O_NOFOLLOW
+    try:
+        fd = os.open(destination, flags, 0o666)
+    except FileExistsError:
+        return False
+    try:
+        with os.fdopen(fd, 'wb') as handle:
+            handle.write(data)
+    except BaseException:
+        try:
+            destination.unlink()
+        except OSError:
+            pass
+        raise
     return True
 
 
@@ -85,9 +115,10 @@ def read_manifest(workspace):
     return data
 
 
-def write_manifest(workspace, lang, profiles, managed_hashes):
+def write_manifest(workspace, lang, profiles, managed_hashes, constitution_version):
     payload = {
         'kit_version': read_kit_version(),
+        'constitution_version': constitution_version,
         'lang': lang,
         'profiles': sorted(set(profiles)),
         'managed_files': dict(sorted(managed_hashes.items())),
@@ -97,7 +128,10 @@ def write_manifest(workspace, lang, profiles, managed_hashes):
 
 
 def source_files(directory):
-    return sorted(path for path in directory.rglob('*') if path.name != '.DS_Store' and path.is_file())
+    return sorted(
+        path for path in directory.rglob('*')
+        if path.name != '.DS_Store' and path.suffix != '.pyc' and '__pycache__' not in path.parts and path.is_file()
+    )
 
 
 def resolve_profiles(spec, profiles_dir, parser):
@@ -185,12 +219,18 @@ def collect_install_files(lang, profile_files):
 
 @localized_cli
 def main():
+    available = available_languages()
     parser = argparse.ArgumentParser(description=tr('安装或安全升级 Piton 规则、模板与能力条目'))
-    parser.add_argument('--lang', choices=available_languages(), required=True)
+    parser.add_argument(
+        '--lang',
+        choices=available,
+        default=None,
+        help=tr('记录语言；首次安装双语套件时必填，升级已有项目或单语言 Skill 时可省略'),
+    )
     parser.add_argument(
         '--profiles',
         default=None,
-        help=tr('要安装的能力条目：none（默认）、all，或逗号分隔的能力名（如 react,nodejs）；升级时省略则沿用已装条目'),
+        help=tr('要安装的能力条目：none（默认）、all，或逗号分隔的能力名（如 react,nodejs）；升级时省略则沿用已装条目，显式传入则替换清单'),
     )
     parser.add_argument(
         '--upgrade',
@@ -202,18 +242,43 @@ def main():
         action='store_true',
         help=tr('配合 --upgrade 使用，强制覆盖本地已修改的托管只读文件（仍绝不覆盖 status.md）'),
     )
+    parser.add_argument(
+        '--strict',
+        action='store_true',
+        help=tr('配合 --upgrade 使用，有托管文件因本地已修改而被跳过时返回退出码 3'),
+    )
     parser.add_argument('project', type=Path, help=tr('已有项目目录'))
     args = parser.parse_args()
-    use_language(args.lang)
+    if args.lang:
+        use_language(args.lang)
     if args.force_upgrade and not args.upgrade:
         parser.error(tr('--force-upgrade 须与 --upgrade 同时使用。'))
+    if args.strict and not args.upgrade:
+        parser.error(tr('--strict 须与 --upgrade 同时使用。'))
     if not args.project.is_dir():
         parser.error(tr('项目目录不存在或不是目录：{0}', args.project))
 
-    _, _, content_root = resolve_layout(args.lang)
-    profiles_dir = content_root / 'profiles'
     workspace = args.project / WORKSPACE_DIR
     old_manifest = read_manifest(workspace)
+    detected_lang = old_manifest.get('lang') if old_manifest and old_manifest.get('lang') in ('en', 'zh') else None
+    if detected_lang is None:
+        for candidate in ('en', 'zh'):
+            if (workspace / 'locales' / f'{candidate}.json').is_file():
+                detected_lang = candidate
+                break
+    if args.lang is None:
+        if args.upgrade and detected_lang in available:
+            args.lang = detected_lang
+        elif args.upgrade and detected_lang and detected_lang not in available:
+            parser.error(tr('此项目已使用 {0}。请用 --lang {0} 保留记录格式。', detected_lang))
+        elif len(available) == 1:
+            args.lang = available[0]
+        else:
+            parser.error(tr('首次安装请传入 --lang（可选：{0}）；升级已有项目时可省略以沿用原语言。', '/'.join(available)))
+    use_language(args.lang)
+
+    _, _, content_root = resolve_layout(args.lang)
+    profiles_dir = content_root / 'profiles'
     other_lang = 'zh' if args.lang == 'en' else 'en'
     if ((old_manifest and old_manifest.get('lang') == other_lang)
             or (workspace / 'locales' / f'{other_lang}.json').is_file()):
@@ -297,19 +362,32 @@ def main():
                 print(tr('跳过（本地已修改，保留原文件） {0}', Path(WORKSPACE_DIR) / relative))
 
         existing_profiles = old_manifest.get('profiles', []) if old_manifest and isinstance(old_manifest.get('profiles'), list) else []
-        merged_profiles = ['all'] if ('all' in existing_profiles or 'all' in profile_names) else sorted(set(existing_profiles) | set(profile_names))
-        write_manifest(workspace, args.lang, merged_profiles, new_hashes)
+        if args.profiles is not None:
+            merged_profiles = profile_names
+            active_profile_keys = {
+                relative.as_posix() for _, relative in managed_files if relative.parts and relative.parts[0] == 'profiles'
+            }
+            for key in list(new_hashes):
+                if key.startswith('profiles/') and key not in active_profile_keys:
+                    new_hashes.pop(key, None)
+        elif args.upgrade:
+            merged_profiles = profile_names
+        else:
+            merged_profiles = ['all'] if ('all' in existing_profiles or 'all' in profile_names) else sorted(set(existing_profiles) | set(profile_names))
+        write_manifest(workspace, args.lang, merged_profiles, new_hashes, read_constitution_version(content_root))
     except OSError as error:
         parser.exit(1, tr('安装失败：{0}\n', error))
 
     if skipped_modified:
-        print(tr('提示｜有 {0} 个托管文件与上次安装不一致已保护跳过；确认备份后可加 --force-upgrade 强制覆盖。', len(skipped_modified)))
+        print(tr('警告｜有 {0} 个托管文件与上次安装不一致已保护跳过（{1}）；确认备份后可加 --force-upgrade 强制覆盖。', len(skipped_modified), tr('、').join(skipped_modified)))
     for tier, pages in TIER_EXAMPLES:
         links = tr('、').join(tr('{0}/paradigms/{1}#最小示例', WORKSPACE_DIR, page) for page in pages)
         print(tr('{0}的记录示例见 {1}', tr(tier), links))
     if not profile_files and not (args.upgrade and merged_profiles):
         print(tr('未安装能力条目；选型后可按需使用 --profiles <名称,...> 或 --profiles all 补装。'))
     print(tr('可按需将 {0}/templates/AGENTS.md 复制到项目根目录。', WORKSPACE_DIR))
+    if skipped_modified and args.strict:
+        raise SystemExit(3)
 
 
 if __name__ == '__main__':

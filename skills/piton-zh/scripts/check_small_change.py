@@ -29,6 +29,7 @@ else:
 
 LABELS = (
     ('F1', '档位与理由'),
+    ('F2', '小改动未命中已登记风险类别'),
     ('F4', '小改动的完成标准与改前改后'),
     ('F9', '任务记录与总览索引'),
     ('F10', '总览与记录一致、补记说明'),
@@ -258,12 +259,17 @@ def check(root, loc, today):
                 for problem in problems:
                     err('F10', tr('任务 {0} 补记来源：{1}', tid, problem))
 
-    # F4、F11：只查小改动。
+    # F2、F4、F11：只查小改动。
     small_recs = {tid: rec for tid, rec in recs.items() if tier_of(rec) == small}
     for tid, group in by_id.items():
         if tid not in recs and any(r.get(tier_col) == small for r in group):
             err('F4', tr('任务 {0} 在总览里是{1}，但没有任务记录', tid, small))
+    category_field = F.get('risk_category')
     for tid, rec in small_recs.items():
+        if category_field:
+            category = rec['fields'].get(category_field, '')
+            if category and not blank(category):
+                err('F2', tr('任务 {0} 为{1}，但「{2}」登记了风险类别「{3}」；命中 F2 风险类别不得停留在{1}', tid, small, category_field, category))
         if not entries(rec, F['completion_criteria']):
             err('F4', tr('任务 {0} 没有「{1}」', tid, F['completion_criteria']))
         verified = entries(rec, F['verified'])
@@ -345,8 +351,8 @@ def check(root, loc, today):
                     err('M5报警', tr('{0}延期后仍已于 {1} 到期，延期批准人 {2}，原批准人 {3}', where, new_due, new_approver, approver))
 
     counts = {
-        'F1': len(recs) - len(absent), 'F4': len(small_recs), 'F9': len(recs), 'F10': len(recs), 'F11': len(small_recs),
-        'M5': exception_count, 'M5报警': exception_count,
+        'F1': len(recs) - len(absent), 'F2': len(small_recs), 'F4': len(small_recs), 'F9': len(recs),
+        'F10': len(recs), 'F11': len(small_recs), 'M5': exception_count, 'M5报警': exception_count,
     }
     skipped = [(tid, tier_of(rec)) for tid, rec in recs.items() if tier_of(rec) != small]
     return errs, counts, skipped, absent
@@ -382,6 +388,9 @@ def main(argv=None):
                 print(f'  - {message}')
         else:
             if rule == 'F1' and absent and not counts[rule]:
+                continue
+            if not counts[rule] and not (rule == 'F1' and absent) and not counts['F9']:
+                print(tr('跳过｜{0} {1}（没有适用的记录）', shown, label))
                 continue
             detail = tr('检查 {0} 项', counts[rule]) + (tr('，今天按 {0}', today) if rule.endswith('报警') else '')
             if rule == 'F1' and absent:

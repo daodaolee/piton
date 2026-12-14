@@ -108,7 +108,7 @@ def check_skill(lang, destination, parser):
         root_dir = destination / directory
         if root_dir.is_dir():
             for item in sorted(root_dir.rglob('*')):
-                if item.is_file():
+                if item.name != '.DS_Store' and item.is_file():
                     actual[item.relative_to(destination).as_posix()] = item.read_bytes()
 
     missing = sorted(set(expected) - set(actual))

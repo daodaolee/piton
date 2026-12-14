@@ -553,6 +553,31 @@ class SmallChangeChecks(unittest.TestCase):
         self.assertTrue(out.startswith('提示｜项目 locale '), out)
         self.assertIn('缺少 2 个键，已用套件自带的值补上：field.repro、yes', out.splitlines()[0])
 
+    def test_f2_blocks_small_change_with_recorded_risk_category(self):
+        files = base()
+        sub(files, REC, '档位与理由 = 小改动。', '类别 = 权限与认证\n档位与理由 = 小改动。')
+        code, failed, out = run(files)
+        self.assertEqual((code, failed), (1, {'F2'}), out)
+        self.assertIn('权限与认证', out)
+
+        files_ok = base()
+        sub(files_ok, REC, '档位与理由 = 小改动。', '类别 = 无\n档位与理由 = 小改动。')
+        code_ok, failed_ok, out_ok = run(files_ok)
+        self.assertEqual((code_ok, failed_ok), (0, set()), out_ok)
+
+    def test_explicit_todo_placeholder_in_output_is_rejected_and_fences_stay_clean(self):
+        files = base()
+        sub(files, REC, '输出 = 1 passed', '输出 = 1 passed\n    <TODO: paste full output>')
+        code, failed, out = run(files)
+        self.assertEqual((code, failed), (1, {'F9'}), out)
+        self.assertIn('<TODO: paste full output>', out)
+
+        fenced = base()
+        sub(fenced, REC, '做了什么 = 把侧栏图标引用改为 icons/order-v2.svg，其他页面未改',
+            '做了什么 = 把侧栏图标引用改为 icons/order-v2.svg，其他页面未改\n```diff\n- old_icon\n+ new_icon\n```')
+        code_f, failed_f, out_f = run(fenced)
+        self.assertEqual((code_f, failed_f), (0, set()), out_f)
+
 
 if __name__ == '__main__':
     unittest.main()

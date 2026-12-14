@@ -19,6 +19,8 @@ SUB = re.compile(r'^\s+(\S[^=]*?)\s*=\s*(.*)$')
 ANCHOR = re.compile(r'^<a\s+(?:id|name)=["\']([^"\']+)["\']\s*>\s*</a>$')
 # English placeholders use an explicit marker so HTML and command examples stay valid.
 PLACEHOLDER = re.compile(r'<(?:TODO:[^<>\n]+|[^<>\n]*[一-鿿][^<>\n]*)>')
+EXPLICIT_TODO = re.compile(r'<TODO:[^<>\n]+>')
+FENCE = re.compile(r'^\s*(`{3,}|~{3,})(.*)$')
 LINK = re.compile(r'\[[^\]]*\]\(\s*(?:<([^<>]*)>|([^\s()]+))\s*\)')
 STAMP = re.compile(r'^(\d{4}-\d{2}-\d{2})(?: ([01]\d|2[0-3]):[0-5]\d)?$')
 SEPARATOR = re.compile(r':?-{3,}:?')
@@ -26,15 +28,36 @@ ISO_DATE = re.compile(r'\d{4}-\d{2}-\d{2}')
 
 
 def parse_record(text, names, log_fields):
-    '''拆出顶层栏目、条目列表、锚点和占位，命令和输出只检查整栏值。'''
+    '''拆出顶层栏目、条目列表、锚点和占位，命令和输出除显式 TODO 外只检查整栏值。'''
     fields, sections = {}, {}
     placeholders = []
     anchors = set()
     current, last, list_field = None, None, None
     from_heading = False
+    fence = None
+    fence_capture = False
     for raw in text.splitlines():
+        if fence is not None:
+            close = FENCE.match(raw)
+            if close and close.group(1)[0] == fence[0] and len(close.group(1)) >= fence[1] and not close.group(2).strip():
+                fence, fence_capture = None, False
+                continue
+            if fence_capture and last:
+                target, key = last
+                if raw.strip():
+                    target[key] = (target[key] + ' ' + raw.strip()).strip()
+                if key in log_fields:
+                    placeholders.extend(EXPLICIT_TODO.findall(raw))
+                else:
+                    placeholders.extend(PLACEHOLDER.findall(raw))
+            continue
         line = raw.strip()
         if not line:
+            continue
+        if open_fence := FENCE.match(raw):
+            marker = open_fence.group(1)
+            fence = (marker[0], len(marker))
+            fence_capture = last is not None
             continue
         if anchor := ANCHOR.fullmatch(line):
             anchors.add(anchor.group(1))
@@ -88,6 +111,8 @@ def parse_record(text, names, log_fields):
                 target[key] = (target[key] + ' ' + raw.strip()).strip()
         if not last or last[1] not in log_fields:
             placeholders.extend(PLACEHOLDER.findall(raw))
+        else:
+            placeholders.extend(EXPLICIT_TODO.findall(raw))
     entry_fields = (entry['fields'] for section in sections.values() for entry in section)
     for values in chain((fields,), entry_fields):
         for key, value in values.items():
@@ -218,9 +243,17 @@ def load_locale(root, locale, *, cli=False):
                 if len(matches) == 1:
                     locale_path = matches[0]
                     break
+    available_bundled = sorted(
+        path.stem for path in defaults.glob('*.json') if path.stem in ('en', 'zh') and path.is_file()
+    ) if defaults.is_dir() else []
     missing = []
     if cli:
-        use_language(locale_path.stem if locale_path.stem in ('en', 'zh') else kit_locale_path.stem)
+        detected = locale_path.stem if locale_path.stem in ('en', 'zh') else kit_locale_path.stem
+        use_language(detected if detected in available_bundled or not available_bundled else available_bundled[0])
+    if not locale and installed_lang in ('en', 'zh') and not kit_locale_path.is_file() and available_bundled:
+        use_language(available_bundled[0])
+        print(tr('失败｜项目使用 {0} 记录格式，当前套件仅内置 {1}；请使用对应语言版校验', installed_lang, '/'.join(available_bundled)))
+        return locale_path, None
     try:
         loc = read_locale(locale_path)
         lang = loc.get('lang')
@@ -228,8 +261,13 @@ def load_locale(root, locale, *, cli=False):
         if lang in ('en', 'zh') or matching_kit_locale.is_file():
             kit_locale_path = matching_kit_locale
         if cli:
-            use_language(lang if lang in ('en', 'zh') else kit_locale_path.stem)
+            chosen = lang if lang in ('en', 'zh') else kit_locale_path.stem
+            use_language(chosen if chosen in available_bundled or not available_bundled else available_bundled[0])
         if locale_path.resolve() != kit_locale_path.resolve():
+            if not kit_locale_path.is_file() and lang in ('en', 'zh') and available_bundled:
+                use_language(available_bundled[0])
+                print(tr('失败｜项目使用 {0} 记录格式，当前套件仅内置 {1}；请使用对应语言版校验', lang, '/'.join(available_bundled)))
+                return locale_path, None
             loc, missing = merge_locale(read_locale(kit_locale_path), loc)
     except (OSError, UnicodeError, ValueError) as error:
         print(tr('失败｜locale {0} 无法读取：{1}', locale_path, f'{error!r}'))

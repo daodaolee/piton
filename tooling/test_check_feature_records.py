@@ -446,7 +446,7 @@ class FeatureRecordChecks(unittest.TestCase):
                               section(output.getvalue(), 'F12'))
 
     def test_f12_accepts_answered_multi_question_feature_gate(self):
-        for suffix in ('all-confirmed', 'all-pending', 'receipt-confirmed'):
+        for suffix in ('all-confirmed', 'all-pending'):
             with self.subTest(suffix=suffix):
                 case = FIXTURES / f'ok-f12-multi-question-{suffix}'
                 output = io.StringIO()
@@ -454,6 +454,33 @@ class FeatureRecordChecks(unittest.TestCase):
                     code = cfr.main([str(case), '--today', TODAY])
                 self.assertEqual(code, 0, output.getvalue())
                 self.assertIn('通过｜F12', output.getvalue())
+
+        mixed = FIXTURES / 'ok-f12-multi-question-receipt-confirmed'
+        output = io.StringIO()
+        with redirect_stdout(output):
+            code = cfr.main([str(mixed), '--today', TODAY])
+        self.assertEqual(code, 1, output.getvalue())
+        self.assertIn('仍有未获「来源类型 = 人工答复」的所问事项（1/2）', section(output.getvalue(), 'F12'))
+
+    def test_f15_rejects_mutable_version_labels_and_avoids_misleading_pass(self):
+        delivered = FIXTURES / 'ok-feature-delivered'
+        output = io.StringIO()
+        with redirect_stdout(output):
+            code = cfr.main([str(delivered), '--today', TODAY])
+        self.assertEqual(code, 0, output.getvalue())
+        self.assertNotIn('通过｜F15', output.getvalue())
+        self.assertIn('缺席｜F15', output.getvalue())
+
+        for label in ('latest', 'HEAD', '最新版'):
+            with self.subTest(label=label):
+                files = edit(
+                    (VER, '交付版本标识 = abc123', f'交付版本标识 = {label}'),
+                    (REQ, '改动版本标识 = abc123', f'改动版本标识 = {label}'),
+                    (OUT, '改动版本标识 = abc123', f'改动版本标识 = {label}'),
+                )
+                code, _, out = run(files)
+                self.assertEqual(code, 1, out)
+                self.assertIn('不得使用可变指代', section(out, 'F15'))
 
     def test_f21_rejects_prd_fragment_with_hyphen_suffix(self):
         case = FIXTURES / 'bad-f21-prd-fragment-hyphen-suffix'

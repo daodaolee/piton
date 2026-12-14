@@ -20,7 +20,7 @@
 | C12（标注） | 规格变更带标注 | 已实现 | `tooling/check_feature_records.py` | 随规格材料核对「增量」或「方向变更」标注。 |
 | C13 | 已标重要的决策具备四项 | 已实现 | `tooling/check_discovery_records.py` | 已标重要的决策须填四项。 |
 | F1 | 档位、理由、新项目档位确认 | 已实现 | `tooling/check_small_change.py`、`tooling/check_feature_records.py` | 小改动入口核对档位及理由；新功能入口核对初判或重判为新项目的档位确认链接。 |
-| F2 | 已配置风险信号拦小改动，检查登记字段 | 项目门禁提供 | 项目门禁 | 记录侧可查的部分为已记录风险的类别、关联范围及当前档位。 |
+| F2 | 已配置风险信号拦小改动，检查登记字段 | 项目门禁提供 | 项目门禁；`tooling/check_small_change.py` 拦截已登记风险类别 | `check_small_change.py` 拦截「类别」栏登记了 F2 风险的小改动；代码路径与信号扫描由项目门禁提供。 |
 | F3 | 重判和当前档位一致 | 已实现 | `tooling/check_feature_records.py` |  |
 | F4 | 小改动记录及最小复现改前改后 | 已实现 | `tooling/check_small_change.py` | 现仅小改动档。 |
 | F5 | 故障、紧急要求、事前告知、回滚依据、恢复报告 | 已实现 | `tooling/check_hotfix_records.py` |  |
@@ -30,9 +30,9 @@
 | F9 | 唯一索引、任务链接、六项必填 | 已实现 | `tooling/check_small_change.py`、`tooling/check_feature_records.py`、`tooling/check_hotfix_records.py` | 新功能与紧急修复入口也核对索引和必填栏。 |
 | F10 | 当前档位及状态一致，补记可查 | 已实现 | `tooling/check_small_change.py`、`tooling/check_feature_records.py`、`tooling/check_hotfix_records.py` | 新功能与紧急修复入口也核对状态和补记。 |
 | F11 | 验证命令、输出、长日志入口、失败处置 | 已实现 | `tooling/check_small_change.py`、`tooling/check_feature_records.py`、`tooling/check_hotfix_records.py` | 小改动由小改动入口核对；其他档位由新功能入口或复用该检查的紧急修复入口核对。 |
-| F12 | 等待项和状态一致，已确认有人工答复入口 | 部分实现（余项缺口） | `tooling/check_feature_records.py`、`tooling/check_hotfix_records.py` | 核对等待项和已登记的人工答复入口；已确认关口混合答复的已知缺口见下。 |
+| F12 | 等待项和状态一致，已确认有人工答复入口 | 已实现 | `tooling/check_feature_records.py`、`tooling/check_hotfix_records.py` | 已确认关口须全部所问事项均登记为人工答复并带答复链接。 |
 | F14 | 原确认、变更、适用答复的版本对应 | 部分实现（余项缺口） | `tooling/check_feature_records.py` | 核对原确认与适用答复入口及逐份材料定位；版本比较仍报缺席。 |
-| F15 | 送审输入齐备、最终结论与交付版本一致 | 已实现 | `tooling/check_feature_records.py` |  |
+| F15 | 送审输入齐备、最终结论与交付版本一致 | 已实现 | `tooling/check_feature_records.py` | 拒绝「最新版」/`latest` 等可变指代；两端字面一致时只报覆盖度缺席，不再同时打印易误导的通过。 |
 | F16 | 结论链接及逐项处置 | 已实现 | `tooling/check_feature_records.py` |  |
 | F17 | 两维经验、依据、更正位置 | 已实现 | `tooling/check_discovery_records.py` | 默认从项目记录入口核对。 |
 | F18 | PRD 齐备，逐需求有上游及验收场景、确认入口 | 已实现 | `tooling/check_discovery_records.py` |  |
@@ -43,7 +43,6 @@
 ## 已知缺席
 
 - 丁-3。C2 对顶层孤儿项与顶层处理决定暂不核对逐编号覆盖。列出 TS9、TS10，只处理 TS9 的对照仍通过。
-- 已确认关口。两条等待项中一条有带链接的人工答复，另一条只有系统回执时，F12 的对照仍通过。
 - 编号边界。`id_prefix` 拒绝编号后直接跟连字符或点号，`locate_entry` 接受其中部分分隔写法。两者都拒绝把 `R1-draft` 或 `M1.1` 匹配为前缀编号。
 - 多编号顶层孤儿项。混写文本里的多个候选编号无法唯一对应分条时，沿用 M1 缺席。
 - 丁-6。追溯矩阵没有数据行时，扫描可能跨过没有标题标记的后文小节，把该小节的表当成追溯矩阵。

@@ -15,9 +15,9 @@ Apply these rules to the gates and reviews in the [tier workflows](lifecycle.md)
 - Scope expansion, a change to approved acceptance behavior, or a change to approved boundaries is a C12 Direction change. Reopen the original gate and recheck dependent confirmations and reviews. Wording changes and delayed delivery can keep existing confirmation. Record deferred work separately and review actual delivery scope.
 - Check the original confirmation link, change item, applicable reply, and version match [Script]. When applicable, review retained and repeated confirmations in dependency order [Review].
 
-**F15 Review current materials and a specific change version.** Where F7 or F8 requires review, prepare verifiable inputs after implementation and verification.
+**F15 Review current materials and a specific change version.** Where F7 or F8 requires review, prepare verifiable inputs after implementation and verification. A change version must be an immutable, reproducible identifier (a commit SHA when authorized under C8, or an uncommitted worktree diff/patch hash); mutable labels such as `latest` or `HEAD` are invalid.
 
-- Include the task objective, confirmed specification or decisions, applicable behavior scenarios, actual delivery scope, version under review, and reproducible verification evidence. Exclude superseded drafts and the implementer's self-assessment.
+- Include the task objective, confirmed specification or decisions, applicable behavior scenarios, actual delivery scope, version under review, and reproducible verification evidence. Exclude superseded drafts and the implementer's self-assessment. If the host cannot open a fresh read-only context automatically, prepare a clean review bundle for a human-opened independent session and keep Pending review until an independent outcome is recorded; never substitute self-review.
 - Record the material and change versions when review begins. Send paths and scenarios affected by later changes back for independent recheck. Close only after the conclusion covers the delivered version.
 - Check scope, confirmation links, version, and verification evidence in the request and the version match between final conclusion and delivery record [Script]. Review sufficiency and actual coverage [Review].
 

@@ -20,7 +20,7 @@ Each row corresponds to a script check in the L0 or L1 rules. The project suppli
 | C12 (marker) | Specification change has a marker | Implemented | `check_feature_records.py` | Requires Increment or Direction change in the specification. |
 | C13 | Four fields for important decisions | Implemented | `check_discovery_records.py` | Checks decisions marked important. |
 | F1 | Tier, rationale, and New project confirmation | Implemented | `check_small_change.py`, `check_feature_records.py` | Feature checker checks confirmations of initial or reassessed New project tiers. |
-| F2 | Risk signals block Small change | Project gate | Project CI or hook | Records give the category, related scope, and tier. |
+| F2 | Risk signals block Small change | Project gate | Project CI or hook; `check_small_change.py` checks recorded category | `check_small_change.py` blocks Small change tasks whose Category field records an F2 risk; code/path signals stay in project CI or hooks. |
 | F3 | Reassessment and current tier agree | Implemented | `check_feature_records.py` | |
 | F4 | Small change record and before/after reproduction | Implemented | `check_small_change.py` | |
 | F5 | Incident, urgency, prior notice, rollback, and recovery | Implemented | `check_hotfix_records.py` | |
@@ -30,9 +30,9 @@ Each row corresponds to a script check in the L0 or L1 rules. The project suppli
 | F9 | One index row per task, valid links, and required sections | Implemented | `check_small_change.py`, `check_feature_records.py`, `check_hotfix_records.py` | |
 | F10 | Tier and status agreement and backfill provenance | Implemented | `check_small_change.py`, `check_feature_records.py`, `check_hotfix_records.py` | |
 | F11 | Commands, output, full logs, and issue handling status | Implemented | `check_small_change.py`, `check_feature_records.py`, `check_hotfix_records.py` | Use the Small change checker for that tier. Feature and Hotfix checkers share verification rules. |
-| F12 | Pending state and human reply links | Partial | `check_feature_records.py`, `check_hotfix_records.py` | See the mixed-reply limitation below. |
+| F12 | Pending state and human reply links | Implemented | `check_feature_records.py`, `check_hotfix_records.py` | Requires every asked question at a confirmed gate to have a human reply link. |
 | F14 | Links and versions for changes to approvals | Partial | `check_feature_records.py` | Checks original and applicable reply links and locates individual materials. Version comparisons report unavailable. |
-| F15 | Review inputs and delivered version agree | Implemented | `check_feature_records.py` | |
+| F15 | Review inputs and delivered version agree | Implemented | `check_feature_records.py` | Rejects mutable labels such as `latest`; literal agreement reports absent coverage instead of a misleading pass. |
 | F16 | Conclusion links and dispositions | Implemented | `check_feature_records.py` | |
 | F17 | Both experience ratings, evidence, and correction | Implemented | `check_discovery_records.py` | Reads the project record. |
 | F18 | PRD sections, upstream IDs, scenarios, and confirmation | Implemented | `check_discovery_records.py` | |
@@ -45,7 +45,6 @@ Checker paths are relative to `tooling/` in a checkout and `scripts/` in a Skill
 ## Known gaps
 
 - C2 can accept a top-level disposition covering only TS9 when TS9 and TS10 are listed as orphans. Ambiguous multi-ID top-level entries report unavailable.
-- F12 can accept a confirmed gate with two questions when one has a linked human reply and the other only a system receipt.
 - ID separator handling differs between `id_prefix` and `locate_entry`. Neither matches `R1-draft` as `R1` or `M1.1` as `M1`.
 - An empty traceability matrix may match a later table if an intervening section has no heading.
 - Verify C6–C12 and F2 project gates in the actual project. See the [check commands](../README.md#quick-start) and [中文覆盖表](coverage.zh-CN.md).

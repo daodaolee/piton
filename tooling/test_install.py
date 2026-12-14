@@ -188,13 +188,21 @@ class InstallTests(unittest.TestCase):
     def test_small_change_checker_can_read_the_installed_project(self):
         installed = self.install()
         self.assertEqual(installed.returncode, 0, installed.stdout + installed.stderr)
+        manifest = json.loads((self.workspace / MANIFEST).read_text(encoding='utf-8'))
+        self.assertRegex(manifest['constitution_version'], r'^\d+\.\d+\.\d+$')
         checked = subprocess.run(
             [sys.executable, '-B', str(TOOLING / 'check_small_change.py'), str(self.project)],
             capture_output=True, text=True,
         )
-        self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
-        self.assertIn('status.md 仍有未填写的占位', checked.stdout)
+        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+        self.assertIn('跳过｜F1 档位与理由（没有适用的记录）', checked.stdout)
         self.assertNotIn('Traceback', checked.stdout + checked.stderr)
+        discovery = subprocess.run(
+            [sys.executable, '-B', str(TOOLING / 'check_discovery_records.py'), str(self.project)],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(discovery.returncode, 0, discovery.stdout + discovery.stderr)
+        self.assertIn('跳过｜F18', discovery.stdout)
 
     def test_upgrade_updates_unmodified_managed_files_and_preserves_user_data_and_edits(self):
         first = self.install(profiles='react')
@@ -247,6 +255,42 @@ class InstallTests(unittest.TestCase):
         self.assertEqual((self.workspace / 'profiles/nodejs.md').read_text(encoding='utf-8'), '# custom nodejs\n')
         self.assertIn('跳过（本地已修改，保留原文件） piton/profiles/nodejs.md', upgraded.stdout)
         self.assertTrue((self.workspace / MANIFEST).is_file())
+
+    def test_upgrade_strict_auto_lang_and_profile_narrowing(self):
+        first = self.install(profiles='all')
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        manifest = json.loads((self.workspace / MANIFEST).read_text(encoding='utf-8'))
+        self.assertEqual(manifest['profiles'], ['all'])
+
+        # Omit --lang on --upgrade and narrow profiles from 'all' to 'react'
+        narrowed = subprocess.run(
+            [sys.executable, '-B', str(TOOLING / 'install.py'), '--upgrade', '--profiles', 'react', str(self.project)],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(narrowed.returncode, 0, narrowed.stdout + narrowed.stderr)
+        manifest = json.loads((self.workspace / MANIFEST).read_text(encoding='utf-8'))
+        self.assertEqual(manifest['profiles'], ['react'])
+        self.assertIn('profiles/react.md', manifest['managed_files'])
+        self.assertNotIn('profiles/nodejs.md', manifest['managed_files'])
+
+        # Locally edit a managed file and verify --strict exits 3
+        (self.workspace / 'templates/AGENTS.md').write_text('# local edit\n', encoding='utf-8')
+        strict = subprocess.run(
+            [sys.executable, '-B', str(TOOLING / 'install.py'), '--upgrade', '--strict', str(self.project)],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(strict.returncode, 3, strict.stdout + strict.stderr)
+        self.assertIn('警告｜有 1 个托管文件', strict.stdout)
+
+        # Fresh install from dual-language checkout still requires --lang
+        fresh = self.project / 'fresh-proj'
+        fresh.mkdir()
+        no_lang = subprocess.run(
+            [sys.executable, '-B', str(TOOLING / 'install.py'), str(fresh)],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(no_lang.returncode, 2, no_lang.stdout + no_lang.stderr)
+        self.assertIn('--lang', no_lang.stderr)
 
 
 if __name__ == '__main__':

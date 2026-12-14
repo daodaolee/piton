@@ -338,5 +338,18 @@
   "此项目已使用 {0}。请用 --lang {0} 保留记录格式。": "This project already uses {0}. Use --lang {0} to retain its record format.",
   "{0} 缺少有效的 Skill name。": "{0} needs a valid Skill name.",
   "目标目录名称须与 Skill name 一致：{0}": "The destination directory name must match the Skill name: {0}",
-  "安装或安全升级 Piton 规则、模板与能力条目": "Install or upgrade Piton rules, templates, and selected profiles."
+  "安装或安全升级 Piton 规则、模板与能力条目": "Install or upgrade Piton rules, templates, and selected profiles.",
+  "失败｜项目使用 {0} 记录格式，当前套件仅内置 {1}；请使用对应语言版校验": "FAIL | This project uses the {0} record format, but this package bundles only {1}. Run the matching language edition.",
+  "小改动未命中已登记风险类别": "Small change free of recorded F2 risk categories",
+  "任务 {0} 为{1}，但「{2}」登记了风险类别「{3}」；命中 F2 风险类别不得停留在{1}": "Task {0} is a {1}, but {2} records risk category {3}. Tasks hitting F2 risk categories cannot remain {1}.",
+  "{0}标为「{1}」，仍有未获「{2} = {3}」的所问事项（{4}/{5}）": "{0} is marked {1}, but some questions still lack {2} = {3} ({4}/{5}).",
+  "{0}的「{1}」不得使用可变指代「{2}」，须写不可变的提交 SHA 或工作区 diff 哈希": "{0} {1} must not use mutable label {2}; use an immutable commit SHA or worktree diff hash.",
+  "任务 {0} 的「{1}」不得使用可变指代「{2}」，须写不可变的提交 SHA 或工作区 diff 哈希": "Task {0} {1} must not use mutable label {2}; use an immutable commit SHA or worktree diff hash.",
+  "{0}所指结论的「{1}」不得使用可变指代「{2}」，须写不可变的提交 SHA 或工作区 diff 哈希": "{0} conclusion {1} must not use mutable label {2}; use an immutable commit SHA or worktree diff hash.",
+  "记录语言；首次安装双语套件时必填，升级已有项目或单语言 Skill 时可省略": "Record language. Required for a first install from a bilingual package; optional on --upgrade or in a single-language Skill.",
+  "要安装的能力条目：none（默认）、all，或逗号分隔的能力名（如 react,nodejs）；升级时省略则沿用已装条目，显式传入则替换清单": "Profiles to install: none (default), all, or comma-separated names. Omitting on --upgrade keeps existing profiles; passing explicitly replaces the manifest list.",
+  "配合 --upgrade 使用，有托管文件因本地已修改而被跳过时返回退出码 3": "With --upgrade, exit with code 3 when locally edited managed files are skipped.",
+  "--strict 须与 --upgrade 同时使用。": "--strict requires --upgrade.",
+  "首次安装请传入 --lang（可选：{0}）；升级已有项目时可省略以沿用原语言。": "Pass --lang ({0}) for a fresh install. On --upgrade, omit it to retain the project's language.",
+  "警告｜有 {0} 个托管文件与上次安装不一致已保护跳过（{1}）；确认备份后可加 --force-upgrade 强制覆盖。": "WARNING | {0} managed files differed from the previous install and were retained ({1}). Back up before running --force-upgrade."
 }

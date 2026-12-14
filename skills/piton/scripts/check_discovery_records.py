@@ -614,9 +614,11 @@ RULES = (
 def check(root, loc, today, *, selections=(), decisions=()):
     ctx = Context(root, loc, today)
     registered = ('project', 'project_overview', 'traceability')
+    status_file = ctx.root / 'piton' / 'status.md'
+    has_clean_status = status_file.is_file() and not ctx.errs['F9']
     if not (ctx.recs or selections or decisions
             or any((ctx.root / 'piton' / loc['path'][key]).exists() for key in registered)
-            or ctx.errs['F9']):
+            or ctx.errs['F9'] or has_clean_status):
         ctx.err('输入', tr('piton/ 下没有项目、任务、总览或追溯记录'))
     check_experience(ctx)
     check_prd(ctx)

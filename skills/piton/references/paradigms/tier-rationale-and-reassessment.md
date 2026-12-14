@@ -5,8 +5,13 @@ Record the evidence behind each [tier choice](../flow/tiers.md), then preserve c
 ## Required fields
 
 - **Tier and rationale** starts with Small change, Hotfix, New feature, or New project, followed by the facts about scope and risk. Link requests for a stricter tier and the New project tier confirmation.
-- **Category** uses F2 categories: data structure or migration, public interfaces, dependencies, permissions and authentication, security configuration, irreversible actions, or cross-module changes. **Related scope** identifies the affected path, module, or data and its evidence.
-- Under **Tier reassessments**, append **Discovery time**, **Original tier**, **Trigger evidence**, **Current tier**, and **Remaining steps**. Separate completed work with evidence from work that needs the new workflow. For downgrade, explain why earlier risk is gone, preserve prior confirmation, and retain applicable scenarios.
+- **Category** uses the seven F2 categories: data structure or migration, public interfaces, dependencies, permissions and authentication, security configuration, irreversible actions, or cross-module changes. A Small change must leave Category empty or `None`; a pure bug fix with caller updates that neither expands capability nor hits the other six categories may remain a Small change when all affected callers are verified under C4/F4. **Related scope** identifies the affected entry point, module, or data and its evidence.
+- Under **Tier reassessments**, append **Discovery time**, **Original tier**, **Trigger evidence**, **Current tier**, and **Remaining steps** (never overwrite the initial tier rationale). Separate independently verifiable completed work (retaining its evidence) from remaining work that enters the new workflow. For a downgrade, document why earlier risk is gone, preserve prior confirmation links, and list scenarios that still apply.
+
+### Format pitfalls
+
+- Always start **Tier and rationale** with the exact tier label (`Small change.`, `Hotfix.`, `New feature.`, or `New project.`), followed by verifiable facts.
+- After any reassessment, update the **Current tier** column in `piton/status.md` to match the latest reassessment entry's **Current tier**.
 
 ## Minimal example
 

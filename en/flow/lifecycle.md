@@ -4,9 +4,9 @@ Follow the steps for the task's tier. F rules are MUST under [M1](../constitutio
 
 ## Small change
 
-**F4 Proceed directly and keep evidence.** Define completion criteria under C3 before coding, verify under C4, and record the task under F9–F11. A separate specification increment and routine confirmation are optional. A confirmation gate needs an explicit human response before dependent work proceeds. Independent review uses a fresh context with a reviewer who did not implement the work.
+**F4 Proceed directly and keep evidence.** Define completion criteria under C3 before coding, verify under C4, and record the task under F9–F11. A separate specification increment and routine confirmation are optional. A confirmation gate needs an explicit human response before dependent work proceeds. Independent review means a fresh context with a reviewer who did not implement the work.
 
-- For this tier, the record, commands, output, and later human audit satisfy the C3 and C4 review checks. Verify changed and affected entry points. For observable changes with no existing test entry point, create a minimal runnable reproduction and record the before and after command and output.
+- Small change does not launch a separate independent review for C3 or C4; the task record, completion criteria, commands, output, and later human audit satisfy those checks. Verify changed and affected entry points. For observable changes with no existing test entry point, create a minimal runnable reproduction and record the before and after command and output.
 - Check the task, status row, criteria, command, output, tier agreement, and both sides of recorded reproductions [Script]. Audit testability, evidence, and entry-point coverage [Human].
 
 ## Hotfix

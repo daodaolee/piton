@@ -140,12 +140,11 @@ class LocalizationTests(unittest.TestCase):
 
             checker = TOOLING / 'check_small_change.py'
             result = run(checker, project)
-            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-            self.assertIn('status.md contains unfilled placeholders', result.stdout)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn('SKIP | F1', result.stdout)
+            self.assertNotRegex(result.stdout, r'[\u4e00-\u9fff]')
 
-            index = (kit / 'status.md').read_text().replace('<TODO: id>', '1')
-            index = index.replace('<TODO: task name>', 'Update icon').replace('<TODO: tasks/id.md>', 'tasks/1.md')
-            index = index.replace('In progress', 'Delivered')
+            index = (kit / 'status.md').read_text().rstrip() + '\n| 1 | Small change | Delivered | [Update icon](tasks/1.md) |\n'
             (kit / 'status.md').write_text(index)
             template = (kit / 'templates/small-change/task-record.md').read_text()
             entries = iter(('1', 'Only the orders sidebar icon changes', 'Icon renders for valid orders and is omitted for an empty list',
@@ -176,7 +175,7 @@ class LocalizationTests(unittest.TestCase):
         terms.update({'无': 'None', '是': 'Yes', '否': 'No', '已验证': 'Verified'})
         vocabulary = re.compile('|'.join(map(re.escape, sorted(terms, key=len, reverse=True))))
         cases = (
-            ('feature', 'ok-feature-delivered', 'PASS | F15'),
+            ('feature', 'ok-feature-delivered', 'UNAVAILABLE | F15'),
             ('feature', 'ok-project-delivered', 'PASS | F8'),
             ('hotfix', 'ok-hotfix-rollback', 'PASS | F5'),
             ('discovery', 'good-discovery-and-decisions', 'PASS | F18'),

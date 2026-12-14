@@ -9,21 +9,26 @@ Record the independent review result, issues, and recheck evidence (F15–F16).
 - Under **Issue**, give every finding a stable ID, concrete trigger, location, evidence, and delivery impact. **Disposition decision** gives the decision and confirmed scenario. If evidence cannot resolve a specification disagreement, link the human's ruling (M3).
 - **Disposition status** identifies Rechecked or Confirmed only with a matching link. **Recheck evidence** names the actual version, scenario, and evidence. Record pending recheck explicitly.
 
+### Format pitfalls
+
+- Never overwrite an earlier review outcome or finding when rechecking; append the recheck outcome with its new **Change version** and keep the original `P1/P2...` finding and reproduction intact.
+- Use exact **Disposition status** values (`Pending`, `Rechecked`, `Confirmed`, `Withdrawn`). Marking an issue `Rechecked` requires a resolvable **Recheck evidence** link; marking it `Confirmed` requires a resolvable human ruling link.
+- Keep **Change version** identical to **Delivered version** in the task's Delivery record, and never use mutable placeholders like `latest` or `HEAD`.
+
 ## Minimal example
 
 ```text
-Current status = Unfinished
-Review outcome = Whitespace-only addresses still reach the send path.
-Change version = <TODO: reviewed commit>
+Current status = Delivered
+Review outcome = [Recheck conclusion](evidence/recheck.md). All blocking issues resolved on the rechecked version.
+Change version = worktree-diff:7e8f9a0b1c2d@a1b2c3d
 
 ## Issue
 
-- P1 [Original finding](evidence/review.md#P1). A row with a space in the email field reaches the mail call.
-  Disposition decision = Trim the address and add TS4.
-  Disposition status = Pending
+- P1 [Original finding](evidence/review.md#P1). Whitespace-only email reaches the send path.
+  Disposition decision = Trim whitespace and skip empty emails per S3; added regression test TS4.
+  Disposition status = Rechecked
+  Recheck evidence = [Recheck report](evidence/recheck.md#P1) (verified on worktree-diff:7e8f9a0b1c2d@a1b2c3d)
 ```
-
-After the independent reviewer rechecks the fix, add the new conclusion and link its evidence and version. Preserve the original finding.
 
 ## Checks
 

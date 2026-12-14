@@ -10,6 +10,12 @@ Report recovery immediately after a Hotfix (F5) and follow up until closeout (F6
 - **Missing items**, **Recovery time**, and **Deadline** drive Pending backfill. Give an unambiguous time with timezone and link the source. Record **Deadline adjustment basis** for a profile or trial-based change from the 24-hour default.
 - Add any regression to the original record with time, affected scope, current state, and on-call notification. Keep follow-up verification open.
 
+### Format pitfalls
+
+- Start the 24-hour backfill clock from **Recovery time** (not the time the report is drafted), and use ISO 8601 timestamps with timezone (or `YYYY-MM-DD HH:MM`) consistently across **Recovery time** and every **Deadline**.
+- Keep the task's **Current status** as `Pending backfill` in both the task record and `piton/status.md` while any **Missing items** entry remains open; move to `Delivered` only after every missing item is closed with evidence.
+- When a Hotfix hits F2 risks, link the prior notice in the initial report and append the backfilled confirmation links afterward rather than delaying the recovery report.
+
 ## Minimal example
 
 ```text

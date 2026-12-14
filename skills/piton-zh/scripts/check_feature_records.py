@@ -730,6 +730,8 @@ def check_gate(ctx):
             if status == confirmed:
                 if not humans:
                     ctx.err('F12', tr('{0}标为「{1}」，但没有「{2} = {3}」且带答复链接的所问事项', where, confirmed, F['source_type'], human))
+                elif humans < len(asked):
+                    ctx.err('F12', tr('{0}标为「{1}」，仍有未获「{2} = {3}」的所问事项（{4}/{5}）', where, confirmed, F['source_type'], human, humans, len(asked)))
             else:
                 open_gates[item['path']] = dict(item, questions=asked)
                 if status == pending and (not asked or humans < len(asked)):
@@ -815,6 +817,16 @@ def check_confirmation_change(ctx):
 
 # ---- F15 ----
 
+MUTABLE_VERSIONS = frozenset({
+    'latest', 'head', 'main', 'master', 'current', 'wip', 'tbd', 'todo', 'none',
+    '最新', '最新版', '当前', '当前版', '待定', '无',
+})
+
+
+def is_mutable_version(value):
+    return clean(value).lower() in MUTABLE_VERSIONS
+
+
 def check_request(ctx, tid, ref):
     F = ctx.F
     where = tr('任务 {0} 的送审请求「{1}」', tid, ref['label'])
@@ -826,6 +838,9 @@ def check_request(ctx, tid, ref):
     for key in ('delivery_scope', 'change_version'):
         if ctx.blank(fields.get(F[key], '')):
             ctx.err('F15', tr('{0}缺「{1}」', where, F[key]))
+    change_ver = fields.get(F['change_version'], '')
+    if not ctx.blank(change_ver) and is_mutable_version(change_ver):
+        ctx.err('F15', tr('{0}的「{1}」不得使用可变指代「{2}」，须写不可变的提交 SHA 或工作区 diff 哈希', where, F['change_version'], clean(change_ver)))
     for key in ('confirmed_materials', 'verification_evidence'):
         refs = entry_refs(fields.get(F[key], ''), target.parent, ctx.root)
         if not refs:
@@ -860,6 +875,8 @@ def check_review_input_and_version(ctx):
             check_request(ctx, tid, ref)
         if closed and not (delivered and final):
             ctx.err('F15', tr('任务 {0} 已交付，「{1}」须有「{2}」和「{3}」', tid, F['delivery_record'], F['delivered_version'], F['final_review']))
+        if delivered and is_mutable_version(delivered):
+            ctx.err('F15', tr('任务 {0} 的「{1}」不得使用可变指代「{2}」，须写不可变的提交 SHA 或工作区 diff 哈希', tid, F['delivered_version'], delivered))
         if not (delivered and final):
             continue
         refs = entry_refs(final, final_path.parent, ctx.root)
@@ -874,6 +891,8 @@ def check_review_input_and_version(ctx):
             version = clean(doc['fields'].get(F['change_version'], ''))
             if not version:
                 ctx.err('F15', tr('{0}所指的 {1} 缺「{2}」', where, ctx.rel(target), F['change_version']))
+            elif is_mutable_version(version):
+                ctx.err('F15', tr('{0}所指结论的「{1}」不得使用可变指代「{2}」，须写不可变的提交 SHA 或工作区 diff 哈希', where, F['change_version'], version))
             elif version != delivered:
                 ctx.err('F15', tr('{0}所指结论的「{1}」是 {2}，「{3}」是 {4}，不一致', where, F['change_version'], version, F['delivered_version'], delivered))
             else:
@@ -1024,12 +1043,15 @@ def main(argv=None):
     except (KeyError, TypeError) as error:
         print(tr('失败｜locale {0} 缺少键或值类型不对：{1}，请与套件自带的 locales/zh.json 对照补齐', locale_path, error))
         return 2
+    absent_rules = {message.split(' ', 1)[0] for message in ctx.absent}
     for rule, label in LABELS:
         label = tr(label)
         if ctx.errs[rule]:
             print(tr('失败｜{0} {1}', rule, label))
             for message in ctx.errs[rule]:
                 print(f'  - {message}')
+        elif rule == 'F15' and rule in absent_rules:
+            continue
         elif ctx.counts[rule]:
             print(tr('通过｜{0} {1}（检查 {2} 项）', rule, label, ctx.counts[rule]))
         else:

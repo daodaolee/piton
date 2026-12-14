@@ -140,9 +140,31 @@ class ExportSkillTests(unittest.TestCase):
             [sys.executable, '-B', str(self.out / 'scripts/check_small_change.py'), str(project)],
             capture_output=True, text=True,
         )
-        self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
-        self.assertIn('status.md 仍有未填写的占位', checked.stdout)
+        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+        self.assertIn('跳过｜F1 档位与理由（没有适用的记录）', checked.stdout)
         self.assertNotIn('Traceback', checked.stdout + checked.stderr)
+
+        # Single-language exported Skill can also install without repeating --lang
+        auto_proj = self.base / 'auto-lang-project'
+        auto_proj.mkdir()
+        auto_installed = subprocess.run(
+            [sys.executable, '-B', str(self.out / 'scripts/install.py'), str(auto_proj)],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(auto_installed.returncode, 0, auto_installed.stdout + auto_installed.stderr)
+        self.assertTrue((auto_proj / 'piton/locales/zh.json').is_file())
+
+        # Cross-language checker call produces a clear error rather than raw FileNotFoundError
+        en_skill = self.base / 'piton'
+        en_exported = self.export(lang='en', output=en_skill)
+        self.assertEqual(en_exported.returncode, 0, en_exported.stdout + en_exported.stderr)
+        cross = subprocess.run(
+            [sys.executable, '-B', str(en_skill / 'scripts/check_small_change.py'), str(project)],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(cross.returncode, 2, cross.stdout + cross.stderr)
+        self.assertIn('zh', cross.stdout)
+        self.assertNotIn('FileNotFoundError', cross.stdout + cross.stderr)
 
     def test_non_empty_output_requires_force_and_cleans_stale_managed_files(self):
         first = self.export()
@@ -171,6 +193,13 @@ class ExportSkillTests(unittest.TestCase):
         in_sync = self.export(check=True)
         self.assertEqual(in_sync.returncode, 0, in_sync.stdout + in_sync.stderr)
         self.assertIn('完全一致', in_sync.stdout)
+
+        # .DS_Store inside exported subdirectories must not trigger false drift
+        ds_store = self.out / 'references/.DS_Store'
+        ds_store.write_bytes(b'macOS metadata')
+        still_sync = self.export(check=True)
+        self.assertEqual(still_sync.returncode, 0, still_sync.stdout + still_sync.stderr)
+        ds_store.unlink()
 
         # 模拟修改、删除与多余文件
         (self.out / 'SKILL.md').write_text('drifted\n', encoding='utf-8')

@@ -8,7 +8,7 @@ Choose the workflow for each task before implementation and reassess it when evi
 
 **F2 Let risk determine the tier.** A local, independently verifiable change that reuses existing capabilities and hits no risk category can be a Small change. Expanding the system or affecting more than a local part is a New feature. An independent new product or system is a New project.
 
-- The risk categories are data structure or migration, public interfaces, dependencies, permissions and authentication, security configuration, irreversible actions, and cross-module changes. Any hit rules out Small change. Apply F5 when Hotfix qualifies. Technology profiles can define detectable paths and signals for automated gates.
+- The risk categories are data structure or migration, public interfaces, dependencies, permissions and authentication, security configuration, irreversible actions, and cross-module changes. Any hit rules out Small change, except that a pure bug fix with caller updates that neither expands capability nor touches the other risk categories may remain a Small change when verified across affected callers under C4 and F4. Apply F5 when Hotfix qualifies. Technology profiles can define detectable paths and signals for automated gates.
 - Block configured Small change risk signals and check the recorded category and related scope [Script]. Where independent review applies, verify that the reason covers the actual risks and scope [Review].
 
 **F3 Reassess when the evidence changes.** Before continuing affected work, add the discovery time, original tier, trigger evidence, current tier, and remaining steps to the record and sync the [status overview](record.md).
