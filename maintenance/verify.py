@@ -23,11 +23,15 @@ def check_versions(expected_tag=None):
     if not SEMVER_RE.fullmatch(version):
         return f'VERSION must be X.Y.Z. Found {version!r}.'
 
-    for lang in ('en', 'zh'):
-        skill_md = ROOT / 'templates' / 'skill' / lang / 'SKILL.md'
-        match = SKILL_VERSION_RE.search(skill_md.read_text(encoding='utf-8'))
-        if not match or match.group(1) != version:
-            return f'{skill_md.relative_to(ROOT)} must set metadata.version to {version}'
+    skill_md = ROOT / 'templates' / 'skill' / 'SKILL.md'
+    match = SKILL_VERSION_RE.search(skill_md.read_text(encoding='utf-8'))
+    if not match or match.group(1) != version:
+        return f'{skill_md.relative_to(ROOT)} must set metadata.version to {version}'
+
+    zh_const = re.search(r'^版本 (\d+\.\d+\.\d+)$', (ROOT / 'zh/constitution/constitution.md').read_text(encoding='utf-8'), re.M)
+    en_const = re.search(r'^Version (\d+\.\d+\.\d+)$', (ROOT / 'en/constitution/constitution.md').read_text(encoding='utf-8'), re.M)
+    if not zh_const or not en_const or zh_const.group(1) != en_const.group(1):
+        return 'zh and en constitution versions must match'
 
     landing_html = ROOT / 'docs' / 'index.html'
     if landing_html.is_file():
@@ -90,8 +94,7 @@ def main():
         ('L3 technology profile format', profiles_cmd),
         ('L3 technology profile tests', [*py, 'maintenance/profiles/test_check.py']),
         ('Tooling and localization tests', [*py, '-m', 'unittest', 'discover', '-s', 'tooling', '-p', 'test_*.py']),
-        ('English Skill matches source', [*py, 'tooling/export_skill.py', '--lang', 'en', '--check', 'skills/piton']),
-        ('Chinese Skill matches source', [*py, 'tooling/export_skill.py', '--lang', 'zh', '--check', 'skills/piton-zh']),
+        ('Agent Skill matches source', [*py, 'tooling/export_skill.py', '--check', 'skills/piton']),
     )
 
     ok = True

@@ -14,7 +14,7 @@
 
 这套规则帮一个人借助 AI 把想法整理成需求，再开发和交付。没有产品或开发经验也能用，AI 会调整问法，项目决定始终由你做出。
 
-> **状态：v0.3.0。** 详见[项目状态](#项目状态)与 [CHANGELOG](CHANGELOG.md)。
+> **状态：v0.4.0。** 详见[项目状态](#项目状态)与 [CHANGELOG](CHANGELOG.md)。
 
 ## 它能帮你做什么
 
@@ -72,7 +72,7 @@ AI 按风险定档并写一句理由。新项目的档位由你确认。
 
 不想手动敲命令时，直接把这句话发给你的 AI：
 
-> 请按 https://github.com/daodaolee/piton 的说明安装并使用 `piton-zh`（简体中文）或 `piton`（英文）Skill，先用它评估当前项目或帮我梳理新想法，未确认前不要直接改代码。
+> 请按 https://github.com/daodaolee/piton 的说明安装并使用 `piton` Skill（简体中文项目初始化时传 `--lang zh`），先用它评估当前项目或帮我梳理新想法，未确认前不要直接改代码。
 
 装好 Skill 后，日常只需一句话唤起：*「用 piton 评估一下当前项目再动手」* 或 *「用 piton 跑这个新功能：……」*。
 
@@ -102,19 +102,19 @@ python3 -B tooling/install.py --lang zh --upgrade <项目目录>
 
 ### 作为标准 Agent Skill 安装（Skill 市场 / 本地导出）
 
-本仓库在 `skills/piton-zh/` 维护与主仓源码字节级一致的标准 [agentskills.io](https://agentskills.io/specification) 自包含 Skill（含 `SKILL.md`、`scripts/`、`references/`、`assets/`，零绝对路径，由 CI 校验零漂移）：
+本仓库在 `skills/piton/` 维护与主仓源码字节级一致的标准 [agentskills.io](https://agentskills.io/specification) 单一双语自包含 Skill（含英文主 `SKILL.md`、单份统一 `scripts/piton.py` 与校验脚本、中英双语 `references/` 与 `assets/`，零绝对路径，由 CI 校验零漂移；原 `piton-zh` 已并入 `piton`，存量中文项目用 `--lang zh --upgrade` 无缝兼容）：
 
 ```sh
-# 方式一：通过 Skill CLI 安装
-npx skills add daodaolee/piton --skill piton-zh
+# 方式一：通过 Skill CLI 一键安装
+npx skills add daodaolee/piton
 
 # 方式二：从本地仓库导出到本机全局 Skill 目录
 export PYTHONDONTWRITEBYTECODE=1
-python3 -B tooling/export_skill.py --lang zh ~/.agents/skills/piton-zh --force
+python3 -B tooling/export_skill.py ~/.agents/skills/piton --force
 # 校验已导出目录是否与主仓源码保持一致（防漂移）：
-python3 -B tooling/export_skill.py --lang zh --check ~/.agents/skills/piton-zh
+python3 -B tooling/export_skill.py --check ~/.agents/skills/piton
 # 构建对外发布归档（tar.gz + zip + sha256，不自动 git tag / push）：
-python3 -B maintenance/release.py --lang zh --tag v$(cat VERSION)
+python3 -B maintenance/release.py --tag v$(cat VERSION)
 ```
 
 ## 给 AI：读什么，不读什么
@@ -139,7 +139,7 @@ python3 -B maintenance/release.py --lang zh --tag v$(cat VERSION)
 AGENTS.md                本仓库维护入口（面向维护本仓的 AI）
 VERSION / CHANGELOG.md   统一版本源与对外变更日志
 docs/                    架构双产线说明、维护交付规范与品牌 Logo
-skills/piton-zh/            同步的标准 Agent Skill 发布目录（供 Skill 市场直装）
+skills/piton/            同步的单一双语标准 Agent Skill 发布目录（供 Skill 市场直装）
 zh/
   constitution/          L0 正文
   flow/                  L1 流程
@@ -168,7 +168,7 @@ decisions.md             决策日志
 | 层 | 状态 | 验证 |
 |---|---|---|
 | L0 | v0.6.0，已提交 | 131 个场景支撑 |
-| L1 | v0.2（F1 到 F22），已提交 | 103 个场景。小改动、新功能、新项目和 F17–F21 已完成真实 AI 试跑（新功能和新项目含独立评审）；F22 源自已有项目评估发现，正投入实战验证。 |
+| L1 | v0.2（F1 到 F22），已提交 | 106 个场景。小改动、新功能、新项目和 F17–F21 已完成真实 AI 试跑（新功能和新项目含独立评审）；F22 源自已有项目评估发现，并补齐 F2 收窄与 F15 未提交哈希/跨宿主评审场景。 |
 | L2 | v0.2（18 页），已提交 | 83 个场景。三档试跑使用了对应范式，React + Vite 配套 Demo 校验了从需求到交付的记录。 |
 | L3 | 安装器、中文模板、记录检查脚本和能力条目已落地 | React + Vite 配套 Demo 的单测、构建、门禁和三条记录检查均通过。Next.js（App Router）实测通过零侵入安装、生产构建、浏览器交互和小改动记录检查。 |
 

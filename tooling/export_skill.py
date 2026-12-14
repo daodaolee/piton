@@ -24,6 +24,7 @@ SCRIPT_FILES = (
     'check_hotfix_records.py',
     'check_discovery_records.py',
 )
+SUPPORTED_LANGS = ('en', 'zh')
 REFERENCE_DIRS = ('constitution', 'flow', 'paradigms', 'profiles')
 MANAGED_ENTRIES = ('SKILL.md', 'scripts', 'references', 'assets')
 SKILL_NAME = re.compile(r'^name: ([a-z0-9]+(?:-[a-z0-9]+)*)$', re.M)
@@ -36,25 +37,26 @@ def source_files(directory):
     )
 
 
-def collect_skill_files(lang):
-    skill_templates = ROOT / 'templates' / 'skill' / lang
-    project_templates = ROOT / 'templates' / lang
-    content_root = ROOT / lang
-    locale = ROOT / 'locales' / f'{lang}.json'
-
+def collect_skill_files():
+    skill_templates = ROOT / 'templates' / 'skill'
     pairs = [
         (skill_templates / 'SKILL.md', Path('SKILL.md')),
         (skill_templates / 'record-checklist.md', Path('references/record-checklist.md')),
-        (locale, Path('assets/locales') / locale.name),
+        (ROOT / 'tooling' / 'coverage.md', Path('references/coverage.md')),
     ]
     for name in SCRIPT_FILES:
         pairs.append((ROOT / 'tooling' / name, Path('scripts') / name))
-    for directory in REFERENCE_DIRS:
-        source_dir = content_root / directory
-        for source in source_files(source_dir):
-            pairs.append((source, Path('references') / directory / source.relative_to(source_dir)))
-    for source in source_files(project_templates):
-        pairs.append((source, Path('assets/templates') / lang / source.relative_to(project_templates)))
+    for lang in SUPPORTED_LANGS:
+        locale = ROOT / 'locales' / f'{lang}.json'
+        pairs.append((locale, Path('assets/locales') / locale.name))
+        content_root = ROOT / lang
+        for directory in REFERENCE_DIRS:
+            source_dir = content_root / directory
+            for source in source_files(source_dir):
+                pairs.append((source, Path('references') / lang / directory / source.relative_to(source_dir)))
+        project_templates = ROOT / 'templates' / lang
+        for source in source_files(project_templates):
+            pairs.append((source, Path('assets/templates') / lang / source.relative_to(project_templates)))
     return pairs
 
 
@@ -75,8 +77,8 @@ def prepare_destination(destination, force, parser):
     destination.mkdir(parents=True, exist_ok=True)
 
 
-def export_skill(lang, destination, force, parser):
-    pairs = collect_skill_files(lang)
+def export_skill(destination, force, parser):
+    pairs = collect_skill_files()
     missing = [str(source.relative_to(ROOT)) for source, _ in pairs if not source.is_file()]
     if missing:
         parser.exit(1, tr('导出失败，缺少源文件：{0}\n', ', '.join(missing)))
@@ -88,8 +90,8 @@ def export_skill(lang, destination, force, parser):
     return len(pairs)
 
 
-def check_skill(lang, destination, parser):
-    pairs = collect_skill_files(lang)
+def check_skill(destination, parser):
+    pairs = collect_skill_files()
     missing_sources = [str(source.relative_to(ROOT)) for source, _ in pairs if not source.is_file()]
     if missing_sources:
         parser.exit(1, tr('校验失败，缺少源文件：{0}\n', ', '.join(missing_sources)))
@@ -131,19 +133,18 @@ def check_skill(lang, destination, parser):
 
 
 @localized_cli
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--lang', choices=('en', 'zh'), required=True)
     parser.add_argument('--force', action='store_true', help=tr('允许覆盖非空目标目录中的 Skill 产物'))
     parser.add_argument('--check', action='store_true', help=tr('只读校验目标目录是否与主仓源码一致'))
     parser.add_argument('output', type=Path, help=tr('导出的 Skill 目标目录（例如 ~/.agents/skills/piton）'))
-    args = parser.parse_args()
-    use_language(args.lang)
+    args = parser.parse_args(argv)
+    use_language('en')
     if args.check and args.force:
         parser.error(tr('--check 与 --force 不能同时使用。'))
     if args.output.resolve() == ROOT.resolve():
         parser.error(tr('输出目录不能是套件仓库根目录。'))
-    entry = ROOT / 'templates' / 'skill' / args.lang / 'SKILL.md'
+    entry = ROOT / 'templates' / 'skill' / 'SKILL.md'
     if entry.is_file():
         name = SKILL_NAME.search(entry.read_text(encoding='utf-8'))
         if not name or len(name[1]) > 64:
@@ -151,9 +152,9 @@ def main():
         if args.output.name != name[1]:
             parser.error(tr('目标目录名称须与 Skill name 一致：{0}', name[1]))
     if args.check:
-        raise SystemExit(check_skill(args.lang, args.output, parser))
+        raise SystemExit(check_skill(args.output, parser))
     try:
-        count = export_skill(args.lang, args.output, args.force, parser)
+        count = export_skill(args.output, args.force, parser)
     except OSError as error:
         parser.exit(1, tr('导出失败：{0}\n', error))
     print(tr('已导出标准 Agent Skill（{0} 个文件）至 {1}', count, args.output))

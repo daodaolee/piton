@@ -22,7 +22,7 @@ Choose a tier using `piton/flow/tiers.md` and record the evidence. Read the matc
 - Existing project assessment. Start at F22, F19, and F17 in `piton/flow/discovery.md`. Align objective, review requirements, and establish actual progress before proposing implementation.
 - New idea. Read F17–F20 and the user experience, PRD, and project overview guides in `piton/paradigms/`.
 - Confirmation. Read `piton/flow/gates.md` and the confirmation guide. For New feature, use the specification and scenario guides. For New project, use the intent and decision guides.
-- Technology choice. Read F20 and the decision guide. Consult installed `piton/profiles/` or the English Skill's profiles. Check official sources under C5. If the project packages root files, exclude `piton/` through the project configuration (for example, `packOptions.ignore`).
+- Technology choice. Read F20 and the decision guide. Consult installed `piton/profiles/` or the Skill's `references/en/profiles/README.md`. Check official sources under C5. If the project packages root files, exclude `piton/` through the project's packaging configuration.
 - Implementation and delivery. Read F21 for milestones, F9–F11 for evidence, and F15/F16 for independent review. Use the relevant task, verification, review request, and review outcome guides.
 - Hotfix follow-up. Read the recovery report guide. For a MUST exception or missing upstream ID, consult the exception or traceability guide.
 

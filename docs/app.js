@@ -120,7 +120,7 @@ function changePrompt(i) {
   clearTimeout(timer);
   promptIndex=i;
   $('#starter').value=String(i??-1);
-  const intro=t('请按 https://github.com/daodaolee/piton 的说明安装并使用 piton-zh。|Install and follow the piton skill from https://github.com/daodaolee/piton. ');
+  const intro=t('请按 https://github.com/daodaolee/piton 的说明安装并使用 piton（简体中文项目传 --lang zh）。|Install and follow the piton skill from https://github.com/daodaolee/piton. ');
   const goal=i===null ? t('先听我说说想做什么，帮我想想从哪一步开始。等我确认了再改代码。|Assess my project or refine my idea. Wait for my confirmation before editing code.') : t(scenarios[i].prompt);
   $('#prompt').textContent=intro+goal;
   $('#copyPrompt span').textContent=t('复制这段话|Copy this message');

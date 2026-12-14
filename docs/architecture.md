@@ -16,11 +16,11 @@ Piton maintains one workflow in two languages and distributes it through the pro
 | `en/`, `zh/` | Constitution, workflow, record guides, profiles, and a repository case study |
 | `templates/<lang>/` | Agent entry, status overview, and templates for all four tiers |
 | `locales/<lang>.json` | Record field names and values shared by templates and checkers |
-| `templates/skill/<lang>/` | Agent Skill entry and record checklist |
-| `tooling/` | Installer, exporter, record checkers, coverage, and fixtures |
-| `skills/piton/`, `skills/piton-zh/` | Generated marketplace packages |
+| `templates/skill/` | Unified bilingual Agent Skill entry (`SKILL.md`) and checklist |
+| `tooling/` | Unified CLI (`piton.py`), installer, exporter, record checkers, coverage, and fixtures |
+| `skills/piton/` | Generated single bilingual marketplace package |
 | `maintenance/`, `docs/`, `decisions.md` | Source maintenance, checks, and project history |
 
 The installer copies one language's L0–L2 files, templates, and locale into the target project's `piton/`. Technology profiles are opt-in. It tracks managed files by hash and preserves local edits during normal upgrades. Status and task records belong to the project.
 
-The exporter bundles one edition's rules, checklist, templates, locale, and the same installer and four checkers in `references/`, `assets/`, and `scripts/`. The scripts resolve resources from the source checkout or from their packaged layout. This allows a copied or extracted Skill to work without the main repository. See [localization](localization.md) for language and upgrade behavior.
+The exporter bundles the unified `SKILL.md`, one copy of `scripts/` (including `piton.py`, installer, and four checkers), `references/coverage.md`, `references/record-checklist.md`, and both `en` and `zh` editions under `references/<lang>/`, `assets/locales/`, and `assets/templates/<lang>/`. The scripts resolve resources from the source checkout or from the packaged Skill layout, allowing a standalone Skill to work without the main repository. See [localization](localization.md) for language and upgrade behavior.

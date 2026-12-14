@@ -47,4 +47,4 @@ Checker paths are relative to `tooling/` in a checkout and `scripts/` in a Skill
 - C2 can accept a top-level disposition covering only TS9 when TS9 and TS10 are listed as orphans. Ambiguous multi-ID top-level entries report unavailable.
 - ID separator handling differs between `id_prefix` and `locate_entry`. Neither matches `R1-draft` as `R1` or `M1.1` as `M1`.
 - An empty traceability matrix may match a later table if an intervening section has no heading.
-- Verify C6–C12 and F2 project gates in the actual project. See the [check commands](../README.md#quick-start) and [中文覆盖表](coverage.zh-CN.md).
+- Verify C6–C12 and F2 project gates in the actual project using project CI or hooks (the bundled CLI reports these rules as unavailable when running `piton.py check`).

@@ -16,8 +16,7 @@ Run from the repository root. The verification entry point also runs in CI.
 
 ```sh
 export PYTHONDONTWRITEBYTECODE=1
-python3 -B tooling/export_skill.py --lang en skills/piton --force
-python3 -B tooling/export_skill.py --lang zh skills/piton-zh --force
+python3 -B tooling/export_skill.py skills/piton --force
 python3 -B maintenance/verify.py --max-age-days 90
 ```
 
@@ -25,12 +24,11 @@ Verification covers the L0–L3 checks, locale and documentation parity, tooling
 
 ## Build release assets
 
-Version both Skills from the root `VERSION`. After the worktree is clean, build the archives and verify their checksums before publishing.
+Version the Skill from the root `VERSION`. After the worktree is clean, build the unified archives and verify their checksums before publishing.
 
 ```sh
 export PYTHONDONTWRITEBYTECODE=1
-python3 -B maintenance/release.py --lang en --tag "v$(cat VERSION)"
-python3 -B maintenance/release.py --lang zh --tag "v$(cat VERSION)"
+python3 -B maintenance/release.py --tag "v$(cat VERSION)"
 ```
 
 Each command creates a tarball, ZIP, and SHA-256 checksum file in `dist/`. The archive directories use the corresponding [Agent Skills](https://agentskills.io/specification) names. Tagging and publishing are separate actions.

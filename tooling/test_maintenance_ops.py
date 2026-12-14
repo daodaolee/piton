@@ -47,7 +47,7 @@ class MaintenanceOpsTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
-            stem = f'piton-zh-v{version}'
+            stem = f'piton-v{version}'
             tar_path = out_dir / f'{stem}.tar.gz'
             zip_path = out_dir / f'{stem}.zip'
             sha_path = out_dir / f'{stem}.sha256'
@@ -57,13 +57,15 @@ class MaintenanceOpsTests(unittest.TestCase):
 
             with tarfile.open(tar_path, 'r:gz') as archive:
                 names = set(archive.getnames())
-            self.assertIn('piton-zh/SKILL.md', names)
-            self.assertIn('piton-zh/scripts/install.py', names)
+            self.assertIn('piton/SKILL.md', names)
+            self.assertIn('piton/scripts/piton.py', names)
+            self.assertIn('piton/scripts/install.py', names)
 
             with zipfile.ZipFile(zip_path, 'r') as archive:
                 znames = set(archive.namelist())
-            self.assertIn('piton-zh/SKILL.md', znames)
-            self.assertIn('piton-zh/references/constitution/constitution.md', znames)
+            self.assertIn('piton/SKILL.md', znames)
+            self.assertIn('piton/references/en/constitution/constitution.md', znames)
+            self.assertIn('piton/references/zh/constitution/constitution.md', znames)
 
             checksum_text = sha_path.read_text(encoding='utf-8')
             self.assertIn(tar_path.name, checksum_text)

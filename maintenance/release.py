@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL_NAME_RE = re.compile(r'^name:\s*([a-z0-9][a-z0-9-]*)\s*$', re.M)
 
 
-def default_skill_name(lang):
-    skill_md = ROOT / 'templates' / 'skill' / lang / 'SKILL.md'
+def default_skill_name():
+    skill_md = ROOT / 'templates' / 'skill' / 'SKILL.md'
     match = SKILL_NAME_RE.search(skill_md.read_text(encoding='utf-8'))
     if not match:
         raise ValueError(f'{skill_md} needs a valid frontmatter name')
@@ -47,10 +47,9 @@ def git_dirty_files():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--lang', choices=('en', 'zh'), default='zh')
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'dist', help='Artifact output directory (default: dist/)')
     parser.add_argument('--skill-name', default=None, help='Skill directory name (must match SKILL.md frontmatter)')
-    parser.add_argument('--tag', default=None, help='Check the release tag, such as v0.2.0, against VERSION')
+    parser.add_argument('--tag', default=None, help='Check the release tag, such as v0.4.0, against VERSION')
     parser.add_argument('--allow-dirty', action='store_true', help='Allow uncommitted changes for a local test build')
     parser.add_argument('--skip-verify', action='store_true', help='Skip verify.py for debugging')
     args = parser.parse_args()
@@ -73,19 +72,19 @@ def main():
             return verified.returncode
 
     version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
-    skill_name = default_skill_name(args.lang)
+    skill_name = default_skill_name()
     if args.skill_name and args.skill_name != skill_name:
         parser.error(f'--skill-name must match the name in SKILL.md ({skill_name}).')
     out_dir = args.output_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    stem = f'piton-{args.lang}-v{version}'
+    stem = f'{skill_name}-v{version}'
     tar_path = out_dir / f'{stem}.tar.gz'
     zip_path = out_dir / f'{stem}.zip'
 
     with tempfile.TemporaryDirectory(prefix='kit-release-') as tmp:
         stage = Path(tmp) / skill_name
         exported = subprocess.run(
-            [sys.executable, '-B', str(ROOT / 'tooling/export_skill.py'), '--lang', args.lang, str(stage)],
+            [sys.executable, '-B', str(ROOT / 'tooling/export_skill.py'), str(stage)],
             cwd=ROOT,
             env=env,
             capture_output=True,

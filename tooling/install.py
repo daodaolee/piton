@@ -198,7 +198,10 @@ def infer_existing_profiles(workspace, manifest, profiles_dir):
 def resolve_layout(lang):
     if (ROOT / 'templates' / lang).is_dir():
         return ROOT / 'locales' / f'{lang}.json', ROOT / 'templates' / lang, ROOT / lang
-    return ROOT / 'assets' / 'locales' / f'{lang}.json', ROOT / 'assets' / 'templates' / lang, ROOT / 'references'
+    refs = ROOT / 'references' / lang
+    if not refs.is_dir():
+        refs = ROOT / 'references'
+    return ROOT / 'assets' / 'locales' / f'{lang}.json', ROOT / 'assets' / 'templates' / lang, refs
 
 
 def collect_install_files(lang, profile_files):

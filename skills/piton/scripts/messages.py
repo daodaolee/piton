@@ -20,7 +20,9 @@ def use_language(lang):
 
 def localized_cli(run):
     bundled_locales = Path(__file__).resolve().parents[1] / 'assets' / 'locales'
-    default = 'zh' if (bundled_locales / 'zh.json').is_file() else 'en'
+    has_en = (bundled_locales / 'en.json').is_file()
+    has_zh = (bundled_locales / 'zh.json').is_file()
+    default = 'zh' if (has_zh and not has_en) else 'en'
 
     @wraps(run)
     def localized(*args, **kwargs):

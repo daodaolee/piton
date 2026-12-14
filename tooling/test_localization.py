@@ -33,7 +33,7 @@ def schema(value):
 
 class LocalizationTests(unittest.TestCase):
     def test_parallel_files_and_schema(self):
-        for prefix in (ROOT, ROOT / 'templates', ROOT / 'templates/skill'):
+        for prefix in (ROOT, ROOT / 'templates'):
             self.assertEqual(markdown_paths(prefix / 'en'), markdown_paths(prefix / 'zh'), prefix)
         self.assertEqual(schema(LANGUAGES['en']), schema(LANGUAGES['zh']))
         self.assertEqual(LANGUAGES['en']['path'], LANGUAGES['zh']['path'])
@@ -84,14 +84,17 @@ class LocalizationTests(unittest.TestCase):
         description = re.search(r'description: >-\n((?:  .*\n)+)', skill_doc)[1]
         self.assertLessEqual(len(' '.join(description.split())), 1024)
         self.assertLess(len(skill_doc.splitlines()), 200)
-        self.assertEqual(set((skill / 'assets/locales').glob('*.json')), {skill / 'assets/locales/en.json'})
-        roots = (ROOT / 'en', skill / 'references', ROOT / 'docs')
-        pages = [skill / 'SKILL.md', ROOT / 'README.md', ROOT / 'CONTRIBUTING.md']
+        self.assertEqual(
+            set((skill / 'assets/locales').glob('*.json')),
+            {skill / 'assets/locales/en.json', skill / 'assets/locales/zh.json'},
+        )
+        roots = (ROOT / 'en', skill / 'references/en', ROOT / 'docs')
+        pages = [skill / 'SKILL.md', skill / 'references/coverage.md', ROOT / 'README.md', ROOT / 'CONTRIBUTING.md']
         pages.extend(page for root in roots for page in root.rglob('*.md'))
         for page in pages:
             with self.subTest(page=page.relative_to(ROOT)):
                 body = re.sub(r'(?ms)^```.*?^```[^\n]*', '', page.read_text())
-                if page.is_relative_to(skill):
+                if page.is_relative_to(skill / 'references/en') or page == skill / 'references/coverage.md':
                     self.assertNotRegex(body, r'[\u4e00-\u9fff]')
                 body = re.sub(r'`[^`\n]+`', '', body)
                 for link in re.findall(r'\]\(([^()\s]+)\)', body):

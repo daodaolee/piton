@@ -2,6 +2,26 @@
 
 This file records user-visible changes and upgrade notes. See [decisions.md](decisions.md) for the original design history.
 
+## 0.4.0 (2026-12-14)
+
+### Added
+
+- Unified pure-stdlib CLI (`tooling/piton.py` / `scripts/piton.py`) with `install`, `new-task` (template-driven scaffolding and `status.md` sync), `review-bundle` (clean F15 read-only review handoff + immutable `worktree-diff` hash), and `check` (runs all four record checkers, supports `--json`, and lists unavailable project-level `[Script]` gates).
+- Manifest `constitution_version` tracking alongside `kit_version`, plus `--strict` upgrade mode (exit code `3` when locally modified managed files are skipped) and automatic `--lang` inheritance on `--upgrade`.
+
+### Changed
+
+- **Unified bilingual marketplace Skill (`piton`)**: Consolidated `skills/piton/` and `skills/piton-zh/` into a single `skills/piton/` package (`npx skills add daodaolee/piton`) with an English primary `SKILL.md` (including bilingual triggers and negative triggers), a single copy of `scripts/`, `references/coverage.md`, and isolated `en`/`zh` references, templates, and locales. **Migration**: users who previously installed `piton-zh` should switch to `npx skills add daodaolee/piton`; existing Chinese projects remain 100% compatible via `--lang zh` and `--upgrade`.
+- Narrowed F2 cross-module escalation so pure low-risk bug fixes with caller updates (touching no other risk categories and verified under C4/F4) may remain Small change, while `check_small_change.py` blocks Small change tasks with recorded F2 risk categories.
+- Tightened F12 (confirmed gates now require human reply links for every asked question) and F15 (rejects mutable version labels such as `latest` / `HEAD` / `最新版`, supports uncommitted `worktree-diff` hashes under C8, adds cross-host review handoff protocol, and avoids emitting a misleading `PASS | F15` alongside unavailable coverage).
+- Initial `status.md` templates now ship cleanly without dummy placeholder rows, and English L2 paradigms have been backfilled with format pitfalls and examples.
+
+### Fixed
+
+- `record_io.py`: added a two-state fenced code block parser, caught embedded `<TODO:...>` placeholders inside `Command`/`Output` without breaking real log outputs, and added clear cross-language locale errors.
+- `install.py`: portable fallback when `hardlink_to` is unsupported (with cleanup on write errors), bytecode filtering in `source_files()`, and explicit `--profiles` narrowing from `all` with stale profile hash pruning.
+- `export_skill.py --check` ignores `.DS_Store` files; removed dangling main-repo `maintenance/` and `zh/profiles/` paths from bundled Chinese references and templates; defaulted bilingual CLI help output to English in `messages.py`.
+
 ## 0.3.0 (2026-12-11)
 
 ### Added

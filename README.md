@@ -18,17 +18,17 @@ Piton scales the process to the risk of the work. A small change gets a short re
 
 **Start with one sentence to your AI.** Paste this into your coding agent if you do not want to run commands by hand:
 
-> Install and follow the `piton` skill from https://github.com/daodaolee/piton (use `piton` for English or `piton-zh` for Simplified Chinese), then assess this project or refine my idea before changing any code.
+> Install and follow the `piton` skill from https://github.com/daodaolee/piton, then assess this project or refine my idea before changing any code.
 
 Once the Skill is installed, trigger it with a single sentence such as *"Use piton to assess this repo before we code"* or *"Use piton for this new feature: ..."*.
 
 **Use Piton as an Agent Skill** with a compatible agent.
 
 ```sh
-npx skills add daodaolee/piton --skill piton
+npx skills add daodaolee/piton
 ```
 
-For Simplified Chinese, select `--skill piton-zh`. Each Skill bundles its edition of the rules, templates, installer, and checkers.
+The single `piton` Skill bundles both English and Simplified Chinese rules, templates, record schemas, and the unified pure-stdlib CLI (`scripts/piton.py`). Pass `--lang en` or `--lang zh` when initializing a project. (Former `piton-zh` users can switch directly to `piton` while upgrading existing Chinese projects with `--lang zh`.)
 
 **Install Piton in an existing project** from a clone of this repository. The installer uses Python's standard library.
 
@@ -41,13 +41,12 @@ The installer adds rules, record templates, and a task directory under `piton/`.
 
 To upgrade an English project, add `--upgrade` to the same command. Existing Chinese projects use `--lang zh` for upgrades. Put each task in `piton/tasks/<id>.md` and add a row in `piton/status.md`. The [task record guide](en/paradigms/task-record.md) shows the format.
 
-Run checks from the clone with the project path. With an installed Skill, use `scripts/` in place of `tooling/`.
+Run checks from the clone with the project path (prefer the unified CLI `piton.py`, or run individual checkers). With an installed Skill, use `scripts/` in place of `tooling/`.
 
 ```sh
-python3 -B tooling/check_small_change.py /path/to/project
-python3 -B tooling/check_feature_records.py /path/to/project
-python3 -B tooling/check_hotfix_records.py /path/to/project
-python3 -B tooling/check_discovery_records.py /path/to/project
+python3 -B tooling/piton.py check /path/to/project
+python3 -B tooling/piton.py new-task /path/to/project --tier feature --title "Short title"
+python3 -B tooling/piton.py review-bundle /path/to/project --task 1
 ```
 
 ## How it works
