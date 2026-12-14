@@ -223,6 +223,14 @@ body:has(#menu[open]) :is(.mist,#crossing){visibility:hidden}
   .intro>div{max-width:100%}
 }
 .actions small{flex-basis:100%;font-size:14px;color:var(--text)}
+.cli{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:22px;font-size:14px;color:var(--text)}
+#copyCli{display:inline-flex;align-items:center;gap:10px;background:#f3f5f5;border-radius:8px;padding:6px 11px;max-width:100%}
+#copyCli code{font:13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);overflow-wrap:anywhere}
+#copyCli span{color:var(--oxide);font-weight:600;white-space:nowrap}
+#copyCli:hover{background:#eaeeee}
+.cli a{display:inline-flex;align-items:center;gap:2px;text-decoration:underline;text-underline-offset:4px}
+.cli a:hover{color:var(--oxide)}
+.cli .icon{transform:rotate(-45deg)}
 #crossing p{max-width:24em;margin-inline:auto}
 @media(max-width:900px){
   .actions small{font-size:13px;margin-top:5px}

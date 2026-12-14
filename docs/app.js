@@ -4,7 +4,7 @@ const english = {
   lead:'Piton is a set of open-source rules for your coding assistant. Ask for a payment reminder and it’ll ask, “Should I remind you to follow up or email your client directly?”',
   try:'Meet Lin, a photographer', use:'What are you working on?',
   how:'Pick a message to send your coding assistant, then tell it what’s been giving you trouble.',
-  copy:'Copy this message', another:'Back to Lin’s story'
+  copy:'Copy this message', cli:'Prefer the terminal?', copyCli:'Copy', another:'Back to Lin’s story'
 };
 const labels = [...document.querySelectorAll('[data-t]')].map(node => [node,node.textContent]);
 const requested = new URL(location.href).searchParams.get('lang');
@@ -115,12 +115,12 @@ function buildSections() {
   });
 }
 
-let timer, promptIndex=null;
+let timer, cliTimer, promptIndex=null;
 function changePrompt(i) {
   clearTimeout(timer);
   promptIndex=i;
   $('#starter').value=String(i??-1);
-  const intro=t('请按 https://github.com/daodaolee/piton 的说明安装并使用 piton（简体中文项目传 --lang zh）。|Install and follow the piton skill from https://github.com/daodaolee/piton. ');
+  const intro=t('请按 https://github.com/daodaolee/piton 的说明安装并使用 piton（中文记录）。|Install and follow the piton skill from https://github.com/daodaolee/piton. ');
   const goal=i===null ? t('先听我说说想做什么，帮我想想从哪一步开始。等我确认了再改代码。|Assess my project or refine my idea. Wait for my confirmation before editing code.') : t(scenarios[i].prompt);
   $('#prompt').textContent=intro+goal;
   $('#copyPrompt span').textContent=t('复制这段话|Copy this message');
@@ -169,6 +169,22 @@ $('#copyPrompt').onclick=async()=>{
   }
   clearTimeout(timer);
   timer=setTimeout(()=>{label.textContent=t('复制这段话|Copy this message');},2800);
+};
+$('#copyCli').onclick=async()=>{
+  const cmd=$('#copyCli code');
+  const label=$('#copyCli span');
+  try {
+    await navigator.clipboard.writeText(cmd.textContent);
+    label.textContent=t('已复制|Copied');
+  } catch {
+    const range=document.createRange();
+    range.selectNodeContents(cmd);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    label.textContent=t('请手动复制|Copy manually');
+  }
+  clearTimeout(cliTimer);
+  cliTimer=setTimeout(()=>{label.textContent=t('复制|Copy');},2400);
 };
 document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape') menu.open=false;});

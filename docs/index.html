@@ -7,18 +7,24 @@
   <meta name="description" content="跟着摄影师小林走一遍，看看用上 Piton 的 AI 编程助手，什么时候能自己做，什么时候会停下来问你。">
   <meta name="application-name" content="Piton v0.4.0">
   <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="https://daodaolee.cn/piton/">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://daodaolee.cn/piton/">
   <meta property="og:title" content="piton — 用 AI 做软件，方向由你定。">
   <meta property="og:description" content="跟着摄影师小林走一遍，看看用上 Piton 的 AI 编程助手，什么时候能自己做，什么时候会停下来问你。">
   <meta property="og:image" content="https://daodaolee.cn/piton/assets/summit.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="piton — 用 AI 做软件，方向由你定。">
+  <meta name="twitter:description" content="跟着摄影师小林走一遍，看看用上 Piton 的 AI 编程助手，什么时候能自己做，什么时候会停下来问你。">
+  <meta name="twitter:image" content="https://daodaolee.cn/piton/assets/summit.jpg">
   <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="assets/favicon.png">
   <link rel="icon" href="assets/favicon-dark.png" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="styles.css?v=ascent">
+  <link rel="stylesheet" href="styles.css?v=0.4.0">
   <script defer src="routes.js"></script>
   <script defer src="map.js"></script>
-  <script defer src="app.js?v=0.4.0"></script>
+  <script defer src="app.js?v=0.4.0b"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -70,6 +76,11 @@
         <select id="starter" aria-label="选择适合你的开场白"></select>
         <p id="prompt"></p>
         <button class="primary" id="copyPrompt"><svg class="icon"><use href="#copy"/></svg><span aria-live="polite" data-t="copy">复制这段话</span></button>
+        <div class="cli">
+          <span data-t="cli">习惯用终端？</span>
+          <button id="copyCli" type="button"><code>npx skills add daodaolee/piton</code><span aria-live="polite" data-t="copyCli">复制</span></button>
+          <a href="https://skills.sh/daodaolee/piton" target="_blank" rel="noopener">skills.sh <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
         <a class="again" href="#new" data-t="another">回到小林的故事</a>
       </div>
     </section>
