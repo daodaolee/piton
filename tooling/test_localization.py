@@ -115,7 +115,7 @@ class LocalizationTests(unittest.TestCase):
         for source, translated in catalog.items():
             with self.subTest(message=source):
                 self.assertEqual(arguments(source), arguments(translated))
-        paths = ['install.py', 'export_skill.py', 'record_io.py', *[item.name for item in TOOLING.glob('check_*.py')]]
+        paths = ['piton.py', 'install.py', 'export_skill.py', 'record_io.py', *[item.name for item in TOOLING.glob('check_*.py')]]
         for name in paths:
             tree = ast.parse((TOOLING / name).read_text())
             for node in ast.walk(tree):

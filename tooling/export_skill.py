@@ -14,6 +14,7 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_FILES = (
+    'piton.py',
     'install.py',
     'record_io.py',
     'messages.py',

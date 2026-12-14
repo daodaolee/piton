@@ -218,7 +218,7 @@ def collect_install_files(lang, profile_files):
 
 
 @localized_cli
-def main():
+def main(argv=None):
     available = available_languages()
     parser = argparse.ArgumentParser(description=tr('安装或安全升级 Piton 规则、模板与能力条目'))
     parser.add_argument(
@@ -248,7 +248,7 @@ def main():
         help=tr('配合 --upgrade 使用，有托管文件因本地已修改而被跳过时返回退出码 3'),
     )
     parser.add_argument('project', type=Path, help=tr('已有项目目录'))
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.lang:
         use_language(args.lang)
     if args.force_upgrade and not args.upgrade:

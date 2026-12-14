@@ -36,10 +36,11 @@ Omit unnecessary additions. Reuse project code before using standard-library or 
 - Feature material lives in `piton/tasks/<id>/specification.md`, `scenarios.md`, and `confirmations/`.
 - Project material uses `piton/project.md`, `piton/overview.md`, and `piton/traceability.md`. Store project confirmation files as `tier.md`, `intent.md`, and `tech.md` under the project task's `confirmations/`.
 
-Set `PITON_SCRIPTS` to the source checkout's `tooling/` or the installed Skill's `scripts/`. Run the checks from the project root and record their results.
+Set `PITON_SCRIPTS` to the source checkout's `tooling/` or the installed Skill's `scripts/`. Prefer the unified CLI (`piton.py new-task`, `review-bundle`, `check`), or run the individual checkers from the project root and record their results.
 
 ```sh
 export PYTHONDONTWRITEBYTECODE=1
+python3 -B "$PITON_SCRIPTS/piton.py" check .
 python3 -B "$PITON_SCRIPTS/check_small_change.py" .
 python3 -B "$PITON_SCRIPTS/check_feature_records.py" .
 python3 -B "$PITON_SCRIPTS/check_hotfix_records.py" .
