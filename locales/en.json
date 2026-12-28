@@ -138,7 +138,14 @@
     "expected_effect": "Expected effect",
     "verification_method": "Verification method",
     "disproof_condition": "Disproof condition",
-    "delivery_note": "Delivery note"
+    "delivery_note": "Delivery note",
+    "canonical_spec": "Canonical spec",
+    "post_hoc_waiver": "Post-hoc gap and waiver",
+    "missing_gate": "Missing pre-implementation gate",
+    "waiver_date": "Waiver date",
+    "waived_scope": "Waived scope",
+    "residual_risk": "Residual risk",
+    "no_backdate_statement": "Non-backdating guarantee"
   },
   "check_mark": {
     "script": "[Script]",
@@ -176,7 +183,8 @@
     "project_technical_decision": "Key technical decision"
   },
   "gate_status": {
-    "confirmed": "Confirmed"
+    "confirmed": "Confirmed",
+    "waived_post_hoc": "Waived post-hoc"
   },
   "source_type": {
     "human_reply": "Human reply",

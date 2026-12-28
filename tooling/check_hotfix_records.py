@@ -30,7 +30,7 @@ LABELS = (
     ('F9', '任务记录与总览索引'),
     ('F10', '总览与记录状态一致、补记说明'),
     ('F11', '验证记录'),
-    ('F12', '等待项与关口状态（补确认）'),
+    ('F12', '等待项与关口状态（仅紧急修复补确认；新功能/新项目由 check_feature_records.py 核对）'),
     ('F5', '故障证据、紧急要求、事前告知、回滚结果与恢复报告'),
     ('F6', '缺项的恢复时间、截止时间与调整依据'),
     ('F6提醒', '到期未补的缺项'),
@@ -300,7 +300,8 @@ CHECKS = (
 
 
 def check(root, loc, today):
-    ctx = cfr.Context(root, loc, today)
+    hotfix_only = {loc['tier']['hotfix']}
+    ctx = cfr.Context(root, loc, today, gate_tiers=hotfix_only, verify_tiers=hotfix_only)
     for function in CHECKS:
         function(ctx)
     return ctx
@@ -339,9 +340,16 @@ def main(argv=None):
                 print(f'  - {message}')
         elif ctx.counts[rule]:
             detail = tr('检查 {0} 项', ctx.counts[rule]) + (tr('，现在按 {0}', today) if rule in ALERTS else '')
-            print(tr('通过｜{0} {1}（{2}）', shown, label, detail))
+            if rule == 'F12' and ctx.waived_gates:
+                print(tr('通过｜{0} {1}（检查 {2} 项；含负责人事后豁免，未倒填）', shown, label, ctx.counts[rule]))
+            else:
+                print(tr('通过｜{0} {1}（{2}）', shown, label, detail))
         else:
             print(tr('跳过｜{0} {1}（没有适用的记录）', shown, label))
+    for rule, messages in ctx.warnings.items():
+        print(tr('提醒｜{0} {1}', rule, tr('验证证据一致性提示')))
+        for message in messages:
+            print(f'  - {message}')
     for message in ctx.absent:
         print(tr('缺席｜{0}', message))
     return 1 if any(ctx.errs[rule] for rule, _ in LABELS) else 0

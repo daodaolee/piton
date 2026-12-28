@@ -15,15 +15,17 @@ from collections import defaultdict
 from pathlib import Path
 
 if __package__:
+    from .diff_gate import add_diff_gate_args, print_diff_gate_result, run_diff_gate
     from .messages import localized_cli, tr
     from .record_io import (
-        LINK, PLACEHOLDER, day, link_targets, load_locale,
+        LINK, PLACEHOLDER, day, evidence_sanity_warning, link_targets, load_locale,
         parse_record, parse_table, parse_today, valid_stamp,
     )
 else:
+    from diff_gate import add_diff_gate_args, print_diff_gate_result, run_diff_gate
     from messages import localized_cli, tr
     from record_io import (
-        LINK, PLACEHOLDER, day, link_targets, load_locale,
+        LINK, PLACEHOLDER, day, evidence_sanity_warning, link_targets, load_locale,
         parse_record, parse_table, parse_today, valid_stamp,
     )
 
@@ -54,6 +56,7 @@ def check(root, loc, today):
     attempts = set(loc['attempt_status'].values())
     phase = loc['phase']
     errs = defaultdict(list)
+    warnings = defaultdict(list)
     absent = []
 
     def err(rule, message):
@@ -300,6 +303,14 @@ def check(root, loc, today):
                     problems = [tr('不是链接')]
                 for problem in problems:
                     err('F11', tr('任务 {0} 已验证「{1}」的「{2}」：{3}', tid, label, F['full_output'], problem))
+            cmd = entry['fields'].get(F['command'], '')
+            out = entry['fields'].get(F['output'], '')
+            mismatch = evidence_sanity_warning(entry['head'], cmd, out)
+            if mismatch:
+                warnings['F11'].append(tr(
+                    '任务 {0} 已验证「{1}」声称浏览器/截图/QA验证（命中：{2}），但「{3}」仅运行静态/隐私检查（{4}），请核对是否贴错命令',
+                    tid, label, mismatch, F['command'], cmd[:60],
+                ))
         baseline_issue = False
         for entry in entries(rec, F['known_issues']) or []:
             if phase_of(entry['head']) == phase['baseline']:
@@ -355,7 +366,7 @@ def check(root, loc, today):
         'F10': len(recs), 'F11': len(small_recs), 'M5': exception_count, 'M5报警': exception_count,
     }
     skipped = [(tid, tier_of(rec)) for tid, rec in recs.items() if tier_of(rec) != small]
-    return errs, counts, skipped, absent
+    return errs, counts, skipped, absent, warnings
 
 
 @localized_cli
@@ -364,6 +375,7 @@ def main(argv=None):
     parser.add_argument('project', nargs='?', default='.', help=tr('用户项目目录，默认当前目录'))
     parser.add_argument('--locale', help=tr('locale 文件。默认依次找项目内 piton/locales/zh.json、locales/zh.json，都没有则用套件自带的。缺的键用套件自带的值补上'))
     parser.add_argument('--today', help=tr('按这一天判断例外是否到期（YYYY-MM-DD），默认取系统日期'))
+    add_diff_gate_args(parser)
     args = parser.parse_args(argv)
     try:
         today = parse_today(args.today)
@@ -374,10 +386,15 @@ def main(argv=None):
     if loc is None:
         return 2
     try:
-        errs, counts, skipped, absent = check(root, loc, today)
+        errs, counts, skipped, absent, warnings = check(root, loc, today)
     except KeyError as error:
         print(tr('失败｜locale {0} 缺少键 {1}，请与套件自带的 locales/zh.json 对照补齐', locale_path, error))
         return 2
+    diff_result = None
+    if args.base:
+        diff_result = run_diff_gate(
+            root, args.base, code_globs=args.code_glob, allow_untracked=args.allow_untracked,
+        )
     for rule, label in LABELS:
         label = tr(label)
         shown = rule.removesuffix('报警')
@@ -396,11 +413,18 @@ def main(argv=None):
             if rule == 'F1' and absent:
                 detail += tr('，另有 {0} 个新项目任务的档位确认链接未检查', len(absent))
             print(tr('通过｜{0} {1}（{2}）', shown, label, detail))
+    for rule, messages in warnings.items():
+        print(tr('提醒｜{0} {1}', rule, tr('验证证据一致性提示')))
+        for message in messages:
+            print(f'  - {message}')
+    if diff_result is not None:
+        print_diff_gate_result(diff_result)
     for tid, tier in skipped:
         print(tr('跳过｜任务 {0} 档位为「{1}」，F4、F11 只检查小改动', tid, tier or tr('未识别')))
     for message in absent:
         print(tr('缺席｜{0}', message))
-    return 1 if any(errs[rule] for rule, _ in LABELS) else 0
+    has_err = any(errs[rule] for rule, _ in LABELS) or (diff_result is not None and diff_result['status'] == 'fail')
+    return 1 if has_err else 0
 
 
 if __name__ == '__main__':

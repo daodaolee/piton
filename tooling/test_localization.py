@@ -70,7 +70,7 @@ class LocalizationTests(unittest.TestCase):
         fields = LANGUAGES['zh']['field']
         english = LANGUAGES['en']['field']
         pattern = re.compile(r'^(?:#+ |[ \t-]*)([^\n=]+?)(?:\s*=|$)', re.M)
-        for relative in sorted(markdown_paths(chinese) - {Path('AGENTS.md')}):
+        for relative in sorted(markdown_paths(chinese) - {Path('AGENTS.md'), Path('README.md')}):
             original = set(pattern.findall((chinese / relative).read_text()))
             translated = set(pattern.findall((ROOT / 'templates/en' / relative).read_text()))
             expected = {english[key] for key, value in fields.items() if value in original}
@@ -118,7 +118,7 @@ class LocalizationTests(unittest.TestCase):
         for source, translated in catalog.items():
             with self.subTest(message=source):
                 self.assertEqual(arguments(source), arguments(translated))
-        paths = ['piton.py', 'install.py', 'export_skill.py', 'record_io.py', *[item.name for item in TOOLING.glob('check_*.py')]]
+        paths = ['piton.py', 'install.py', 'export_skill.py', 'diff_gate.py', 'record_io.py', *[item.name for item in TOOLING.glob('check_*.py')]]
         for name in paths:
             tree = ast.parse((TOOLING / name).read_text())
             for node in ast.walk(tree):

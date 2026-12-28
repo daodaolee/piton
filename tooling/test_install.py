@@ -37,6 +37,7 @@ class InstallTests(unittest.TestCase):
         templates = ROOT / 'templates/zh'
         sources = {
             'status.md': templates / 'status.md',
+            'README.md': templates / 'README.md',
             'locales/zh.json': ROOT / 'locales/zh.json',
         }
         template_files = (

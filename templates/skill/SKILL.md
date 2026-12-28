@@ -15,7 +15,7 @@ license: MIT
 compatibility: Requires Python 3 (standard library only) and git.
 metadata:
   author: daodaolee
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Piton
@@ -35,19 +35,30 @@ Read the constitution first ([EN](references/en/constitution/constitution.md) ·
 2. **New idea** → Follow **F17–F20** to assess experience, define a confirmed PRD, maintain an overview, and check technology choices. A New project requires three ordered human confirmations under **F8** ([EN](references/en/flow/lifecycle.md) · [ZH](references/zh/flow/lifecycle.md)).
 3. **Task in an onboarded project** → Read the project's `AGENTS.md` and `piton/status.md`, choose a tier under **F1–F3** ([EN](references/en/flow/tiers.md) · [ZH](references/zh/flow/tiers.md)), and follow its workflow in `flow/lifecycle.md`.
 
-## 2. Execution checklist
+## 2. Lean Mode: 4-Lever Fast Path & zero double-entry
+
+Keep paperwork lean and signal-to-noise high. Focus on the four highest-ROI levers (also documented in installed `piton/README.md`):
+
+1. **One-line human confirmation** before behavior, permission, or release changes (F7/F12). For retroactive audits, use `Gate status = Waived post-hoc` + `Post-hoc gap and waiver` with explicit human owner source & date—never backdate `Confirmed`.
+2. **Red-green counterexample tests + real runtime/browser proof** (C4/F11). Verify each entry's `Command` actually matches its claim (checkers warn if browser/WebGL/screenshot claims pair with a lint/privacy-only command).
+3. **Clean-context / cross-model adversarial review** (highest-ROI lever, F15/F16).
+4. **`--base` diff-triggered CI gate**: run `piton.py check "$PROJECT" --base origin/main` so substantive code changes cannot silently skip `piton/status.md` registration and F7/F15/F16 checks.
+
+- **Zero double-entry with `openspec/` or ADRs**: Keep `specification.md` (and optionally `scenarios.md`) as a 3–4 line thin pointer (`Material version`, `Specification change`, `Canonical spec = [Spec](...)`, `Acceptance scenarios = [Spec](...)`). `check_feature_records.py` validates the linked non-empty file directly and skips noisy PRD warnings on lightweight delta specs.
+
+## 3. Execution checklist
 
 ```text
 SOP Progress:
 - [ ] Step 1: Route entry point (F22 existing audit / F17–F20 new idea / F1–F3 tiering)
 - [ ] Step 2: Verify Git baseline/backup (C8) & packaging exclusions; install piton/ only after alignment
-- [ ] Step 3: Clear confirmation gates (F7 feature once / F8 project x3; F12 all questions human-replied)
+- [ ] Step 3: Clear confirmation gates (F7 feature once / F8 project x3; F12 human reply or honest post-hoc waiver)
 - [ ] Step 4: Reproduce failure / write failing test (C4) -> reuse ladder minimal fix (C1/C6/C7) -> run checks
 - [ ] Step 5: Independent read-only review for New feature / New project (F15/F16) and recheck blockers
-- [ ] Step 6: Run scripts/piton.py check (EXIT 0), report unavailable project gates honestly, verify no __pycache__
+- [ ] Step 6: Run scripts/piton.py check --base <ref> (EXIT 0), report unavailable project gates honestly, verify no __pycache__
 ```
 
-## 3. Install, scaffold, and verify (unified CLI)
+## 4. Install, scaffold, and verify (unified CLI)
 
 Before modifying business code: (1) confirm a Git baseline or backup (C8); (2) if the project's build packages repository-root files (for example mini-program or static-site bundlers), configure official exclusions for `piton/`, `AGENTS.md`, and tests.
 
@@ -63,13 +74,13 @@ python3 -B "$PITON" install --lang en --profiles react,nodejs "$PROJECT"
 python3 -B "$PITON" install --upgrade "$PROJECT"
 # Scaffold a task from tier templates and update piton/status.md:
 python3 -B "$PITON" new-task "$PROJECT" --tier feature --title "Short task title"
-# Run all four record checkers and list unavailable project-level [Script] gates:
-python3 -B "$PITON" check "$PROJECT"
+# Run all four record checkers + anti-silent-skip diff gate against main:
+python3 -B "$PITON" check "$PROJECT" --base main
 ```
 
-After first install, copy `<PROJECT>/piton/templates/AGENTS.md` to the project root (or merge its pointers into an existing `AGENTS.md`). For F20 technology choices or C1 additions, pass `--selection <rel-path>` or `--decision <object> <rel-path>` to `check`.
+After first install, copy `<PROJECT>/piton/templates/AGENTS.md` to the project root (or merge its pointers into an existing `AGENTS.md`). For F20 technology choices or C1 additions, pass `--selection <rel-path>` or `--decision <object> <rel-path>` to `check`. Use `--code-glob` or `--allow-untracked` to customize the `--base` diff gate.
 
-## 4. Independent review & cross-host fallback (F15/F16)
+## 5. Independent review & cross-host fallback (F15/F16)
 
 For **New feature** and **New project** delivery:
 
@@ -81,18 +92,18 @@ For **New feature** and **New project** delivery:
 3. **If your host cannot launch an independent subagent**: hand the generated bundle to the user to run in a separate independent session. Keep task status `Pending review` until an independent outcome is recorded—**never substitute same-context self-review**.
 4. Resolve blocking findings (`P1`, `P2`, ...), re-verify, and obtain an independent recheck covering the delivered version before marking `Delivered`.
 
-## 5. Honest check reporting
+## 6. Honest check reporting
 
 - `piton.py check` validates `piton/` records and explicitly lists constitution/flow `[Script]` rules that depend on project CI or hooks (C6–C12, F2 code signals). **Exit 0 means record checks passed—never claim unavailable project gates passed.** See [coverage.md](references/coverage.md) for exact script coverage and known gaps.
 - Fix record defects honestly (never fabricate outputs or weaken assertions) and verify zero `__pycache__` / `.pyc` leftovers.
 
-## 6. Progressive references
+## 7. Progressive references
 
 - **English edition**: [constitution](references/en/constitution/constitution.md) · [discovery (F17–F22)](references/en/flow/discovery.md) · [tiers (F1–F3)](references/en/flow/tiers.md) · [lifecycle (F4–F8)](references/en/flow/lifecycle.md) · [record (F9–F11)](references/en/flow/record.md) · [gates (F12–F16)](references/en/flow/gates.md) · [profiles](references/en/profiles/README.md)
 - **Chinese edition**: [宪法](references/zh/constitution/constitution.md) · [需求与接手](references/zh/flow/discovery.md) · [定档](references/zh/flow/tiers.md) · [四档流程](references/zh/flow/lifecycle.md) · [留痕](references/zh/flow/record.md) · [关口与评审](references/zh/flow/gates.md) · [能力条目](references/zh/profiles/README.md)
 - **Checklists & coverage**: [Record & review checklist](references/record-checklist.md) (reuse ladder, format pitfalls, review criteria, all 18 paradigm links) · [Automated check coverage](references/coverage.md)
 
-## 7. Examples
+## 8. Examples
 
 - **Example A (Existing project F22)**: User says *"Use piton to assess `./my-app`"* → inspect user-facing screens and core paths read-only, summarize real progress and requirement gaps against the objective, ask 3 focused alignment questions with recommendations, and wait for agreement before installing `piton/` or editing code.
 - **Example B (New feature F7/F15)**: Confirm `specification.md` v1 and `scenarios.md` v1 with human replies on every question → write failing tests → implement minimal change along the reuse ladder → run `piton.py review-bundle` for an immutable `worktree-diff` version → obtain fresh independent review & recheck → run `piton.py check` and report any unavailable project CI gates.

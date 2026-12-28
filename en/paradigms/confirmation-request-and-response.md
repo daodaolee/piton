@@ -10,6 +10,7 @@ Capture the question and human reply for the current gate (F8, F12–F14). Use a
 - Record **Source type**, **Confirmer**, **Confirmed scope**, **Reply link**, and **Original message** per reply. Human reply can clear a gate. Preserve System receipt as evidence only.
 - **Change item** links the original confirmation and applicable reply and states what survives. For wording-only edits, distinguish Approved version and Current wording version. Identify gates that must be repeated for a Direction change under C12.
 - **Backup evidence** links a restorable backup or revision before the authorized operation under C8.
+- **Post-hoc gap and waiver** handles retroactive audits without backdating: set `Gate status = Waived post-hoc` and record Missing pre-implementation gate, Waiver date, Confirmer (human owner), `Source type = Human reply`, Reply link, Original message, Waived scope, Residual risk, and Non-backdating guarantee.
 
 ### Format pitfalls
 
@@ -50,3 +51,4 @@ Scripts check resolvable links, scope references, and matching versions (F1, F7,
 - Record an automatic receipt as a human reply. (Scenario 23)
 - Overwrite the original confirmation and lose the scope of the earlier reply. (Scenario 24)
 - Record authorization for an irreversible action without a backup that restores the approved data. (Scenario 25)
+- Backdate a pre-implementation approval during a retroactive audit instead of recording an honest owner post-hoc waiver. (Scenario 84)

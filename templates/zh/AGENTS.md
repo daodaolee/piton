@@ -35,6 +35,10 @@ AI 按风险定档并写一句理由；命中风险类别不得停留在小改�
 
 仅在需要时加读：违反 MUST 读 `piton/paradigms/exception-register.md`；标上游编号或查孤儿项读 `piton/paradigms/identifiers-and-traceability.md`。
 
+## 轻量模式（四杠杆快车道）
+
+日常新功能与重构优先执行四个高信噪比保护点（详见 `piton/README.md`）：(1) 行为/权限/发布前一行人工确认（事后补审用 `已事后豁免`，绝不倒填）；(2) 红绿反例测试 + 真实运行/浏览器实证；(3) 独立上下文/跨模型对抗评审；(4) CI/合并前跑 `--base` 变更门禁防静默跳过。已有 `openspec/` 权威规格时，在 `specification.md` 用 `权威规格` 薄指针直链，零双录。
+
 ## 实现与评审铁律（C1 / C6 / C7 / F15）
 
 - **复用优先阶梯**：关口通过后编码，按「能否不加 → 复用项目已有 → 标准库/原生能力 → 已装依赖 → 最小清晰实现」选路，不为几行代码引新依赖或建单用包装层；信任边界校验、防丢数据错误处理、安全与用户要求不得削减。
@@ -54,7 +58,7 @@ AI 按风险定档并写一句理由；命中风险类别不得停留在小改�
 
 ```sh
 export PYTHONDONTWRITEBYTECODE=1
-python3 -B "$PITON_SCRIPTS/piton.py" check .
+python3 -B "$PITON_SCRIPTS/piton.py" check . --base main
 python3 -B "$PITON_SCRIPTS/check_small_change.py" .
 python3 -B "$PITON_SCRIPTS/check_feature_records.py" .
 python3 -B "$PITON_SCRIPTS/check_hotfix_records.py" .

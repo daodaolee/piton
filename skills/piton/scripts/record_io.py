@@ -328,6 +328,82 @@ def locate_entry(rec, fragment):
     return any(pattern.match(entry['head']) for section in rec['sections'].values() for entry in section)
 
 
+def locate_markdown_heading(text, fragment):
+    '''兼容外部规格（如 openspec/changes/*/spec.md）中的普通 Markdown 标题与 slug 锚点。'''
+    if not fragment:
+        return True
+    want = fragment.strip().lower()
+    for line in text.splitlines():
+        if not line.lstrip().startswith('#'):
+            continue
+        heading = line.lstrip('#').strip()
+        if not heading:
+            continue
+        if heading.lower() == want:
+            return True
+        slug = re.sub(r'[^\w -]', '', heading.lower()).replace(' ', '-')
+        if slug == want:
+            return True
+    return False
+
+
+_STATIC_CMD_RE = re.compile(
+    r'(?:^|[\s/\\])(?:check[-_]?privacy(?:\.\w+)?|eslint|prettier|ruff|flake8|black|isort|biome|stylelint|markdownlint|shellcheck|oxlint|tsc)\b'
+    r'|\b(?:npm|pnpm|yarn)\s+(?:run\s+)?(?:lint|format|typecheck|check:privacy)\b',
+    re.I,
+)
+_RUNTIME_CMD_RE = re.compile(
+    r'\b(?:playwright|puppeteer|cypress|selenium|chromium|chrome|vitest|jest|pytest|unittest|mocha|ava|qa|e2e|webgl|screenshot|render|browser)\b',
+    re.I,
+)
+_SHELL_SETUP_RE = re.compile(r'^(?:cd|export|set|unset|env|PYTHONDONTWRITEBYTECODE=\S+)\b')
+_BROWSER_CLAIM_RE = re.compile(
+    r'playwright|puppeteer|cypress|webgl|screenshots?|无头浏览器|截图|浏览器验证|浏览器验收'
+    r'|(?<![/_-])\b(?:headless\s+)?chrome\b(?![._-](?:ts|tsx|js|jsx|mjs|cjs|py|css|json|md))',
+    re.I,
+)
+_MJS_SCRIPT_RE = re.compile(r'\b([\w.-]+\.mjs)\b', re.I)
+_STATIC_MJS_RE = re.compile(r'check[-_]?privacy|lint|format|prettier|eslint', re.I)
+_QA_MJS_TOKEN_RE = re.compile(
+    r'(?:^|[._-])(?:qa|e2e|browser|webgl|screenshot|render|probe|layout|stale|smoke|verify|test|playwright|puppeteer)(?:[._-]|$)',
+    re.I,
+)
+
+
+def evidence_sanity_warning(head, command, output):
+    '''低误报核对：描述/输出声称浏览器/WebGL/截图验证或引用 QA 类 *.mjs 脚本，但命令仅运行静态/隐私/格式检查时返回不匹配摘要。'''
+    cmd = (command or '').strip()
+    if not cmd:
+        return None
+    segments = [seg.strip() for seg in re.split(r'&&|\|\||;|\||\n', cmd) if seg.strip()]
+    meaningful = [seg for seg in segments if not _SHELL_SETUP_RE.match(seg)]
+    if not meaningful:
+        return None
+    if any(_RUNTIME_CMD_RE.search(seg) for seg in meaningful):
+        return None
+    if not all(_STATIC_CMD_RE.search(seg) for seg in meaningful):
+        return None
+
+    claim_text = f'{head or ""}\n{output or ""}'
+    signals = []
+    for match in _BROWSER_CLAIM_RE.finditer(claim_text):
+        token = match.group(0).strip()
+        if token.lower() not in {s.lower() for s in signals}:
+            signals.append(token)
+    cmd_lower = cmd.lower()
+    for match in _MJS_SCRIPT_RE.finditer(claim_text):
+        script_name = match.group(1)
+        stem = script_name[:-4]
+        if (script_name.lower() not in cmd_lower
+                and not _STATIC_MJS_RE.search(script_name)
+                and _QA_MJS_TOKEN_RE.search(stem)):
+            if script_name.lower() not in {s.lower() for s in signals}:
+                signals.append(script_name)
+    if not signals:
+        return None
+    return ', '.join(signals[:4])
+
+
 def ref_items(rec, name):
     '''取栏目下逐行的引用文本，栏目写成标题加条目或「栏目 = 值」都读。'''
     items = [entry['head'] or ' '.join(entry['fields'].values()) for entry in rec['sections'].get(name, [])]

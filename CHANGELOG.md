@@ -2,6 +2,21 @@
 
 This file records user-visible changes and upgrade notes. See [decisions.md](decisions.md) for the original design history.
 
+## 0.5.0 (2026-12-28)
+
+### Added
+
+- **Anti-Silent-Skip Diff Gate (`--base <git-ref>`)**: Added `tooling/diff_gate.py` wired into `piton.py check`, `check_feature_records.py`, and `check_small_change.py` (100% optional and backward-compatible when `--base` is omitted). Fails loudly when substantive runtime/code paths change since `<base>` without an added or updated task row in `piton/status.md`, unless explicitly waived via `--allow-untracked` or a commit `Piton-Waive: <reason>` trailer. Configurable via `--code-glob` or optional `diff_gate` in `piton/.piton-manifest.json` (preserved across upgrades).
+- **Lean Mode / 4-Lever Fast Path & Installed `piton/README.md`**: Added `templates/{en,zh}/README.md` (installed directly to `piton/README.md`) and documented the 4-lever fast path prominently across `SKILL.md`, `README*`, and project `AGENTS.md` templates.
+- **Zero Double-Entry Thin Pointers for Canonical Specs (`openspec/`, ADRs)**: Added `Canonical spec` (`权威规格`) support in `specification.md` and `scenarios.md`. Valid non-empty linked specs satisfy `F7`/`C12`/`F15` without copy-pasting bodies, and `specification.md` can also link `Acceptance scenarios` directly to the canonical spec.
+- **First-Class Post-Hoc Retrospective & Risk-Waiver Slot (No Backdating)**: Added `Gate status = Waived post-hoc` (`已事后豁免`) and `Post-hoc gap and waiver` (`事后补录与风险豁免`) schema, paradigms, bilingual templates, and strict F12/F8 validation (requiring missing pre-impl gate, real date, human confirmer, `Source type = Human reply`, resolvable reply link, verbatim quote, waived scope, residual risk, and non-backdating guarantee; rejects AI self-waivers and unwaived gaps).
+- **Verification Evidence Sanity Hint (`F11` / `C4`)**: Emits a low-false-positive warning when a verified entry claims browser/WebGL/screenshot/UI verification or names a different `*.mjs` QA script while `Command` only invokes a static lint/format/privacy command.
+
+### Changed
+
+- **Deduplicated Cross-Tier `F12` Ownership**: Scoped `check_hotfix_records.py`'s `F12` check to Hotfix tasks only (leaving Feature/Project `F12` to `check_feature_records.py`) and documented ownership clearly in checker output.
+- **Higher-SNR `F21` for Lightweight Delta Specs**: `check_feature_records.py` now reports a crisp pass when `Main goal` links an explicit lightweight delta spec (`openspec/changes/...`, thin-pointer spec, or declared `no standalone PRD` / `无独立 PRD`) instead of emitting noisy `UNAVAILABLE | F21` warnings, while still failing broken or missing links.
+
 ## 0.4.0 (2026-12-14)
 
 ### Added

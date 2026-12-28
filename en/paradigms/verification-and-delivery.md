@@ -49,3 +49,4 @@ Scripts check command, output, long-output links, phases on reproduction, handli
 - Link a long log without the rerun command or key output. (Scenario 18)
 - Omit an untested entry point or a reverted unsuccessful attempt. (Scenario 19)
 - Close delivery using an outdated tier or review conclusion. (Scenario 20)
+- Claim browser, WebGL, or screenshot verification while the Command field only runs a static lint or privacy script. (Scenario 86)

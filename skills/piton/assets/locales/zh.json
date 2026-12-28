@@ -138,7 +138,14 @@
     "expected_effect": "预期效果",
     "verification_method": "验证方法",
     "disproof_condition": "判错条件",
-    "delivery_note": "交付说明"
+    "delivery_note": "交付说明",
+    "canonical_spec": "权威规格",
+    "post_hoc_waiver": "事后补录与风险豁免",
+    "missing_gate": "缺失的前置关口",
+    "waiver_date": "豁免日期",
+    "waived_scope": "豁免范围",
+    "residual_risk": "残余风险",
+    "no_backdate_statement": "未倒填声明"
   },
   "check_mark": {
     "script": "[脚本]",
@@ -176,7 +183,8 @@
     "project_technical_decision": "关键技术决策"
   },
   "gate_status": {
-    "confirmed": "已确认"
+    "confirmed": "已确认",
+    "waived_post_hoc": "已事后豁免"
   },
   "source_type": {
     "human_reply": "人工答复",

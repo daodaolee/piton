@@ -19,6 +19,7 @@ if __package__:
     from . import check_hotfix_records
     from . import check_small_change
     from . import install as installer
+    from .diff_gate import add_diff_gate_args
     from .messages import localized_cli, tr, use_language
     from .record_io import LINK, WORKSPACE_DIR, load_locale, parse_record, parse_table, read_locale
 else:
@@ -27,6 +28,7 @@ else:
     import check_hotfix_records
     import check_small_change
     import install as installer
+    from diff_gate import add_diff_gate_args
     from messages import localized_cli, tr, use_language
     from record_io import LINK, WORKSPACE_DIR, load_locale, parse_record, parse_table, read_locale
 
@@ -89,6 +91,7 @@ def next_task_id(workspace, loc):
 
 def substitute_task_id(text, tid, tier, lang):
     if lang == 'en':
+        text = re.sub(r'<TODO: id/([^<>]+)>', rf'{tid}/\1', text)
         text = text.replace('<TODO: id/', f'{tid}/').replace('<TODO: id>', tid)
         if tier == 'project' and tid != '1':
             text = text.replace('Task ID = 1', f'Task ID = {tid}')
@@ -96,6 +99,7 @@ def substitute_task_id(text, tid, tier, lang):
             text = text.replace('tasks/1/confirmations/', f'tasks/{tid}/confirmations/')
             text = text.replace('piton/tasks/1.md', f'piton/tasks/{tid}.md')
     else:
+        text = re.sub(r'<编号/([^<>]+)>', rf'{tid}/\1', text)
         text = text.replace('<编号/', f'{tid}/').replace('<编号>', tid)
         if tier == 'project' and tid != '1':
             text = text.replace('任务编号 = 1', f'任务编号 = {tid}')
@@ -256,20 +260,43 @@ def cmd_review_bundle(args):
     linked_materials = []
     seen = set()
     void_mark = loc['item_mark']['void']
-    for key in ('effective_materials', 'confirmation_record', 'verification'):
-        raw_val = fields.get(F[key], '')
-        for line in raw_val.splitlines():
-            if void_mark in line:
+
+    def collect_links(doc_path, doc_rec, keys):
+        added = []
+        for key in keys:
+            if key not in F:
                 continue
-            for match in LINK.finditer(line):
-                dest = (match.group(1) or match.group(2) or '').strip()
-                clean_dest = dest.split('#', 1)[0]
-                if not clean_dest or '://' in clean_dest:
-                    continue
-                target = (task_path.parent / clean_dest).resolve()
-                if target.is_file() and target not in seen and (root == target or root in target.parents):
-                    seen.add(target)
-                    linked_materials.append(target.relative_to(root).as_posix())
+            field_name = F[key]
+            chunks = [doc_rec['fields'].get(field_name, '')]
+            for entry in doc_rec['sections'].get(field_name, []):
+                chunks.append(entry['head'])
+                chunks.extend(entry['fields'].values())
+            for raw_val in chunks:
+                for line in raw_val.splitlines():
+                    if void_mark in line:
+                        continue
+                    for match in LINK.finditer(line):
+                        dest = (match.group(1) or match.group(2) or '').strip()
+                        clean_dest = dest.split('#', 1)[0]
+                        if not clean_dest or '://' in clean_dest:
+                            continue
+                        target = (doc_path.parent / clean_dest).resolve()
+                        if target.is_file() and target not in seen and (root == target or root in target.parents):
+                            seen.add(target)
+                            linked_materials.append(target.relative_to(root).as_posix())
+                            added.append(target)
+        return added
+
+    queue = collect_links(task_path, rec, ('effective_materials', 'confirmation_record', 'verification'))
+    while queue:
+        current_path = queue.pop(0)
+        if current_path.suffix.lower() != '.md':
+            continue
+        try:
+            sub_rec = parse_record(current_path.read_text(encoding='utf-8-sig'), names, log_fields)
+        except (OSError, UnicodeError):
+            continue
+        queue.extend(collect_links(current_path, sub_rec, ('canonical_spec', 'acceptance_scenarios', 'material_version')))
 
     lines = [
         f'# Independent Review Bundle — Task {args.task}',
@@ -336,6 +363,14 @@ def cmd_check(args):
     if args.today:
         common.extend(['--today', args.today])
 
+    feature_args = list(common)
+    if args.base:
+        feature_args.extend(['--base', args.base])
+    for pattern in args.code_glob or ():
+        feature_args.extend(['--code-glob', pattern])
+    if args.allow_untracked:
+        feature_args.append('--allow-untracked')
+
     discovery_args = list(common)
     for item in args.selection or ():
         discovery_args.extend(['--selection', item])
@@ -344,7 +379,7 @@ def cmd_check(args):
 
     runs = [
         run_checker_module('check_small_change', check_small_change, common),
-        run_checker_module('check_feature_records', check_feature_records, common),
+        run_checker_module('check_feature_records', check_feature_records, feature_args),
         run_checker_module('check_hotfix_records', check_hotfix_records, common),
         run_checker_module('check_discovery_records', check_discovery_records, discovery_args),
     ]
@@ -422,6 +457,7 @@ def main(argv=None):
     p_chk.add_argument('--today', default=None, help=tr('检查日期（YYYY-MM-DD），默认系统日期'))
     p_chk.add_argument('--selection', action='append', default=[], help=tr('需要核对 F20 的选型决策相对路径，可重复'))
     p_chk.add_argument('--decision', nargs=2, action='append', metavar=('OBJECT', 'LINK'), default=[], help=tr('需要核对 C1 的新增对象与决策路径，可重复'))
+    add_diff_gate_args(p_chk)
     p_chk.add_argument('--json', action='store_true', help=tr('以 JSON 输出聚合结果'))
 
     args = parser.parse_args(raw_argv)

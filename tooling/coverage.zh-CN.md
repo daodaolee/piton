@@ -12,7 +12,7 @@
 | C6 | 长度、嵌套、重复 | 项目门禁提供 | 项目门禁 | 记录侧可查的部分为例外登记的规则和影响范围。 |
 | C7 | 实际改动文件与声明范围 | 项目门禁提供 | 项目门禁 | 记录侧可查的部分为任务或送审记录中的范围声明。 |
 | C8 | 操作前有无备份 | 项目门禁提供 | 项目门禁 | 记录侧可查的部分为备份证据链接；实际备份由项目门禁核对。 |
-| C9（更新） | 每次交付时状态文件已更新 | 项目门禁提供 | 项目门禁 | 记录侧可查的部分为当前总览与任务记录是否齐备且一致。 |
+| C9（更新） | 每次交付时状态文件已更新 | 项目门禁提供 | 项目门禁；`piton.py` / `check_feature_records.py` / `check_small_change.py` 可选 `--base` 变更门禁 | 传入 `--base <git-ref>` 时，若实质代码路径改动而 `piton/status.md` 无任务更新即显式失败。 |
 | C9（待办） | 临时代码的待办编号有效 | 项目门禁提供 | 项目门禁 | 记录侧可查的部分为给定待办编号能否唯一定位。 |
 | C10 | 吞异常、跳过测试、关闭校验 | 项目门禁提供 | 项目门禁 | 记录侧可查的部分为验证结果中的失败、跳过或缺席说明。 |
 | C11 | 密钥、依赖漏洞、超时与上限 | 项目门禁提供 | 项目门禁 | 记录侧无可查栏目；扫描和生效配置由项目门禁核对。 |
@@ -25,12 +25,12 @@
 | F4 | 小改动记录及最小复现改前改后 | 已实现 | `tooling/check_small_change.py` | 现仅小改动档。 |
 | F5 | 故障、紧急要求、事前告知、回滚依据、恢复报告 | 已实现 | `tooling/check_hotfix_records.py` |  |
 | F6 | 缺项及恢复、截止时间，到期提醒 | 部分实现（余项缺口） | `tooling/check_hotfix_records.py` | 核对缺项、恢复时间和截止时间，按已登记截止时间提醒；并存状态和期限调整口径仍报缺席。 |
-| F7 | 同一确认记录引用规格和场景，版本一致 | 部分实现（余项缺口） | `tooling/check_feature_records.py` | 核对规格增量、行为场景链接及版本；以 PRD 提供验收场景时，核对 PRD 版本并记录独立行为场景检查缺席。 |
+| F7 | 同一确认记录引用规格和场景，版本一致 | 部分实现（余项缺口） | `tooling/check_feature_records.py` | 支持 `权威规格` / `验收场景` 薄指针直链非空外部规范（如 `openspec/changes/*/spec.md`）；以 PRD 提供验收场景时仍核对 PRD 版本并记独立行为场景缺席。 |
 | F8 | 三类确认点材料和答复；功能引用项目确认和验证 | 部分实现（余项缺口） | `tooling/check_feature_records.py` | 核对新项目三类关口及已登记的功能任务引用；有新项目任务但功能任务未登记项目确认时，归属仍报缺席。 |
 | F9 | 唯一索引、任务链接、六项必填 | 已实现 | `tooling/check_small_change.py`、`tooling/check_feature_records.py`、`tooling/check_hotfix_records.py` | 新功能与紧急修复入口也核对索引和必填栏。 |
 | F10 | 当前档位及状态一致，补记可查 | 已实现 | `tooling/check_small_change.py`、`tooling/check_feature_records.py`、`tooling/check_hotfix_records.py` | 新功能与紧急修复入口也核对状态和补记。 |
-| F11 | 验证命令、输出、长日志入口、失败处置 | 已实现 | `tooling/check_small_change.py`、`tooling/check_feature_records.py`、`tooling/check_hotfix_records.py` | 小改动由小改动入口核对；其他档位由新功能入口或复用该检查的紧急修复入口核对。 |
-| F12 | 等待项和状态一致，已确认有人工答复入口 | 已实现 | `tooling/check_feature_records.py`、`tooling/check_hotfix_records.py` | 已确认关口须全部所问事项均登记为人工答复并带答复链接。 |
+| F11 | 验证命令、输出、长日志入口、失败处置 | 已实现 | `tooling/check_small_change.py`、`tooling/check_feature_records.py`、`tooling/check_hotfix_records.py` | 小改动由小改动入口核对；同时对浏览器/WebGL/截图声称误贴静态/隐私命令给出低误报一致性提示。 |
+| F12 | 等待项和状态一致，已确认有人工答复入口 | 已实现 | `tooling/check_feature_records.py`、`tooling/check_hotfix_records.py` | `check_hotfix_records.py` 仅核对紧急修复档 F12 避免跨档重复报错；支持「已事后豁免」显式记录负责人事后豁免（绝不倒填），未豁免缺失仍拦截。 |
 | F14 | 原确认、变更、适用答复的版本对应 | 部分实现（余项缺口） | `tooling/check_feature_records.py` | 核对原确认与适用答复入口及逐份材料定位；版本比较仍报缺席。 |
 | F15 | 送审输入齐备、最终结论与交付版本一致 | 已实现 | `tooling/check_feature_records.py` | 拒绝「最新版」/`latest` 等可变指代；两端字面一致时只报覆盖度缺席，不再同时打印易误导的通过。 |
 | F16 | 结论链接及逐项处置 | 已实现 | `tooling/check_feature_records.py` |  |
@@ -38,7 +38,7 @@
 | F18 | PRD 齐备，逐需求有上游及验收场景、确认入口 | 已实现 | `tooling/check_discovery_records.py` |  |
 | F19 | 项目总览三部分、与待决定项一致、链接 PRD | 部分实现（余项缺口） | `tooling/check_discovery_records.py` | 核对总览三部分、待决定项与 PRD 链接；无 PRD 时链接检查缺席。 |
 | F20 | 选型三条件及对照 | 已实现 | `tooling/check_discovery_records.py` | 核对调用方明确传入的选型记录。 |
-| F21 | 主线小目标及已完成小闭环证据 | 部分实现（余项缺口） | `tooling/check_feature_records.py` | 核对主线目标、当前小目标和已完成小闭环的验证证据；无 PRD 时的需求编号仍报缺席。 |
+| F21 | 主线小目标及已完成小闭环证据 | 部分实现（余项缺口） | `tooling/check_feature_records.py` | 显式轻量增量规格（`openspec/changes/...`、薄指针或声明「无独立 PRD」）直接核对链接并通过；未声明的非 PRD 链接仍报缺席。 |
 
 ## 已知缺席
 
