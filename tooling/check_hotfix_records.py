@@ -300,7 +300,8 @@ CHECKS = (
 
 
 def check(root, loc, today):
-    ctx = cfr.Context(root, loc, today, gate_tiers={loc['tier']['hotfix']})
+    hotfix_only = {loc['tier']['hotfix']}
+    ctx = cfr.Context(root, loc, today, gate_tiers=hotfix_only, verify_tiers=hotfix_only)
     for function in CHECKS:
         function(ctx)
     return ctx

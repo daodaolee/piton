@@ -853,6 +853,131 @@ class FeatureRecordChecks(unittest.TestCase):
         self.assertEqual((code_b, failed_b), (0, set()), out_b)
         self.assertNotIn('验证证据一致性提示', out_b)
 
+        # P2-3: non-QA .mjs build/config files in lint entry must NOT false-positive
+        for mjs_name in ('scripts/build-site.mjs', 'audit-harness.mjs', 'check-host-types.mjs', 'postcss.config.mjs', 'next.config.mjs'):
+            with self.subTest(mjs=mjs_name):
+                lint_ok = edit((
+                    VER,
+                    '- 实现者验证（abc123）\n  命令 = python -m pytest tests/test_reminder.py\n  输出 = 4 passed',
+                    f'- 改后：对 {mjs_name} 与 src/ 运行 ESLint 检查\n  命令 = npm run lint\n  输出 = {mjs_name}: 0 warnings',
+                ))
+                code_l, failed_l, out_l = run(lint_ok)
+                self.assertEqual((code_l, failed_l), (0, set()), out_l)
+                self.assertNotIn('验证证据一致性提示', out_l)
+
+    def test_p1_3_post_hoc_waiver_hardening(self):
+        waiver_conf = '''当前关口 = 新功能实现前确认
+关口状态 = 已事后豁免
+材料版本
+- [规格增量](../specification.md)，s1
+- [行为场景](../scenarios.md)，c1
+事后补录与风险豁免
+- 缺失的前置关口 = 新功能实现前确认（实现先于确认，本记录不倒填）
+  豁免日期 = 2026-12-07
+  确认人 = 小林（项目负责人）
+  来源类型 = 人工答复
+  答复链接 = [负责人事后豁免答复](q1-reply.md)
+  原消息 = 已知悉先实现后补审，同意豁免前置确认关口，按独立评审结果收尾。
+  豁免范围 = 本次分期提醒实现前确认缺失
+  残余风险 = 范围未经事前冻结，已通过补录规格与独立评审收敛
+  未倒填声明 = 本记录如实保留前置关口缺失与事后豁免日期，未倒填任何事前批准
+'''
+        # Compound AI/model/system confirmers must all be rejected
+        for bad_confirmer in ('AI Agent', 'AI自批', 'AI 助手', '系统自动', 'Claude', 'Codex', 'Gemini', 'ChatGPT', 'LLM'):
+            with self.subTest(bad_confirmer=bad_confirmer):
+                files = base()
+                files[CONF] = waiver_conf.replace('小林（项目负责人）', bad_confirmer)
+                code, failed, out = run(files)
+                self.assertEqual((code, failed), (1, {'F12'}), out)
+                self.assertIn('不得为 AI 或静默自豁免', section(out, 'F12'))
+
+        # Normal human names containing ASCII 'ai' inside a word must NOT false-positive
+        for good_confirmer in ('Claire (owner)', 'Maintainer Bai', 'Kaitlyn'):
+            with self.subTest(good_confirmer=good_confirmer):
+                files = base()
+                files[CONF] = waiver_conf.replace('小林（项目负责人）', good_confirmer)
+                code, failed, out = run(files)
+                self.assertEqual((code, failed), (0, set()), out)
+
+        # Mixing Confirmed + post-hoc waiver must fail F12
+        mixed_confirmed = base()
+        mixed_confirmed[CONF] = CONFIRMATION + '\n' + waiver_conf.split('事后补录与风险豁免\n', 1)[1].replace('- 缺失的前置关口', '事后补录与风险豁免\n- 缺失的前置关口', 1)
+        code_mc, failed_mc, out_mc = run(mixed_confirmed)
+        self.assertEqual((code_mc, failed_mc), (1, {'F12'}), out_mc)
+
+        # Mixing Waived post-hoc + pre-impl Questions must fail F12
+        mixed_waived = base()
+        mixed_waived[CONF] = waiver_conf + '\n所问事项\n- Q1 事前问题？\n  来源类型 = 系统回执\n'
+        code_mw, failed_mw, out_mw = run(mixed_waived)
+        self.assertEqual((code_mw, failed_mw), (1, {'F12'}), out_mw)
+
+        # Future waiver date (> --today) must fail F12
+        future = base()
+        future[CONF] = waiver_conf.replace('豁免日期 = 2026-12-07', '豁免日期 = 2099-12-31')
+        code_f, failed_f, out_f = run(future, today='2026-12-07')
+        self.assertEqual((code_f, failed_f), (1, {'F12'}), out_f)
+        self.assertIn('未来日期', section(out_f, 'F12'))
+
+        # supplement_time < waiver_date must fail F12
+        bad_chrono = base()
+        bad_chrono[CONF] = waiver_conf
+        bad_chrono[TASK] = bad_chrono[TASK] + '补记时间 = 2026-12-01\n缺失的证据 = 事前记录\n'
+        code_c, failed_c, out_c = run(bad_chrono, today='2026-12-07')
+        self.assertEqual((code_c, failed_c), (1, {'F12'}), out_c)
+        self.assertIn('时间顺序矛盾', section(out_c, 'F12'))
+
+        # Self-referential reply link must fail F12
+        self_link = base()
+        self_link[CONF] = waiver_conf.replace('q1-reply.md', '1.md')
+        code_s, failed_s, out_s = run(self_link)
+        self.assertEqual((code_s, failed_s), (1, {'F12'}), out_s)
+        self.assertIn('确认记录自身', section(out_s, 'F12'))
+
+        # Empty/whitespace-only reply file must fail F12
+        empty_reply = base()
+        empty_reply[CONF] = waiver_conf
+        empty_reply[D + 'confirmations/q1-reply.md'] = '   \n\t\n'
+        code_er, failed_er, out_er = run(empty_reply)
+        self.assertEqual((code_er, failed_er), (1, {'F12'}), out_er)
+        self.assertIn('是空文件', section(out_er, 'F12'))
+
+    def test_p2_1_thin_pointer_rejects_self_loop_and_broken_f21_canonical(self):
+        # Self-pointer specification.md -> specification.md must fail F7 and F21
+        files = base()
+        files[SPEC] = (
+            '材料版本 = s1\n'
+            '规格变更 = 增量\n'
+            '权威规格 = [自指](specification.md)\n'
+            '验收场景 = [自指](specification.md)\n'
+        )
+        files.pop(SCEN)
+        files[CONF] = files[CONF].replace('- [行为场景](../scenarios.md)，c1\n', '')
+        files[REQ] = files[REQ].replace('- [行为场景](../scenarios.md)，c1\n', '')
+        files[TASK] = files[TASK].replace(
+            '- 主线目标 = R1，见[需求文档](1/prd.md#R1)',
+            '- 主线目标 = 见[规格增量](1/specification.md)',
+        )
+        code, failed, out = run(files)
+        self.assertEqual(code, 1, out)
+        self.assertIn('F7', failed)
+        self.assertIn('F21', failed)
+
+        # Broken canonical_spec target in specification.md must fail F21 (not false delta pass)
+        broken = base()
+        broken[SPEC] = (
+            '材料版本 = s1\n'
+            '规格变更 = 增量\n'
+            '权威规格 = [缺失](../../../openspec/changes/missing/spec.md)\n'
+        )
+        broken[TASK] = broken[TASK].replace(
+            '- 主线目标 = R1，见[需求文档](1/prd.md#R1)',
+            '- 主线目标 = 见[规格增量](1/specification.md)',
+        )
+        code_b, failed_b, out_b = run(broken)
+        self.assertEqual(code_b, 1, out_b)
+        self.assertIn('F21', failed_b)
+        self.assertNotIn('通过｜F21', out_b)
+
 
 class RecordIoAdditions(unittest.TestCase):
     def setUp(self):

@@ -168,6 +168,124 @@ class DiffGateTests(unittest.TestCase):
         self.assertIn('FAIL | DIFF Base diff gate', res.stdout)
         self.assertNotIn('Traceback', res.stdout + res.stderr)
 
+    def test_p1_1_blocks_status_whitespace_padding_non_table_pipe_and_revert(self):
+        # Seed baseline with an existing delivered task 1 in main
+        git(self.repo, 'checkout', '-q', 'main')
+        status_path = self.repo / 'piton/status.md'
+        status_path.write_text(
+            '| Task ID | Current tier | Current status | Task record link |\n'
+            '| --- | --- | --- | --- |\n'
+            '| 1 | Small change | Delivered | [Initial](tasks/1.md) |\n',
+            encoding='utf-8',
+        )
+        (self.repo / 'piton/tasks/1.md').write_text(
+            'Task ID = 1\nCurrent status = Delivered\n'
+            'Tier and rationale = Small change. Initial seed\n'
+            'Completion criteria = ok\nWork completed = init\n'
+            'Verification results\nVerified\n- After: ok\n  Command = echo ok\n  Output = ok\n'
+            'Unverified\n- None\nKnown issues\n- None\nExceptions = None\nTo do = None\n',
+            encoding='utf-8',
+        )
+        git(self.repo, 'add', '.')
+        git(self.repo, 'commit', '-q', '-m', 'chore: add task 1 baseline')
+        git(self.repo, 'checkout', '-q', '-b', 'feat/p1-1')
+
+        # Counterexample 1: whitespace padding on existing row must NOT satisfy DIFF
+        (self.repo / 'src/app.py').write_text('def run():\n    return 99\n', encoding='utf-8')
+        status_path.write_text(status_path.read_text(encoding='utf-8').replace('| 1 |', '| 1  |'), encoding='utf-8')
+        res_ws = run_py('check_feature_records.py', self.repo, '--base', 'main')
+        self.assertEqual(res_ws.returncode, 1, res_ws.stdout + res_ws.stderr)
+        self.assertIn('FAIL | DIFF Base diff gate', res_ws.stdout)
+
+        # Counterexample 2: non-table pipe comment lacking trailing '|' must NOT satisfy DIFF
+        base_status = git(self.repo, 'show', 'main:piton/status.md').stdout
+        status_path.write_text(base_status + '| 2 | <!-- comment without trailing pipe -->\n', encoding='utf-8')
+        res_comment = run_py('check_feature_records.py', self.repo, '--base', 'main')
+        self.assertEqual(res_comment.returncode, 1, res_comment.stdout + res_comment.stderr)
+        self.assertIn('FAIL | DIFF Base diff gate', res_comment.stdout)
+
+        # Counterexample 3: commit a task row then revert status.md in worktree back to base
+        status_path.write_text(
+            base_status + '| 2 | Small change | In progress | [Temp](tasks/2.md) |\n',
+            encoding='utf-8',
+        )
+        git(self.repo, 'add', 'src/app.py', 'piton/status.md')
+        git(self.repo, 'commit', '-q', '-m', 'feat: temp status row')
+        status_path.write_text(base_status, encoding='utf-8')
+        res_rev = run_py('check_feature_records.py', self.repo, '--base', 'main')
+        self.assertEqual(res_rev.returncode, 1, res_rev.stdout + res_rev.stderr)
+        self.assertIn('FAIL | DIFF Base diff gate', res_rev.stdout)
+
+    def test_p1_2_non_ascii_paths_waiver_scoping_and_monorepo_subdir(self):
+        # Counterexample 1: non-ASCII filename under src/ must NOT bypass via core.quotePath
+        (self.repo / 'src/账单模块.py').write_text('x = 1\n', encoding='utf-8')
+        git(self.repo, 'add', 'src/账单模块.py')
+        git(self.repo, 'commit', '-q', '-m', 'feat: add non-ascii source file')
+        res_utf8 = run_py('check_feature_records.py', self.repo, '--base', 'main')
+        self.assertEqual(res_utf8.returncode, 1, res_utf8.stdout + res_utf8.stderr)
+        self.assertIn('src/账单模块.py', res_utf8.stdout)
+
+        # Counterexample 2: earlier Piton-Waive commit must NOT bleed to later unwaived commits or dirty worktree
+        git(self.repo, 'checkout', '-q', 'main')
+        git(self.repo, 'checkout', '-q', '-b', 'feat/waive-bleed')
+        (self.repo / 'src/app.py').write_text('def run():\n    return 10\n', encoding='utf-8')
+        git(self.repo, 'add', 'src/app.py')
+        git(self.repo, 'commit', '-q', '-m', 'chore: tweak\n\nPiton-Waive: formatting only')
+
+        # Uncommitted dirty worktree edit must NOT be waived by earlier commit
+        (self.repo / 'src/app.py').write_text('def run():\n    return 11\n', encoding='utf-8')
+        res_dirty = run_py('check_feature_records.py', self.repo, '--base', 'main')
+        self.assertEqual(res_dirty.returncode, 1, res_dirty.stdout + res_dirty.stderr)
+        self.assertIn('FAIL | DIFF Base diff gate', res_dirty.stdout)
+
+        # Committing an unwaived second commit must NOT be waived by earlier commit
+        git(self.repo, 'add', 'src/app.py')
+        git(self.repo, 'commit', '-q', '-m', 'feat: unwaived runtime change')
+        res_bleed = run_py('check_feature_records.py', self.repo, '--base', 'main')
+        self.assertEqual(res_bleed.returncode, 1, res_bleed.stdout + res_bleed.stderr)
+        self.assertIn('FAIL | DIFF Base diff gate', res_bleed.stdout)
+
+        # Counterexample 3: monorepo subdirectory (apps/web) must work cleanly with --base
+        git(self.repo, 'checkout', '-q', 'main')
+        sub = self.repo / 'apps/web'
+        sub.mkdir(parents=True)
+        inst_sub = run_py('install.py', '--lang', 'en', sub)
+        self.assertEqual(inst_sub.returncode, 0, inst_sub.stdout + inst_sub.stderr)
+        (sub / 'src').mkdir()
+        (sub / 'src/index.ts').write_text('export const x = 1;\n', encoding='utf-8')
+        git(self.repo, 'add', 'apps/web')
+        git(self.repo, 'commit', '-q', '-m', 'chore: add apps/web')
+        git(self.repo, 'checkout', '-q', '-b', 'feat/monorepo')
+
+        (sub / 'src/index.ts').write_text('export const x = 2;\n', encoding='utf-8')
+        git(self.repo, 'add', 'apps/web/src/index.ts')
+        git(self.repo, 'commit', '-q', '-m', 'feat: edit apps/web src without task')
+        res_sub_fail = run_py('check_feature_records.py', sub, '--base', 'main')
+        self.assertEqual(res_sub_fail.returncode, 1, res_sub_fail.stdout + res_sub_fail.stderr)
+        self.assertIn('src/index.ts', res_sub_fail.stdout)
+
+        sub_status = (sub / 'piton/status.md').read_text(encoding='utf-8').rstrip()
+        (sub / 'piton/status.md').write_text(
+            sub_status + '\n| 1 | New feature | In progress | [Web update](tasks/1.md) |\n',
+            encoding='utf-8',
+        )
+        (sub / 'piton/tasks/1.md').write_text(
+            'Task ID = 1\nCurrent status = In progress\nPending decisions = None\n'
+            'Tier and rationale = New feature. Update web entry\n'
+            'Work completed = Updated src/index.ts\nVerification results = None\n'
+            'Exceptions = None\nTo do = None\n',
+            encoding='utf-8',
+        )
+        git(self.repo, 'add', 'apps/web/piton')
+        git(self.repo, 'commit', '-q', '-m', 'chore: register apps/web task')
+        res_sub_ok = run_py('check_feature_records.py', sub, '--base', 'main')
+        self.assertEqual(res_sub_ok.returncode, 0, res_sub_ok.stdout + res_sub_ok.stderr)
+        self.assertIn('PASS | DIFF Base diff gate', res_sub_ok.stdout)
+
+    def test_p3_1_diff_gate_meets_c6_line_budget(self):
+        lines = (TOOLING / 'diff_gate.py').read_text(encoding='utf-8').splitlines()
+        self.assertLessEqual(len(lines), 300, f'diff_gate.py has {len(lines)} lines (> 300 C6 cap)')
+
 
 if __name__ == '__main__':
     unittest.main()

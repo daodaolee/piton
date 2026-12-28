@@ -364,10 +364,14 @@ _BROWSER_CLAIM_RE = re.compile(
 )
 _MJS_SCRIPT_RE = re.compile(r'\b([\w.-]+\.mjs)\b', re.I)
 _STATIC_MJS_RE = re.compile(r'check[-_]?privacy|lint|format|prettier|eslint', re.I)
+_QA_MJS_TOKEN_RE = re.compile(
+    r'(?:^|[._-])(?:qa|e2e|browser|webgl|screenshot|render|probe|layout|stale|smoke|verify|test|playwright|puppeteer)(?:[._-]|$)',
+    re.I,
+)
 
 
 def evidence_sanity_warning(head, command, output):
-    '''低误报核对：描述/输出声称浏览器/WebGL/截图验证或引用其他 *.mjs QA 脚本，但命令仅运行静态/隐私/格式检查时返回不匹配摘要。'''
+    '''低误报核对：描述/输出声称浏览器/WebGL/截图验证或引用 QA 类 *.mjs 脚本，但命令仅运行静态/隐私/格式检查时返回不匹配摘要。'''
     cmd = (command or '').strip()
     if not cmd:
         return None
@@ -389,7 +393,10 @@ def evidence_sanity_warning(head, command, output):
     cmd_lower = cmd.lower()
     for match in _MJS_SCRIPT_RE.finditer(claim_text):
         script_name = match.group(1)
-        if script_name.lower() not in cmd_lower and not _STATIC_MJS_RE.search(script_name):
+        stem = script_name[:-4]
+        if (script_name.lower() not in cmd_lower
+                and not _STATIC_MJS_RE.search(script_name)
+                and _QA_MJS_TOKEN_RE.search(stem)):
             if script_name.lower() not in {s.lower() for s in signals}:
                 signals.append(script_name)
     if not signals:

@@ -14,6 +14,7 @@ import argparse
 import re
 import sys
 from collections import Counter, defaultdict
+from datetime import date
 from pathlib import Path
 
 if __package__:
@@ -57,9 +58,10 @@ def clean(value):
 class Context:
     '''一次检查用到的项目目录、locale、已读记录与累计结果。'''
 
-    def __init__(self, root, loc, today, *, gate_tiers=None):
+    def __init__(self, root, loc, today, *, gate_tiers=None, verify_tiers=None):
         self.root, self.loc, self.today = root, loc, today
         self.gate_tiers = set(gate_tiers) if gate_tiers is not None else None
+        self.verify_tiers = set(verify_tiers) if verify_tiers is not None else None
         self.F, self.E = loc['field'], loc['empty']
         self.tiers = loc['tier']
         self.names = set(self.F.values())
@@ -398,6 +400,8 @@ def check_verification(ctx):
         tier = ctx.tier(rec)
         if tier is None or tier == small:
             continue
+        if ctx.verify_tiers is not None and tier not in ctx.verify_tiers:
+            continue
         sections = {}
         for key in ('verified', 'unverified', 'known_issues'):
             name, items, found = F[key], [], False
@@ -503,8 +507,8 @@ def material_kind(ctx, path):
     return None
 
 
-def check_canonical_links(ctx, rule, where, doc, field_key):
-    '''核对薄指针（权威规格 / 验收场景）指向的本地文件存在、非空且片段可定位。'''
+def check_canonical_links(ctx, rule, where, doc, field_key, *, tid=None):
+    '''核对薄指针（权威规格 / 验收场景）指向的本地文件存在、非空、非自指且片段可定位。'''
     name = ctx.F[field_key]
     raw_items = [item for item in ref_items(doc, name) if not ctx.blank(item)]
     if not raw_items:
@@ -515,9 +519,22 @@ def check_canonical_links(ctx, rule, where, doc, field_key):
         ctx.err(rule, tr('{0}没有可解析的链接', label))
         return False
     ok = True
+    task_dir = (ctx.root / 'piton' / 'tasks' / tid).resolve() if tid is not None else None
+    same_task_stubs = (
+        {task_dir / ctx.loc['path']['specification'], task_dir / ctx.loc['path']['scenarios']}
+        if task_dir is not None else set()
+    )
     for ref in refs:
         target = ctx.local_target(ref, rule, label)
         if target is None:
+            ok = False
+            continue
+        if target == doc['path']:
+            ctx.err(rule, tr('{0}不得指向自身', label))
+            ok = False
+            continue
+        if field_key == 'canonical_spec' and target in same_task_stubs:
+            ctx.err(rule, tr('{0}须指向外部权威规格，不得指向本任务的 {1}', label, target.name))
             ok = False
             continue
         tdoc = ctx.doc(target, rule)
@@ -566,12 +583,12 @@ def check_material_refs(ctx, rule, where, doc, tid, need_declared=('specificatio
             ctx.err(rule, tr('{0}：目标 {1} 缺「{2}」', label, ctx.rel(target), F['material_version']))
         if kind == 'specification' and tdoc is not None:
             check_spec_change(ctx, target, tdoc)
-            if check_canonical_links(ctx, rule, ctx.rel(target), tdoc, 'canonical_spec'):
+            if check_canonical_links(ctx, rule, ctx.rel(target), tdoc, 'canonical_spec', tid=tid):
                 kinds.add('canonical_spec')
-                if check_canonical_links(ctx, rule, ctx.rel(target), tdoc, 'acceptance_scenarios'):
+                if check_canonical_links(ctx, rule, ctx.rel(target), tdoc, 'acceptance_scenarios', tid=tid):
                     kinds.add('scenarios')
         if kind == 'scenarios' and tdoc is not None:
-            check_canonical_links(ctx, rule, ctx.rel(target), tdoc, 'canonical_spec')
+            check_canonical_links(ctx, rule, ctx.rel(target), tdoc, 'canonical_spec', tid=tid)
         if kind == 'prd' and actual and target in prd_places(ctx, tid):
             kinds.add('prd_material')
     return kinds
@@ -667,10 +684,14 @@ def check_project_confirmations(ctx):
                 confirmed = ctx.loc['gate_status']['confirmed']
                 waived = ctx.loc['gate_status']['waived_post_hoc']
                 status = clean(doc['fields'].get(F['gate_status'], ''))
-                if status == waived:
-                    check_post_hoc_waiver(ctx, doc, 'F8', where)
-                    continue
                 asked = questions(ctx, doc)
+                if status == waived:
+                    if asked:
+                        ctx.err('F8', tr('{0}标为「{1}」，不得同时混写事前「{2}」审批条目', where, waived, F['question']))
+                    check_post_hoc_waiver(ctx, doc, 'F8', where, parent_rec=rec)
+                    continue
+                if waiver_entries(ctx, doc):
+                    ctx.err('F8', tr('{0}包含「{1}」，「{2}」须标为「{3}」，不得与事前确认混用', where, F['post_hoc_waiver'], F['gate_status'], waived))
                 if not asked:
                     ctx.err('F8', tr('{0}没有「{1}」条目，缺答复入口', where, F['question']))
                 for number, q in enumerate(asked, 1):
@@ -753,15 +774,27 @@ def open_backfill_item(ctx, head):
     return not any(text.startswith(marks[key]) or text.endswith(marks[key]) for key in ('done', 'void'))
 
 
-SELF_WAIVER_CONFIRMER = frozenset({
-    'ai', 'agent', 'assistant', 'self', 'bot', 'auto', 'system', 'none', 'n/a',
-    '自动', '自豁免', '机器人', '无', '自己',
-})
+SELF_WAIVER_RE = re.compile(
+    r'(?:(?<![A-Za-z0-9_])(?:ai|agent|assistant|self|bot|auto|system|none|n/a|llm|claude|codex|gemini|chatgpt|gpt|cursor|antigravity)(?![A-Za-z0-9_])'
+    r'|自动|自豁免|自批|机器人|助手|系统|模型|自己)',
+    re.I,
+)
 
 WAIVER_REQUIRED = (
     'missing_gate', 'waiver_date', 'confirmer', 'source_type',
     'reply_link', 'original_message', 'waived_scope', 'residual_risk', 'no_backdate_statement',
 )
+
+
+def _as_date(value):
+    if value is None:
+        return None
+    if isinstance(value, date) and not hasattr(value, 'hour'):
+        return value
+    if hasattr(value, 'date'):
+        raw = value.date
+        return raw() if callable(raw) else raw
+    return None
 
 
 def waiver_entries(ctx, doc):
@@ -776,8 +809,8 @@ def waiver_entries(ctx, doc):
     return []
 
 
-def check_post_hoc_waiver(ctx, doc, rule, where):
-    '''核对事后补录与风险豁免记录：须含人类负责人来源、有效日期、原消息、范围、残余风险与未倒填声明。'''
+def check_post_hoc_waiver(ctx, doc, rule, where, *, parent_rec=None):
+    '''核对事后补录与风险豁免记录：须含人类负责人来源、合理日期、非自指非空答复、原消息、范围、残余风险与未倒填声明。'''
     F, loc = ctx.F, ctx.loc
     human = loc['source_type']['human_reply']
     entries = waiver_entries(ctx, doc)
@@ -785,16 +818,26 @@ def check_post_hoc_waiver(ctx, doc, rule, where):
         ctx.err(rule, tr('{0}标为「{1}」，但缺「{2}」记录', where, loc['gate_status']['waived_post_hoc'], F['post_hoc_waiver']))
         return False
     before = len(ctx.errs[rule])
+    today_day = _as_date(ctx.today)
+    supp_raw = (parent_rec or doc)['fields'].get(F['supplement_time'], '')
+    supp_day = date.fromisoformat(supp_raw[:10]) if valid_stamp(supp_raw) else None
     for number, fields in enumerate(entries, 1):
         label = tr('{0}的「{1}」第 {2} 条', where, F['post_hoc_waiver'], number)
         missing = [F[k] for k in WAIVER_REQUIRED if ctx.blank(fields.get(F[k], ''))]
         if missing:
             ctx.err(rule, tr('{0}缺「{1}」', label, tr('、').join(missing)))
         waiver_date = fields.get(F['waiver_date'], '')
-        if not ctx.blank(waiver_date) and not valid_stamp(waiver_date):
-            ctx.err(rule, tr('{0}的「{1}」应写成 YYYY-MM-DD 或 YYYY-MM-DD HH:MM', label, F['waiver_date']))
+        if not ctx.blank(waiver_date):
+            if not valid_stamp(waiver_date):
+                ctx.err(rule, tr('{0}的「{1}」应写成 YYYY-MM-DD 或 YYYY-MM-DD HH:MM', label, F['waiver_date']))
+            else:
+                waiver_day = date.fromisoformat(waiver_date[:10])
+                if today_day is not None and waiver_day > today_day:
+                    ctx.err(rule, tr('{0}的「{1}」{2} 晚于检查日期 {3}，不得填写未来日期', label, F['waiver_date'], waiver_day.isoformat(), today_day.isoformat()))
+                if supp_day is not None and supp_day < waiver_day:
+                    ctx.err(rule, tr('{0}的「{1}」{2} 晚于「{3}」{4}，时间顺序矛盾', label, F['waiver_date'], waiver_day.isoformat(), F['supplement_time'], supp_day.isoformat()))
         confirmer = clean(fields.get(F['confirmer'], ''))
-        if confirmer and confirmer.lower() in SELF_WAIVER_CONFIRMER:
+        if confirmer and (confirmer == ctx.E or SELF_WAIVER_RE.search(confirmer)):
             ctx.err(rule, tr('{0}的「{1}」不得为 AI 或静默自豁免：{2}', label, F['confirmer'], confirmer))
         source = clean(fields.get(F['source_type'], ''))
         if source and source != human:
@@ -805,10 +848,17 @@ def check_post_hoc_waiver(ctx, doc, rule, where):
             if not refs:
                 ctx.err(rule, tr('{0}的「{1}」没有可解析的链接', label, F['reply_link']))
             for ref in refs:
-                if ctx.link_ok(ref, rule, tr('{0}的「{1}」', label, F['reply_link'])) == 'local':
+                reply_label = tr('{0}的「{1}」', label, F['reply_link'])
+                if ctx.link_ok(ref, rule, reply_label) == 'local':
+                    if ref['target'] == doc['path']:
+                        ctx.err(rule, tr('{0}不得指向确认记录自身', reply_label))
+                        continue
                     target = ctx.doc(ref['target'], rule)
                     if target is not None:
-                        ctx.locate(target, ref['fragment'], rule, tr('{0}的「{1}」', label, F['reply_link']))
+                        if not ctx.doc_texts.get(ref['target'], '').strip():
+                            ctx.err(rule, tr('{0}：{1} 是空文件', reply_label, ctx.rel(ref['target'])))
+                        else:
+                            ctx.locate(target, ref['fragment'], rule, reply_label)
     return len(ctx.errs[rule]) == before
 
 
@@ -829,7 +879,7 @@ def check_gate(ctx):
             continue
         ctx.counts['F12'] += 1
         if rec_has_waiver:
-            if check_post_hoc_waiver(ctx, rec, 'F12', tr('任务 {0}', tid)):
+            if check_post_hoc_waiver(ctx, rec, 'F12', tr('任务 {0}', tid), parent_rec=rec):
                 ctx.waived_gates.add((tid, ctx.rel(rec['path'])))
         for problem in problems:
             ctx.err('F12', tr('任务 {0} 的「{1}」：{2}', tid, F['confirmation_record'], problem))
@@ -842,13 +892,16 @@ def check_gate(ctx):
             status = clean(doc['fields'].get(F['gate_status'], ''))
             if status not in (confirmed, pending, waived):
                 ctx.err('F12', tr('{0}的「{1}」须是「{2}」「{3}」或「{4}」，现为 {5}', where, F['gate_status'], confirmed, pending, waived, f'{status!r}'))
+            asked = questions(ctx, doc)
             if status == waived:
-                if check_post_hoc_waiver(ctx, doc, 'F12', where):
+                if asked:
+                    ctx.err('F12', tr('{0}标为「{1}」，不得同时混写事前「{2}」审批条目', where, waived, F['question']))
+                if check_post_hoc_waiver(ctx, doc, 'F12', where, parent_rec=rec) and not asked:
                     ctx.waived_gates.add((tid, ctx.rel(item['path'])))
                 continue
             if waiver_entries(ctx, doc):
-                check_post_hoc_waiver(ctx, doc, 'F12', where)
-            asked = questions(ctx, doc)
+                ctx.err('F12', tr('{0}包含「{1}」，「{2}」须标为「{3}」，不得与事前确认混用', where, F['post_hoc_waiver'], F['gate_status'], waived))
+                check_post_hoc_waiver(ctx, doc, 'F12', where, parent_rec=rec)
             humans = 0
             for number, q in enumerate(asked, 1):
                 label = tr('{0}的{1}', where, q['id'] or tr('第 {0} 条所问事项', number))
@@ -1128,17 +1181,6 @@ LIGHTWEIGHT_DELTA_RE = re.compile(
 )
 
 
-def is_lightweight_delta_spec(ctx, target, tdoc, text):
-    rel_posix = ctx.rel(target).replace('\\', '/')
-    if rel_posix.startswith('openspec/') or '/openspec/' in rel_posix:
-        return True
-    if LIGHTWEIGHT_DELTA_RE.search(text or ''):
-        return True
-    if material_kind(ctx, target) == 'specification' and bool(ctx.refs_of(tdoc, ctx.F['canonical_spec'])):
-        return True
-    return False
-
-
 def check_main_goal(ctx, tid, rec, text):
     F = ctx.F
     refs = entry_refs(text, rec['path'].parent, ctx.root)
@@ -1155,11 +1197,20 @@ def check_main_goal(ctx, tid, rec, text):
             ctx.locate(tdoc, ref['fragment'], 'F21', where)
             if not re.search(r'R\d+', text):
                 ctx.err('F21', tr('{0}链接了 PRD，须含需求编号 R<n>', where))
-        elif is_lightweight_delta_spec(ctx, target, tdoc, text):
+            continue
+        rel_posix = ctx.rel(target).replace('\\', '/')
+        is_openspec = rel_posix.startswith('openspec/') or '/openspec/' in rel_posix
+        declares_delta = bool(LIGHTWEIGHT_DELTA_RE.search(text or ''))
+        has_canonical = material_kind(ctx, target) == 'specification' and bool(ctx.refs_of(tdoc, F['canonical_spec']))
+        if is_openspec or declares_delta or has_canonical:
             if not raw_text.strip():
                 ctx.err('F21', tr('{0}：{1} 是空文件', where, ctx.rel(target)))
-            elif ref['fragment'] and not (locate_entry(tdoc, ref['fragment']) or locate_markdown_heading(raw_text, ref['fragment'])):
+                continue
+            if ref['fragment'] and not (locate_entry(tdoc, ref['fragment']) or locate_markdown_heading(raw_text, ref['fragment'])):
                 ctx.err('F21', tr('{0}：在 {1} 里找不到条目「{2}」', where, ctx.rel(target), ref['fragment']))
+                continue
+            if has_canonical and not check_canonical_links(ctx, 'F21', ctx.rel(target), tdoc, 'canonical_spec', tid=tid):
+                continue
             ctx.f21_delta_tasks.add(tid)
         else:
             ctx.locate(tdoc, ref['fragment'], 'F21', where)
@@ -1174,7 +1225,10 @@ CHECKS = (
 
 
 def check(root, loc, today):
-    ctx = Context(root, loc, today)
+    tiers = loc['tier']
+    gate_tiers = {v for k, v in tiers.items() if k != 'hotfix'}
+    verify_tiers = {tiers['feature'], tiers['project']}
+    ctx = Context(root, loc, today, gate_tiers=gate_tiers, verify_tiers=verify_tiers)
     for function in CHECKS:
         function(ctx)
     return ctx

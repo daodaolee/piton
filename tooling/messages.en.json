@@ -408,5 +408,12 @@
   "通过｜{0} {1}（检查 {2} 项；轻量增量规格，已跳过独立 PRD 需求编号检查）": "PASS | {0} {1} ({2} checked; lightweight delta spec, skipped standalone PRD ID check)",
   "验证证据一致性提示": "Verification evidence sanity hint",
   "任务 {0} 已验证「{1}」声称浏览器/截图/QA验证（命中：{2}），但「{3}」仅运行静态/隐私检查（{4}），请核对是否贴错命令": "Task {0} verified entry \"{1}\" claims browser/screenshot/QA verification (matched: {2}), but \"{3}\" only runs a static/privacy check ({4}). Verify the command was not copy-pasted.",
-  "等待项与关口状态（仅紧急修复补确认；新功能/新项目由 check_feature_records.py 核对）": "Pending backfill confirmations and gate state (Hotfix only; Feature/Project checked by check_feature_records.py)"
+  "等待项与关口状态（仅紧急修复补确认；新功能/新项目由 check_feature_records.py 核对）": "Pending backfill confirmations and gate state (Hotfix only; Feature/Project checked by check_feature_records.py)",
+  "{0}不得指向自身": "{0} must not point to itself",
+  "{0}须指向外部权威规格，不得指向本任务的 {1}": "{0} must point to an external canonical spec, not this task's {1}",
+  "{0}标为「{1}」，不得同时混写事前「{2}」审批条目": "{0} is marked \"{1}\" and must not mix pre-implementation \"{2}\" entries",
+  "{0}包含「{1}」，「{2}」须标为「{3}」，不得与事前确认混用": "{0} includes \"{1}\"; \"{2}\" must be \"{3}\" and must not mix with pre-implementation confirmation",
+  "{0}的「{1}」{2} 晚于检查日期 {3}，不得填写未来日期": "\"{1}\" ({2}) in {0} is after check date {3}; future dates are not allowed",
+  "{0}的「{1}」{2} 晚于「{3}」{4}，时间顺序矛盾": "\"{1}\" ({2}) in {0} is after \"{3}\" ({4}); timestamps contradict chronology",
+  "{0}不得指向确认记录自身": "{0} must not point to the confirmation record itself"
 }

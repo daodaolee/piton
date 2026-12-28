@@ -115,6 +115,28 @@ class PitonCliTests(unittest.TestCase):
         self.assertRegex(bundle_text, r'Change version: `worktree-diff:[0-9a-f]{12}@[0-9a-f]+`')
         self.assertIn('`app.py`', bundle_text)
 
+    def test_p2_1_review_bundle_expands_canonical_spec_thin_pointers(self):
+        installed = run_cli('install', '--lang', 'en', self.project)
+        self.assertEqual(installed.returncode, 0, installed.stdout + installed.stderr)
+        t1 = run_cli('new-task', self.project, '--tier', 'feature', '--title', 'Thin pointer feature')
+        self.assertEqual(t1.returncode, 0, t1.stdout + t1.stderr)
+
+        canonical = self.project / 'openspec/changes/demo/spec.md'
+        canonical.parent.mkdir(parents=True)
+        canonical.write_text('# Demo Change\n\n## Scenarios\n- Works.\n', encoding='utf-8')
+
+        (self.project / 'piton/tasks/1/specification.md').write_text(
+            'Material version = v1\n'
+            'Specification change = Increment\n'
+            'Canonical spec = [Demo Spec](../../../openspec/changes/demo/spec.md)\n'
+            'Acceptance scenarios = [Demo Scenarios](../../../openspec/changes/demo/spec.md#scenarios)\n',
+            encoding='utf-8',
+        )
+        bundle = run_cli('review-bundle', self.project, '--task', '1')
+        self.assertEqual(bundle.returncode, 0, bundle.stdout + bundle.stderr)
+        self.assertIn('`piton/tasks/1/specification.md`', bundle.stdout)
+        self.assertIn('`openspec/changes/demo/spec.md`', bundle.stdout)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -2,7 +2,7 @@
 """Diff-triggered anti-silent-skip gate for Piton (--base <git-ref>).
 
 Checks whether substantive runtime/code paths changed between <base> and HEAD
-(plus uncommitted local changes) without any corresponding task registration or
+(plus uncommitted local changes) without a real numeric task addition or cell
 update in piton/status.md.
 """
 
@@ -13,60 +13,30 @@ from pathlib import Path
 
 if __package__:
     from .messages import tr
-    from .record_io import WORKSPACE_DIR
+    from .record_io import WORKSPACE_DIR, parse_table
 else:
     from messages import tr
-    from record_io import WORKSPACE_DIR
+    from record_io import WORKSPACE_DIR, parse_table
 
 
 DEFAULT_CODE_GLOBS = (
-    'src/**',
-    'lib/**',
-    'app/**',
-    'packages/**',
-    'server/**',
-    'scripts/**',
-    'cmd/**',
-    'internal/**',
-    'api/**',
-    'backend/**',
-    'frontend/**',
-    'tooling/**',
+    'src/**', 'lib/**', 'app/**', 'packages/**', 'server/**', 'scripts/**',
+    'cmd/**', 'internal/**', 'api/**', 'backend/**', 'frontend/**', 'tooling/**',
 )
-
 DEFAULT_EXCLUDE_GLOBS = (
-    'piton/**',
-    'openspec/**',
-    'docs/**',
-    'dist/**',
-    'build/**',
-    '.next/**',
-    'out/**',
-    'coverage/**',
-    'node_modules/**',
-    '.github/**',
-    'tests/**',
-    'test/**',
-    '**/__tests__/**',
-    '**/*.md',
-    '**/*.txt',
-    '**/*.rst',
-    '**/*.test.*',
-    '**/*.spec.*',
-    '**/test_*.py',
-    '**/*_test.go',
+    'piton/**', 'openspec/**', 'docs/**', 'dist/**', 'build/**', '.next/**',
+    'out/**', 'coverage/**', 'node_modules/**', '.github/**',
+    'tests/**', 'test/**', '**/__tests__/**',
+    '**/*.md', '**/*.txt', '**/*.rst', '**/*.test.*', '**/*.spec.*',
+    '**/test_*.py', '**/*_test.go',
 )
-
-STATUS_ROW_ADDED = re.compile(r'^\+\s*\|\s*\d+\s*\|', re.M)
-STATUS_ROW_PLAIN = re.compile(r'^\s*\|\s*\d+\s*\|', re.M)
 WAIVE_TRAILER = re.compile(r'(?:^|\n)\s*(?:Piton-Waive\s*:\s*|\[piton-waive:\s*)([^\n\]]+)', re.I)
 
 
 def glob_to_regex(pattern):
     """Translate a POSIX glob supporting '**', '*', and '?' into a full-match regex."""
     norm = pattern.strip().replace('\\', '/').lstrip('./')
-    parts = []
-    i, n = 0, len(norm)
+    parts, i, n = [], 0, len(norm)
     while i < n:
         if norm[i:i + 3] == '**/':
             parts.append('(?:.*/)?')
@@ -74,11 +44,8 @@ def glob_to_regex(pattern):
         elif norm[i:i + 2] == '**':
             parts.append('.*')
             i += 2
-        elif norm[i] == '*':
-            parts.append('[^/]*')
-            i += 1
-        elif norm[i] == '?':
-            parts.append('[^/]')
+        elif norm[i] in ('*', '?'):
+            parts.append('[^/]*' if norm[i] == '*' else '[^/]')
             i += 1
         else:
             parts.append(re.escape(norm[i]))
@@ -88,6 +55,18 @@ def glob_to_regex(pattern):
 
 def match_glob(rel_posix, pattern):
     return glob_to_regex(pattern).fullmatch(rel_posix.replace('\\', '/').lstrip('./')) is not None
+
+
+def _result(status, base, *, changed_code_files=(), status_updated=False, waived=False, waiver_reason='', messages=()):
+    return {
+        'status': status,
+        'base': base,
+        'changed_code_files': list(changed_code_files),
+        'status_updated': status_updated,
+        'waived': waived,
+        'waiver_reason': waiver_reason,
+        'messages': list(messages),
+    }
 
 
 def load_diff_gate_config(root):
@@ -102,193 +81,157 @@ def load_diff_gate_config(root):
     cfg = data.get('diff_gate') if isinstance(data, dict) else None
     if not isinstance(cfg, dict):
         return None, None
-    raw_code = cfg.get('code_globs')
-    raw_excl = cfg.get('exclude_globs')
-    code_globs = tuple(str(x) for x in raw_code if isinstance(x, str) and x.strip()) if isinstance(raw_code, list) else None
-    excl_globs = tuple(str(x) for x in raw_excl if isinstance(x, str) and x.strip()) if isinstance(raw_excl, list) else None
+    code_globs = tuple(str(x) for x in cfg['code_globs'] if isinstance(x, str) and x.strip()) if isinstance(cfg.get('code_globs'), list) else None
+    excl_globs = tuple(str(x) for x in cfg['exclude_globs'] if isinstance(x, str) and x.strip()) if isinstance(cfg.get('exclude_globs'), list) else None
     return code_globs, excl_globs
 
 
 def _run_git(root, *args):
     return subprocess.run(
-        ['git', '-C', str(root), *args],
-        capture_output=True,
-        text=True,
-        encoding='utf-8',
-        errors='replace',
+        ['git', '-c', 'core.quotePath=false', '-C', str(root), *args],
+        capture_output=True, text=True, encoding='utf-8', errors='replace',
     )
 
 
-def _changed_files(root, base):
-    """Collect normalized POSIX paths changed in <base>...HEAD plus local worktree edits."""
+def _merge_base_and_prefix(root, base):
     verify = _run_git(root, 'rev-parse', '--verify', f'{base}^{{commit}}')
     if verify.returncode != 0:
         detail = verify.stderr.strip() or verify.stdout.strip() or f'invalid ref {base}'
-        return None, tr('无法解析基准引用「{0}」：{1}', base, detail)
+        return None, '', tr('无法解析基准引用「{0}」：{1}', base, detail)
+    mb = _run_git(root, 'merge-base', base, 'HEAD')
+    merge_base = mb.stdout.strip() if mb.returncode == 0 and mb.stdout.strip() else verify.stdout.strip()
+    prefix = _run_git(root, 'rev-parse', '--show-prefix').stdout.strip().replace('\\', '/')
+    return merge_base, prefix, None
 
-    committed = _run_git(root, 'diff', '--name-only', f'{base}...HEAD')
-    if committed.returncode != 0:
-        detail = committed.stderr.strip() or committed.stdout.strip()
-        return None, tr('git diff 失败：{0}', detail)
 
-    unstaged = _run_git(root, 'diff', '--name-only', 'HEAD')
-    untracked = _run_git(root, 'ls-files', '--others', '--exclude-standard')
-
-    files = []
-    seen = set()
-    for block in (committed.stdout, unstaged.stdout, untracked.stdout):
+def _collect_paths(*outputs):
+    files, seen = [], set()
+    for block in outputs:
         for raw in block.splitlines():
             rel = raw.strip().replace('\\', '/')
             if rel and rel not in seen:
                 seen.add(rel)
                 files.append(rel)
-    return files, None
+    return files
 
 
-def _status_has_task_update(root, base, changed_set):
-    status_rel = f'{WORKSPACE_DIR}/status.md'
-    if status_rel not in changed_set:
-        return False
-    status_path = root / status_rel
+def _changed_files(root, base):
+    """Return (committed_files, worktree_files, error) relative to root."""
+    committed = _run_git(root, 'diff', '--relative', '--name-only', f'{base}...HEAD')
+    if committed.returncode != 0:
+        detail = committed.stderr.strip() or committed.stdout.strip()
+        return [], [], tr('git diff 失败：{0}', detail)
+    unstaged = _run_git(root, 'diff', '--relative', '--name-only', 'HEAD')
+    untracked = _run_git(root, 'ls-files', '--others', '--exclude-standard')
+    return _collect_paths(committed.stdout), _collect_paths(unstaged.stdout, untracked.stdout), None
+
+
+def _numeric_status_rows(text):
+    """Parse piton/status.md via record_io.parse_table into {tid: [normalized_row_tuples]}."""
+    header, rows = parse_table(text)
+    if not header:
+        return {}
+    by_id = {}
+    for row in rows:
+        cells = tuple(row.get(col, '').strip() for col in header)
+        if cells and cells[0].isdigit():
+            by_id.setdefault(cells[0], []).append((cells[0], cells))
+    return by_id
+
+
+def _status_has_task_update(root, merge_base, prefix):
+    """Compare numeric rows in current on-disk piton/status.md against <merge_base>."""
+    status_path = root / WORKSPACE_DIR / 'status.md'
     if not status_path.is_file():
         return False
-
-    # Check committed diff against base and working-tree diff against HEAD.
-    for diff_args in (
-        ('diff', '-U0', f'{base}...HEAD', '--', status_rel),
-        ('diff', '-U0', 'HEAD', '--', status_rel),
-    ):
-        res = _run_git(root, *diff_args)
-        if res.returncode == 0 and STATUS_ROW_ADDED.search(res.stdout):
-            return True
-
-    # Newly created / untracked piton/status.md with at least one numeric task row.
-    tracked = _run_git(root, 'ls-files', '--error-unmatch', status_rel)
-    if tracked.returncode != 0:
-        try:
-            text = status_path.read_text(encoding='utf-8-sig')
-        except (OSError, UnicodeError):
-            return False
-        return bool(STATUS_ROW_PLAIN.search(text))
-    return False
+    try:
+        current_rows = _numeric_status_rows(status_path.read_text(encoding='utf-8-sig'))
+    except (OSError, UnicodeError):
+        return False
+    if not current_rows:
+        return False
+    show = _run_git(root, 'show', f'{merge_base}:{prefix}{WORKSPACE_DIR}/status.md')
+    base_rows = _numeric_status_rows(show.stdout) if show.returncode == 0 else {}
+    return any(tid not in base_rows or rows != base_rows[tid] for tid, rows in current_rows.items())
 
 
-def _commit_waiver_reason(root, base):
-    log = _run_git(root, 'log', '--format=%B', f'{base}..HEAD')
-    if log.returncode != 0:
+def _is_code_file(rel, include_globs, exclude_globs):
+    return (any(match_glob(rel, pat) for pat in include_globs)
+            and not any(match_glob(rel, pat) for pat in exclude_globs))
+
+
+def _commit_waiver_reason(root, merge_base, worktree_code, include_globs, exclude_globs):
+    """Honor Piton-Waive only when worktree has no code edits and every code-touching commit waives."""
+    if worktree_code:
         return ''
-    match = WAIVE_TRAILER.search(log.stdout)
-    return match.group(1).strip() if match else ''
+    revs = _run_git(root, 'rev-list', '--first-parent', f'{merge_base}..HEAD')
+    if revs.returncode != 0:
+        return ''
+    reasons = []
+    for sha in (line.strip() for line in revs.stdout.splitlines() if line.strip()):
+        touched = _run_git(root, 'diff-tree', '-m', '--first-parent', '--no-commit-id', '--name-only', '-r', '--relative', '--root', sha)
+        if touched.returncode != 0:
+            return ''
+        if not any(_is_code_file(p, include_globs, exclude_globs) for p in _collect_paths(touched.stdout)):
+            continue
+        msg = _run_git(root, 'log', '-1', '--format=%B', sha)
+        match = WAIVE_TRAILER.search(msg.stdout) if msg.returncode == 0 else None
+        if not match or not match.group(1).strip():
+            return ''
+        reasons.append(match.group(1).strip())
+    return reasons[0] if reasons else ''
+
+
+def _globs_for(root, code_globs):
+    manifest_code, manifest_excl = load_diff_gate_config(root)
+    if code_globs:
+        return tuple(code_globs), ('piton/**',) + (manifest_excl or ())
+    return manifest_code or DEFAULT_CODE_GLOBS, (manifest_excl if manifest_excl is not None else DEFAULT_EXCLUDE_GLOBS)
 
 
 def run_diff_gate(root, base, *, code_globs=(), allow_untracked=False):
     """Run the --base diff gate and return a structured result dict."""
-    changed, git_error = _changed_files(root, base)
+    merge_base, prefix, git_error = _merge_base_and_prefix(root, base)
     if git_error:
-        return {
-            'status': 'fail',
-            'base': base,
-            'changed_code_files': [],
-            'status_updated': False,
-            'waived': False,
-            'waiver_reason': '',
-            'messages': [git_error],
-        }
+        return _result('fail', base, messages=[git_error])
+    committed, worktree, diff_error = _changed_files(root, base)
+    if diff_error:
+        return _result('fail', base, messages=[diff_error])
 
-    manifest_code, manifest_excl = load_diff_gate_config(root)
-    if code_globs:
-        include_globs = tuple(code_globs)
-        # When explicit --code-glob is passed, only exclude piton/ records themselves unless manifest specifies more.
-        exclude_globs = ('piton/**',) + (manifest_excl or ())
-    else:
-        include_globs = manifest_code or DEFAULT_CODE_GLOBS
-        exclude_globs = manifest_excl if manifest_excl is not None else DEFAULT_EXCLUDE_GLOBS
-
-    code_files = [
-        rel for rel in changed
-        if any(match_glob(rel, pat) for pat in include_globs)
-        and not any(match_glob(rel, pat) for pat in exclude_globs)
-    ]
-
+    include_globs, exclude_globs = _globs_for(root, code_globs)
+    all_changed = _collect_paths('\n'.join(committed), '\n'.join(worktree))
+    code_files = [p for p in all_changed if _is_code_file(p, include_globs, exclude_globs)]
     if not code_files:
-        return {
-            'status': 'pass',
-            'base': base,
-            'changed_code_files': [],
-            'status_updated': False,
-            'waived': False,
-            'waiver_reason': '',
-            'messages': [],
-        }
-
-    status_updated = _status_has_task_update(root, base, set(changed))
-    if status_updated:
-        return {
-            'status': 'pass',
-            'base': base,
-            'changed_code_files': code_files,
-            'status_updated': True,
-            'waived': False,
-            'waiver_reason': '',
-            'messages': [],
-        }
-
+        return _result('pass', base)
+    if _status_has_task_update(root, merge_base, prefix):
+        return _result('pass', base, changed_code_files=code_files, status_updated=True)
     if allow_untracked:
-        return {
-            'status': 'skip',
-            'base': base,
-            'changed_code_files': code_files,
-            'status_updated': False,
-            'waived': True,
-            'waiver_reason': '--allow-untracked',
-            'messages': [],
-        }
+        return _result('skip', base, changed_code_files=code_files, waived=True, waiver_reason='--allow-untracked')
 
-    commit_waiver = _commit_waiver_reason(root, base)
-    if commit_waiver:
-        return {
-            'status': 'skip',
-            'base': base,
-            'changed_code_files': code_files,
-            'status_updated': False,
-            'waived': True,
-            'waiver_reason': f'Piton-Waive: {commit_waiver}',
-            'messages': [],
-        }
+    worktree_code = [p for p in worktree if _is_code_file(p, include_globs, exclude_globs)]
+    waiver = _commit_waiver_reason(root, merge_base, worktree_code, include_globs, exclude_globs)
+    if waiver:
+        return _result('skip', base, changed_code_files=code_files, waived=True, waiver_reason=f'Piton-Waive: {waiver}')
 
-    preview = ', '.join(code_files[:5])
-    if len(code_files) > 5:
-        preview += f' (+{len(code_files) - 5})'
+    preview = ', '.join(code_files[:5]) + (f' (+{len(code_files) - 5})' if len(code_files) > 5 else '')
     msg = tr(
         '基准 {0} 以来检测到 {1} 个代码路径变更（{2}），但 piton/status.md 未新增或更新任务行；请先登记任务（如 piton.py new-task），避免 F7/F15/F16 被静默跳过',
         base, len(code_files), preview,
     )
-    return {
-        'status': 'fail',
-        'base': base,
-        'changed_code_files': code_files,
-        'status_updated': False,
-        'waived': False,
-        'waiver_reason': '',
-        'messages': [msg],
-    }
+    return _result('fail', base, changed_code_files=code_files, messages=[msg])
 
 
 def add_diff_gate_args(parser):
     parser.add_argument(
-        '--base',
-        default=None,
+        '--base', default=None,
         help=tr('对比 git diff <base>...HEAD，检测实质代码改动是否已在 piton/status.md 登记任务（防静默跳过）'),
     )
     parser.add_argument(
-        '--code-glob',
-        action='append',
-        default=[],
+        '--code-glob', action='append', default=[],
         help=tr('配合 --base 使用，指定须受门禁覆盖的代码路径 glob（可重复，覆盖默认路径清单）'),
     )
     parser.add_argument(
-        '--allow-untracked',
-        action='store_true',
+        '--allow-untracked', action='store_true',
         help=tr('配合 --base 使用，显式放行未登记任务的变更并输出跳过提示'),
     )
 
