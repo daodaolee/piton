@@ -14,7 +14,7 @@
 
 这套规则帮一个人借助 AI 把想法整理成需求，再开发和交付。没有产品或开发经验也能用，AI 会调整问法，项目决定始终由你做出。
 
-> **状态：v0.5.0。** 详见[项目状态](#项目状态)与 [CHANGELOG](CHANGELOG.md)。
+> **状态：v0.6.0。** 详见[项目状态](#项目状态)与 [CHANGELOG](CHANGELOG.md)。
 
 ## 轻量模式：四杠杆快车道
 
@@ -110,6 +110,42 @@ python3 -B tooling/install.py --lang zh --upgrade <项目目录>
 4. 新项目在 `piton/tasks/` 占一个编号任务。档位、意图与边界、关键技术决策三处确认分别存为 `piton/tasks/<编号>/confirmations/` 下的 `tier.md`、`intent.md`、`tech.md`。`piton/project.md` 放经验判断和 `需求文档 =` 相对链接，项目总览存为 `piton/overview.md`。登记独立需求后，可把 `piton/templates/project/traceability.md` 复制为 `piton/traceability.md`，填写时参照[编号与追溯范式](zh/paradigms/identifiers-and-traceability.md)。
 
 `zh/profiles/` 提供选型能力条目。项目自动门禁（C6–C12、F2 风险信号）由项目自己的 CI 或 hook 提供。
+
+### 外置引擎（多仓库 / CI 推荐）
+
+多仓库或 CI 接入时无需把 `piton/scripts/`、`piton/flow/`、`piton/paradigms/`、`piton/locales/` 和通用模板复制到每个业务仓，只需保留**薄状态**项目数据：
+
+```text
+piton/
+  .piton-manifest.json     # kit_version、lang/language、engine_mode: "external"、可选 diff_gate
+  constitution.md          # 项目宪法快照
+  status.md                # 任务状态总览
+  tasks/                   # 任务记录与确认材料
+  README.md                # 可选工作区说明
+  templates/delta-spec.md  # 可选项目自定义模板
+```
+
+在 GitHub Actions 中直接调用本仓内置的 Composite Action（`action.yml`，零第三方 Action 依赖，仅需 runner 自带 `python3 >= 3.9`）。**传入 `base:` 时须配合 `fetch-depth: 0`**（或先拉取基准引用）：
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0
+- uses: daodaolee/piton@v0.6.0
+  with:
+    path: .
+    base: origin/${{ github.base_ref }}
+```
+
+本地或任意 CI 可通过 `uvx`（或 `pipx` / `pip install git+...`）零克隆直接运行：
+
+```sh
+uvx --from git+https://github.com/daodaolee/piton.git@v0.6.0 piton check . --base origin/main
+uvx --from git+https://github.com/daodaolee/piton.git@v0.6.0 piton install --external --lang zh .
+uvx --from git+https://github.com/daodaolee/piton.git@v0.6.0 piton new-task . --tier feature --title "简短标题"
+```
+
+离线环境或单仓库场景仍可继续使用全量本地安装（`install.py`），100% 向后兼容。
 
 ### 作为标准 Agent Skill 安装（Skill 市场 / 本地导出）
 

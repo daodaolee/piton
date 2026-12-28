@@ -2,6 +2,18 @@
 
 This file records user-visible changes and upgrade notes. See [decisions.md](decisions.md) for the original design history.
 
+## 0.6.0 (2026-12-28)
+
+### Added
+
+- **External Engine & Thin-State Repository Support**: Downstream repos can keep only project state (`piton/constitution.md`, `piton/status.md`, `piton/tasks/**`, `piton/.piton-manifest.json`, and optional `piton/templates/delta-spec.md` / `piton/README.md`) without vendoring `piton/scripts/`, `piton/flow/`, `piton/paradigms/`, `piton/locales/`, or generic templates. `piton.py check` now accepts `--lang <en|zh>`, recognizes both `lang` and `language` plus `engine_mode: "external"` (and omitted `managed_files`) in `.piton-manifest.json`, falls back cleanly to built-in locales without warnings, and `new-task` falls back to built-in tier templates when `piton/templates/<tier>/` is absent. Added `install.py --external` for thin-state initialization while preserving `engine_mode` across upgrades.
+- **GitHub Composite Action (`action.yml`)**: Run Piton directly in CI via `uses: daodaolee/piton@v0.6.0` with `path`, `base`, `today`, and `lang` inputs. Uses runner `python3` (>= 3.9) with zero third-party action dependencies, passes all inputs safely through `env:` (no `${{ inputs.* }}` interpolation in `run:`), and documents `fetch-depth: 0` when `base:` is set.
+- **Minimal Zero-Dependency `pyproject.toml`**: Install or run Piton directly from Git via `uvx --from git+https://github.com/daodaolee/piton.git@v0.6.0 piton check .` (or `pipx` / `pip install git+...`) with zero runtime dependencies and bundled locales/templates resolved cleanly from any working directory.
+
+### Changed
+
+- Full vendoring (`install.py` and `skills/piton/`) and local `piton/locales/<lang>.json` override/auto-fill behavior remain 100% backward compatible for offline or single-repo setups.
+
 ## 0.5.0 (2026-12-28)
 
 ### Added

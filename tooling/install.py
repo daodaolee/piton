@@ -115,14 +115,30 @@ def read_manifest(workspace):
     return data
 
 
-def write_manifest(workspace, lang, profiles, managed_hashes, constitution_version, diff_gate=None):
+def read_manifest_lang(manifest):
+    if not isinstance(manifest, dict):
+        return None
+    for key in ('lang', 'language'):
+        value = manifest.get(key)
+        if value in ('en', 'zh'):
+            return value
+    return None
+
+
+def write_manifest(
+    workspace, lang, profiles, managed_hashes, constitution_version,
+    diff_gate=None, engine_mode=None,
+):
     payload = {
         'kit_version': read_kit_version(),
         'constitution_version': constitution_version,
         'lang': lang,
         'profiles': sorted(set(profiles)),
-        'managed_files': dict(sorted(managed_hashes.items())),
     }
+    if engine_mode:
+        payload['engine_mode'] = engine_mode
+    if managed_hashes is not None:
+        payload['managed_files'] = dict(sorted(managed_hashes.items()))
     if isinstance(diff_gate, dict):
         payload['diff_gate'] = diff_gate
     encoded = (json.dumps(payload, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
@@ -206,6 +222,18 @@ def resolve_layout(lang):
     return ROOT / 'assets' / 'locales' / f'{lang}.json', ROOT / 'assets' / 'templates' / lang, refs
 
 
+def collect_external_files(lang):
+    _, templates, content_root = resolve_layout(lang)
+    user_files = [(templates / 'status.md', Path('status.md'))]
+    constitution = content_root / 'constitution' / 'constitution.md'
+    if constitution.is_file():
+        user_files.append((constitution, Path('constitution.md')))
+    readme_tpl = templates / 'README.md'
+    if readme_tpl.is_file():
+        user_files.append((readme_tpl, Path('README.md')))
+    return user_files, []
+
+
 def collect_install_files(lang, profile_files):
     locale, templates, content_root = resolve_layout(lang)
     profiles_dir = content_root / 'profiles'
@@ -255,6 +283,11 @@ def main(argv=None):
         action='store_true',
         help=tr('配合 --upgrade 使用，有托管文件因本地已修改而被跳过时返回退出码 3'),
     )
+    parser.add_argument(
+        '--external',
+        action='store_true',
+        help=tr('薄状态模式：仅初始化 status.md、constitution.md、README.md 与清单（engine_mode=external），由外置引擎校验'),
+    )
     parser.add_argument('project', type=Path, help=tr('已有项目目录'))
     args = parser.parse_args(argv)
     if args.lang:
@@ -263,12 +296,14 @@ def main(argv=None):
         parser.error(tr('--force-upgrade 须与 --upgrade 同时使用。'))
     if args.strict and not args.upgrade:
         parser.error(tr('--strict 须与 --upgrade 同时使用。'))
+    if args.external and args.profiles is not None:
+        parser.error(tr('--external 薄状态模式不复制本地能力条目，不能与 --profiles 同时使用。'))
     if not args.project.is_dir():
         parser.error(tr('项目目录不存在或不是目录：{0}', args.project))
 
     workspace = args.project / WORKSPACE_DIR
     old_manifest = read_manifest(workspace)
-    detected_lang = old_manifest.get('lang') if old_manifest and old_manifest.get('lang') in ('en', 'zh') else None
+    detected_lang = read_manifest_lang(old_manifest)
     if detected_lang is None:
         for candidate in ('en', 'zh'):
             if (workspace / 'locales' / f'{candidate}.json').is_file():
@@ -288,23 +323,28 @@ def main(argv=None):
     _, _, content_root = resolve_layout(args.lang)
     profiles_dir = content_root / 'profiles'
     other_lang = 'zh' if args.lang == 'en' else 'en'
-    if ((old_manifest and old_manifest.get('lang') == other_lang)
+    if (read_manifest_lang(old_manifest) == other_lang
             or (workspace / 'locales' / f'{other_lang}.json').is_file()):
         parser.error(tr('此项目已使用 {0}。请用 --lang {0} 保留记录格式。', other_lang))
     old_hashes = old_manifest.get('managed_files', {}) if old_manifest and isinstance(old_manifest.get('managed_files'), dict) else {}
+    old_engine_mode = old_manifest.get('engine_mode') if old_manifest and isinstance(old_manifest.get('engine_mode'), str) else None
+    external_mode = args.external or (args.upgrade and old_engine_mode == 'external')
 
-    if args.profiles is not None:
-        profile_files = resolve_profiles(args.profiles, profiles_dir, parser)
-        if args.profiles.strip() == 'all':
-            profile_names = ['all']
-        else:
-            profile_names = sorted({path.stem for path in profile_files})
-    elif args.upgrade:
-        profile_files, profile_names = infer_existing_profiles(workspace, old_manifest, profiles_dir)
-    else:
+    if external_mode:
         profile_files, profile_names = [], []
-
-    user_files, managed_files = collect_install_files(args.lang, profile_files)
+        user_files, managed_files = collect_external_files(args.lang)
+    else:
+        if args.profiles is not None:
+            profile_files = resolve_profiles(args.profiles, profiles_dir, parser)
+            if args.profiles.strip() == 'all':
+                profile_names = ['all']
+            else:
+                profile_names = sorted({path.stem for path in profile_files})
+        elif args.upgrade:
+            profile_files, profile_names = infer_existing_profiles(workspace, old_manifest, profiles_dir)
+        else:
+            profile_files, profile_names = [], []
+        user_files, managed_files = collect_install_files(args.lang, profile_files)
     new_hashes = dict(old_hashes)
     skipped_modified = []
 
@@ -383,18 +423,24 @@ def main(argv=None):
         else:
             merged_profiles = ['all'] if ('all' in existing_profiles or 'all' in profile_names) else sorted(set(existing_profiles) | set(profile_names))
         old_diff_gate = old_manifest.get('diff_gate') if old_manifest and isinstance(old_manifest.get('diff_gate'), dict) else None
-        write_manifest(workspace, args.lang, merged_profiles, new_hashes, read_constitution_version(content_root), diff_gate=old_diff_gate)
+        engine_mode = 'external' if external_mode else old_engine_mode
+        manifest_hashes = None if external_mode else new_hashes
+        write_manifest(
+            workspace, args.lang, merged_profiles, manifest_hashes,
+            read_constitution_version(content_root), diff_gate=old_diff_gate, engine_mode=engine_mode,
+        )
     except OSError as error:
         parser.exit(1, tr('安装失败：{0}\n', error))
 
     if skipped_modified:
         print(tr('警告｜有 {0} 个托管文件与上次安装不一致已保护跳过（{1}）；确认备份后可加 --force-upgrade 强制覆盖。', len(skipped_modified), tr('、').join(skipped_modified)))
-    for tier, pages in TIER_EXAMPLES:
-        links = tr('、').join(tr('{0}/paradigms/{1}#最小示例', WORKSPACE_DIR, page) for page in pages)
-        print(tr('{0}的记录示例见 {1}', tr(tier), links))
-    if not profile_files and not (args.upgrade and merged_profiles):
-        print(tr('未安装能力条目；选型后可按需使用 --profiles <名称,...> 或 --profiles all 补装。'))
-    print(tr('可按需将 {0}/templates/AGENTS.md 复制到项目根目录。', WORKSPACE_DIR))
+    if not external_mode:
+        for tier, pages in TIER_EXAMPLES:
+            links = tr('、').join(tr('{0}/paradigms/{1}#最小示例', WORKSPACE_DIR, page) for page in pages)
+            print(tr('{0}的记录示例见 {1}', tr(tier), links))
+        if not profile_files and not (args.upgrade and merged_profiles):
+            print(tr('未安装能力条目；选型后可按需使用 --profiles <名称,...> 或 --profiles all 补装。'))
+        print(tr('可按需将 {0}/templates/AGENTS.md 复制到项目根目录。', WORKSPACE_DIR))
     if skipped_modified and args.strict:
         raise SystemExit(3)
 

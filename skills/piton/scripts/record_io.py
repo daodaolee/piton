@@ -211,12 +211,59 @@ def merge_locale(defaults, project, prefix=''):
     return merged, missing
 
 
+def manifest_lang(manifest):
+    if not isinstance(manifest, dict):
+        return None
+    for key in ('lang', 'language'):
+        value = manifest.get(key)
+        if value in ('en', 'zh'):
+            return value
+    return None
+
+
+def detect_status_lang(workspace):
+    status_path = workspace / 'status.md'
+    if not status_path.is_file():
+        return None
+    try:
+        header, _ = parse_table(status_path.read_text(encoding='utf-8-sig'))
+    except (OSError, UnicodeError):
+        return None
+    if any(col in header for col in ('Task ID', 'Current tier', 'Current status', 'Task record link')):
+        return 'en'
+    if any(col in header for col in ('任务编号', '当前档位', '当前状态', '任务记录链接')):
+        return 'zh'
+    return None
+
+
 def default_locales_dir():
     direct = KIT_ROOT / 'locales'
     return direct if direct.is_dir() else KIT_ROOT / 'assets' / 'locales'
 
 
-def load_locale(root, locale, *, cli=False):
+def _resolve_locale_path(workspace, root, defaults, installed_lang, locale, *, explicit_lang=False):
+    fallback_lang = installed_lang if installed_lang in ('en', 'zh') else (detect_status_lang(workspace) or 'zh')
+    kit_locale_path = defaults / f'{fallback_lang}.json'
+    if installed_lang not in ('en', 'zh') and not kit_locale_path.is_file():
+        fallback_lang = 'en'
+        kit_locale_path = defaults / f'{fallback_lang}.json'
+    if locale:
+        return Path(locale), kit_locale_path
+    directories = (workspace / 'locales', root / 'locales')
+    candidates = (directory / f'{fallback_lang}.json' for directory in directories)
+    locale_path = next((path for path in candidates if path.is_file()), None)
+    if locale_path is None:
+        locale_path = kit_locale_path
+        if not explicit_lang:
+            for directory in directories:
+                matches = [path for path in directory.glob('*.json') if path.is_file()]
+                if len(matches) == 1:
+                    locale_path = matches[0]
+                    break
+    return locale_path, kit_locale_path
+
+
+def load_locale(root, locale, *, cli=False, lang=None):
     """Read a project locale and fill missing keys from its bundled edition."""
     defaults = default_locales_dir()
     workspace = root / WORKSPACE_DIR
@@ -224,25 +271,11 @@ def load_locale(root, locale, *, cli=False):
         manifest = read_locale(workspace / '.piton-manifest.json')
     except (OSError, UnicodeError, ValueError):
         manifest = {}
-    installed_lang = manifest.get('lang')
-    fallback_lang = installed_lang if installed_lang in ('en', 'zh') else 'zh'
-    kit_locale_path = defaults / f'{fallback_lang}.json'
-    if installed_lang not in ('en', 'zh') and not kit_locale_path.is_file():
-        fallback_lang = 'en'
-        kit_locale_path = defaults / f'{fallback_lang}.json'
-    directories = (workspace / 'locales', root / 'locales')
-    if locale:
-        locale_path = Path(locale)
-    else:
-        candidates = (directory / f'{fallback_lang}.json' for directory in directories)
-        locale_path = next((path for path in candidates if path.is_file()), None)
-        if locale_path is None:
-            locale_path = kit_locale_path
-            for directory in directories:
-                matches = [path for path in directory.glob('*.json') if path.is_file()]
-                if len(matches) == 1:
-                    locale_path = matches[0]
-                    break
+    explicit_lang = lang in ('en', 'zh')
+    installed_lang = lang if explicit_lang else manifest_lang(manifest)
+    locale_path, kit_locale_path = _resolve_locale_path(
+        workspace, root, defaults, installed_lang, locale, explicit_lang=explicit_lang,
+    )
     available_bundled = sorted(
         path.stem for path in defaults.glob('*.json') if path.stem in ('en', 'zh') and path.is_file()
     ) if defaults.is_dir() else []
@@ -256,17 +289,17 @@ def load_locale(root, locale, *, cli=False):
         return locale_path, None
     try:
         loc = read_locale(locale_path)
-        lang = loc.get('lang')
-        matching_kit_locale = defaults / f'{lang}.json' if lang in ('zh', 'en') else defaults / locale_path.name
-        if lang in ('en', 'zh') or matching_kit_locale.is_file():
+        loc_lang = loc.get('lang')
+        matching_kit_locale = defaults / f'{loc_lang}.json' if loc_lang in ('zh', 'en') else defaults / locale_path.name
+        if loc_lang in ('en', 'zh') or matching_kit_locale.is_file():
             kit_locale_path = matching_kit_locale
         if cli:
-            chosen = lang if lang in ('en', 'zh') else kit_locale_path.stem
+            chosen = loc_lang if loc_lang in ('en', 'zh') else kit_locale_path.stem
             use_language(chosen if chosen in available_bundled or not available_bundled else available_bundled[0])
         if locale_path.resolve() != kit_locale_path.resolve():
-            if not kit_locale_path.is_file() and lang in ('en', 'zh') and available_bundled:
+            if not kit_locale_path.is_file() and loc_lang in ('en', 'zh') and available_bundled:
                 use_language(available_bundled[0])
-                print(tr('失败｜项目使用 {0} 记录格式，当前套件仅内置 {1}；请使用对应语言版校验', lang, '/'.join(available_bundled)))
+                print(tr('失败｜项目使用 {0} 记录格式，当前套件仅内置 {1}；请使用对应语言版校验', loc_lang, '/'.join(available_bundled)))
                 return locale_path, None
             loc, missing = merge_locale(read_locale(kit_locale_path), loc)
     except (OSError, UnicodeError, ValueError) as error:
