@@ -41,10 +41,10 @@ bypass-selection = true
 
 [tool.hatch.build.targets.sdist]
 include = [
-  "pyproject.toml",
-  "README.md",
-  "LICENSE",
-  "VERSION",
+  "/pyproject.toml",
+  "/README.md",
+  "/LICENSE",
+  "/VERSION",
   "locales/*.json",
   "templates/en/**",
   "templates/zh/**",
@@ -54,6 +54,7 @@ include = [
   "tooling/messages.en.json",
 ]
 exclude = [
+  "tooling/export_skill.py",
   "tooling/test_*.py",
   "tooling/fixtures/**",
   "**/__pycache__",

@@ -72,7 +72,7 @@ Run checks in GitHub Actions with the built-in composite action (`action.yml`, z
 - uses: daodaolee/piton@v0.6.0
   with:
     path: .
-    base: origin/${{ github.base_ref }}
+    base: ${{ github.base_ref && format('origin/{0}', github.base_ref) || '' }}
 ```
 
 Run locally or in any CI without cloning Piton using `uvx` (or `pipx` / `pip install git+...`):

@@ -134,7 +134,7 @@ piton/
 - uses: daodaolee/piton@v0.6.0
   with:
     path: .
-    base: origin/${{ github.base_ref }}
+    base: ${{ github.base_ref && format('origin/{0}', github.base_ref) || '' }}
 ```
 
 本地或任意 CI 可通过 `uvx`（或 `pipx` / `pip install git+...`）零克隆直接运行：

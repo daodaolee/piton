@@ -221,6 +221,16 @@ def manifest_lang(manifest):
     return None
 
 
+def invalid_manifest_lang(manifest):
+    if not isinstance(manifest, dict):
+        return None
+    for key in ('lang', 'language'):
+        value = manifest.get(key)
+        if value is not None and value != '' and value not in ('en', 'zh'):
+            return key, value
+    return None
+
+
 def detect_status_lang(workspace):
     status_path = workspace / 'status.md'
     if not status_path.is_file():
@@ -272,6 +282,10 @@ def load_locale(root, locale, *, cli=False, lang=None):
     except (OSError, UnicodeError, ValueError):
         manifest = {}
     explicit_lang = lang in ('en', 'zh')
+    bad_lang = None if (locale or explicit_lang) else invalid_manifest_lang(manifest)
+    if bad_lang is not None:
+        print(tr('失败｜项目清单 .piton-manifest.json 中的 {0} 值无效：{1}（仅支持 en 或 zh）', bad_lang[0], f'{bad_lang[1]!r}'))
+        return workspace / '.piton-manifest.json', None
     installed_lang = lang if explicit_lang else manifest_lang(manifest)
     locale_path, kit_locale_path = _resolve_locale_path(
         workspace, root, defaults, installed_lang, locale, explicit_lang=explicit_lang,

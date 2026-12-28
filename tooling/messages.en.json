@@ -418,5 +418,8 @@
   "{0}不得指向确认记录自身": "{0} must not point to the confirmation record itself",
   "{0}指向的 {1} 仍是薄指针，须直接指向最终权威规格": "{0} points to {1}, which is still a thin pointer; link the terminal canonical spec directly",
   "薄状态模式：仅初始化 status.md、constitution.md、README.md 与清单（engine_mode=external），由外置引擎校验": "Thin-state mode: initialize only status.md, constitution.md, README.md, and manifest (engine_mode=external) for external-engine checking",
-  "--external 薄状态模式不复制本地能力条目，不能与 --profiles 同时使用。": "--external thin-state mode does not vendor profiles and cannot be combined with --profiles."
+  "--external 薄状态模式不复制本地能力条目，不能与 --profiles 同时使用。": "--external thin-state mode does not vendor profiles and cannot be combined with --profiles.",
+  "提示｜已从外置引擎薄状态切换为本地托管模式，并移除清单中的 engine_mode。": "Note: switched from external thin-state mode to locally managed mode and cleared engine_mode in the manifest.",
+  "项目清单 .piton-manifest.json 中的 {0} 值无效：{1}（仅支持 en 或 zh）": "Invalid {0} value in .piton-manifest.json: {1} (expected en or zh)",
+  "失败｜项目清单 .piton-manifest.json 中的 {0} 值无效：{1}（仅支持 en 或 zh）": "FAIL | Invalid {0} value in .piton-manifest.json: {1} (expected en or zh)"
 }

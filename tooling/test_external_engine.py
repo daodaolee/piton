@@ -231,6 +231,42 @@ class ExternalEngineTests(unittest.TestCase):
         checked = run_cli('check', proj)
         self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
 
+    def test_switch_external_to_vendored_clears_engine_mode(self):
+        proj = self.base / 'ext-to-vendored'
+        proj.mkdir()
+        self.assertEqual(run_cli('install', '--external', '--lang', 'en', proj).returncode, 0)
+        switched = run_cli('install', '--lang', 'en', '--profiles', 'python', proj)
+        self.assertEqual(switched.returncode, 0, switched.stdout + switched.stderr)
+        self.assertIn('cleared engine_mode', switched.stdout)
+
+        manifest_path = proj / 'piton/.piton-manifest.json'
+        mid = json.loads(manifest_path.read_text(encoding='utf-8'))
+        self.assertNotIn('engine_mode', mid)
+        self.assertEqual(mid['profiles'], ['python'])
+        self.assertIn('profiles/python.md', mid['managed_files'])
+
+        upgraded = run_cli('install', '--upgrade', proj)
+        self.assertEqual(upgraded.returncode, 0, upgraded.stdout + upgraded.stderr)
+        after = json.loads(manifest_path.read_text(encoding='utf-8'))
+        self.assertNotIn('engine_mode', after)
+        self.assertEqual(after['profiles'], ['python'])
+        self.assertIn('profiles/python.md', after['managed_files'])
+
+    def test_invalid_manifest_lang_fails_cleanly_in_check_and_install(self):
+        proj = self.base / 'bad-manifest-lang'
+        proj.mkdir()
+        write_thin_repo(proj, 'en', manifest_key='language', with_task=False)
+        manifest_path = proj / 'piton/.piton-manifest.json'
+        manifest_path.write_text(json.dumps({'kit_version': '0.6.0', 'language': 'fr'}) + '\n', encoding='utf-8')
+
+        checked = run_cli('check', proj)
+        self.assertEqual(checked.returncode, 2, checked.stdout + checked.stderr)
+        self.assertIn("'fr'", checked.stdout)
+
+        installed = run_cli('install', '--upgrade', proj)
+        self.assertEqual(installed.returncode, 2, installed.stdout + installed.stderr)
+        self.assertIn("'fr'", installed.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -303,6 +303,11 @@ def main(argv=None):
 
     workspace = args.project / WORKSPACE_DIR
     old_manifest = read_manifest(workspace)
+    if isinstance(old_manifest, dict):
+        for key in ('lang', 'language'):
+            raw_lang = old_manifest.get(key)
+            if raw_lang is not None and raw_lang != '' and raw_lang not in ('en', 'zh'):
+                parser.error(tr('项目清单 .piton-manifest.json 中的 {0} 值无效：{1}（仅支持 en 或 zh）', key, f'{raw_lang!r}'))
     detected_lang = read_manifest_lang(old_manifest)
     if detected_lang is None:
         for candidate in ('en', 'zh'):
@@ -423,12 +428,14 @@ def main(argv=None):
         else:
             merged_profiles = ['all'] if ('all' in existing_profiles or 'all' in profile_names) else sorted(set(existing_profiles) | set(profile_names))
         old_diff_gate = old_manifest.get('diff_gate') if old_manifest and isinstance(old_manifest.get('diff_gate'), dict) else None
-        engine_mode = 'external' if external_mode else old_engine_mode
+        engine_mode = 'external' if external_mode else None
         manifest_hashes = None if external_mode else new_hashes
         write_manifest(
             workspace, args.lang, merged_profiles, manifest_hashes,
             read_constitution_version(content_root), diff_gate=old_diff_gate, engine_mode=engine_mode,
         )
+        if not external_mode and old_engine_mode == 'external':
+            print(tr('提示｜已从外置引擎薄状态切换为本地托管模式，并移除清单中的 engine_mode。'))
     except OSError as error:
         parser.exit(1, tr('安装失败：{0}\n', error))
 
