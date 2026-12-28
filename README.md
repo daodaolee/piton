@@ -41,13 +41,24 @@ The installer adds rules, record templates, and a task directory under `piton/`.
 
 To upgrade an English project, add `--upgrade` to the same command. Existing Chinese projects use `--lang zh` for upgrades. Put each task in `piton/tasks/<id>.md` and add a row in `piton/status.md`. The [task record guide](en/paradigms/task-record.md) shows the format.
 
-Run checks from the clone with the project path (prefer the unified CLI `piton.py`, or run individual checkers). With an installed Skill, use `scripts/` in place of `tooling/`.
+Run checks from the clone with the project path (prefer the unified CLI `piton.py`, or run individual checkers). Add `--base main` in CI or before merging so substantive code changes cannot silently skip `piton/status.md` registration. With an installed Skill, use `scripts/` in place of `tooling/`.
 
 ```sh
-python3 -B tooling/piton.py check /path/to/project
+python3 -B tooling/piton.py check /path/to/project --base main
 python3 -B tooling/piton.py new-task /path/to/project --tier feature --title "Short title"
 python3 -B tooling/piton.py review-bundle /path/to/project --task 1
 ```
+
+## Lean Mode: 4-Lever Fast Path
+
+Piton keeps ceremony low and signal-to-noise high (also shipped in installed `piton/README.md`):
+
+1. **One-line human confirmation** before behavior, permission, or release changes—use `Waived post-hoc` for retroactive audits instead of backdating.
+2. **Red-green counterexample tests + real runtime/browser proof** with command-to-claim evidence sanity hints.
+3. **Clean-context / cross-model adversarial review** (highest-ROI lever, locked to an immutable version via `review-bundle`).
+4. **`--base` diff-triggered CI gate** so unregistered runtime/code diffs fail loudly instead of silently skipping F7/F15/F16.
+
+Already using `openspec/changes/*/spec.md` or ADRs? Use a 4-line thin pointer (`Canonical spec` + `Acceptance scenarios`) in `specification.md` for zero double-entry.
 
 ## How it works
 

@@ -701,6 +701,158 @@ class FeatureRecordChecks(unittest.TestCase):
         code, failed, out = run(edit((CONF, '新功能实现前确认', '新功能动手前确认')))
         self.assertEqual((code, failed), (1, {'F7'}), out)
 
+    def test_v050_thin_pointer_canonical_spec_satisfies_f7_c12_f15_f21(self):
+        openspec = 'openspec/changes/add-installment/spec.md'
+        files = base()
+        files[openspec] = '# Add Installment\n\n## Scenarios\n\n- Given unpaid installment, remind client.\n'
+        files[SPEC] = (
+            '材料版本 = s1\n'
+            '规格变更 = 增量\n'
+            f'权威规格 = [OpenSpec 规格](../../../{openspec})\n'
+            f'验收场景 = [OpenSpec 场景](../../../{openspec}#scenarios)\n'
+        )
+        files.pop(SCEN)
+        files[CONF] = files[CONF].replace('- [行为场景](../scenarios.md)，c1\n', '')
+        files[REQ] = files[REQ].replace('- [行为场景](../scenarios.md)，c1\n', '')
+        files[TASK] = files[TASK].replace(
+            '- 主线目标 = R1，见[需求文档](1/prd.md#R1)',
+            f'- 主线目标 = 分期提醒增量，见[OpenSpec 规格](../../{openspec}#scenarios)',
+        )
+        code, failed, out = run(files)
+        self.assertEqual((code, failed), (0, set()), out)
+        self.assertIn('通过｜F7', out)
+        self.assertIn('通过｜C12', out)
+        self.assertIn('通过｜F21 主线目标与小闭环（检查 1 项；轻量增量规格，已跳过独立 PRD 需求编号检查）', out)
+        self.assertNotIn('缺席｜F21', out)
+
+        # Empty canonical spec file fails F7 loudly
+        empty_files = dict(files)
+        empty_files[openspec] = '   \n'
+        code_e, failed_e, out_e = run(empty_files)
+        self.assertEqual(code_e, 1, out_e)
+        self.assertIn('F7', failed_e)
+        self.assertIn('是空文件', section(out_e, 'F7'))
+
+        # Broken canonical spec link fails F7 loudly
+        broken_files = dict(files)
+        broken_files.pop(openspec)
+        code_b, failed_b, out_b = run(broken_files)
+        self.assertEqual(code_b, 1, out_b)
+        self.assertIn('F7', failed_b)
+        self.assertIn('打不开', section(out_b, 'F7'))
+
+    def test_v050_f21_lightweight_delta_spec_no_prd_noise(self):
+        # Explicit "无独立 PRD" with valid spec link passes F21 cleanly without absent warning
+        files = edit((
+            TASK,
+            '- 主线目标 = R1，见[需求文档](1/prd.md#R1)',
+            '- 主线目标 = 无独立 PRD，按轻量规格增量推进，见[规格增量](1/specification.md)',
+        ))
+        code, failed, out = run(files)
+        self.assertEqual((code, failed), (0, set()), out)
+        self.assertIn('轻量增量规格，已跳过独立 PRD 需求编号检查', out)
+        self.assertNotIn('缺席｜F21', out)
+
+        # Declaring "无独立 PRD" WITHOUT a real link still fails F21 loudly
+        missing_link = edit((
+            TASK,
+            '- 主线目标 = R1，见[需求文档](1/prd.md#R1)',
+            '- 主线目标 = 无独立 PRD，直接推进',
+        ))
+        code_m, failed_m, out_m = run(missing_link)
+        self.assertEqual((code_m, failed_m), (1, {'F21'}), out_m)
+
+    def test_v050_post_hoc_waiver_passes_honestly_and_blocks_abuse(self):
+        waiver_conf = '''当前关口 = 新功能实现前确认
+关口状态 = 已事后豁免
+材料版本
+- [规格增量](../specification.md)，s1
+- [行为场景](../scenarios.md)，c1
+事后补录与风险豁免
+- 缺失的前置关口 = 新功能实现前确认（实现先于确认，本记录不倒填）
+  豁免日期 = 2026-12-07
+  确认人 = 小林（项目负责人）
+  来源类型 = 人工答复
+  答复链接 = [负责人事后豁免答复](q1-reply.md)
+  原消息 = 已知悉先实现后补审，同意豁免前置确认关口，按独立评审结果收尾。
+  豁免范围 = 本次分期提醒实现前确认缺失
+  残余风险 = 范围未经事前冻结，已通过补录规格与独立评审收敛
+  未倒填声明 = 本记录如实保留前置关口缺失与事后豁免日期，未倒填任何事前批准
+'''
+        files = base()
+        files[CONF] = waiver_conf
+        code, failed, out = run(files)
+        self.assertEqual((code, failed), (0, set()), out)
+        self.assertIn('通过｜F12 等待项与关口状态（检查 1 项；含负责人事后豁免，未倒填）', out)
+
+        # Reject AI self-waiver
+        ai_self = dict(files)
+        ai_self[CONF] = waiver_conf.replace('小林（项目负责人）', 'AI')
+        code_ai, failed_ai, out_ai = run(ai_self)
+        self.assertEqual((code_ai, failed_ai), (1, {'F12'}), out_ai)
+        self.assertIn('不得为 AI 或静默自豁免', section(out_ai, 'F12'))
+
+        # Reject system receipt in waiver
+        receipt = dict(files)
+        receipt[CONF] = waiver_conf.replace('来源类型 = 人工答复', '来源类型 = 系统回执')
+        code_r, failed_r, out_r = run(receipt)
+        self.assertEqual((code_r, failed_r), (1, {'F12'}), out_r)
+        self.assertIn('须为「人工答复」', section(out_r, 'F12'))
+
+        # Reject invalid waiver date and missing non-backdating guarantee
+        bad_date = dict(files)
+        bad_date[CONF] = waiver_conf.replace('豁免日期 = 2026-12-07', '豁免日期 = 昨天').replace(
+            '  未倒填声明 = 本记录如实保留前置关口缺失与事后豁免日期，未倒填任何事前批准\n', '',
+        )
+        code_d, failed_d, out_d = run(bad_date)
+        self.assertEqual((code_d, failed_d), (1, {'F12'}), out_d)
+        self.assertIn('未倒填声明', section(out_d, 'F12'))
+        self.assertIn('YYYY-MM-DD', section(out_d, 'F12'))
+
+        # Backward compatibility: v0.4.0-era project locale missing all v0.5.0 keys still validates waived F12
+        v040_locale = json.loads((KIT / 'locales' / 'zh.json').read_text(encoding='utf-8'))
+        for key in ('canonical_spec', 'post_hoc_waiver', 'missing_gate', 'waiver_date',
+                    'waived_scope', 'residual_risk', 'no_backdate_statement'):
+            del v040_locale['field'][key]
+        del v040_locale['gate_status']['waived_post_hoc']
+        legacy_files = dict(files)
+        legacy_files['piton/locales/zh.json'] = json.dumps(v040_locale, ensure_ascii=False)
+        code_l, failed_l, out_l = run(legacy_files)
+        self.assertEqual((code_l, failed_l), (0, set()), out_l)
+        self.assertIn('含负责人事后豁免，未倒填', out_l)
+
+    def test_v050_evidence_sanity_hint_catches_n3_mismatch_with_zero_false_positives(self):
+        # N3 mismatch: claims headless Chrome WebGL verification, command runs only check-privacy.mjs
+        bad = edit((
+            VER,
+            '- 实现者验证（abc123）\n  命令 = python -m pytest tests/test_reminder.py\n  输出 = 4 passed',
+            '- 改后：无头浏览器 Chrome WebGL 渲染验证\n  命令 = node scripts/check-privacy.mjs\n  输出 = headless Chrome WebGL canvas rendered, screenshot verified via qa-webgl.mjs',
+        ))
+        code, failed, out = run(bad)
+        self.assertEqual((code, failed), (0, set()), out)
+        self.assertIn('提醒｜F11 验证证据一致性提示', out)
+        self.assertIn('check-privacy.mjs', out)
+
+        # Normal privacy check passes with zero warnings
+        privacy_ok = edit((
+            VER,
+            '- 实现者验证（abc123）\n  命令 = python -m pytest tests/test_reminder.py\n  输出 = 4 passed',
+            '- 改后：隐私合规静态扫描\n  命令 = node scripts/check-privacy.mjs\n  输出 = PRIVACY_HITS=0',
+        ))
+        code_p, failed_p, out_p = run(privacy_ok)
+        self.assertEqual((code_p, failed_p), (0, set()), out_p)
+        self.assertNotIn('验证证据一致性提示', out_p)
+
+        # Real browser QA script passes with zero warnings
+        browser_ok = edit((
+            VER,
+            '- 实现者验证（abc123）\n  命令 = python -m pytest tests/test_reminder.py\n  输出 = 4 passed',
+            '- 改后：无头浏览器 Chrome WebGL 渲染验证\n  命令 = node scripts/qa-webgl.mjs\n  输出 = headless Chrome WebGL canvas rendered, screenshot verified',
+        ))
+        code_b, failed_b, out_b = run(browser_ok)
+        self.assertEqual((code_b, failed_b), (0, set()), out_b)
+        self.assertNotIn('验证证据一致性提示', out_b)
+
 
 class RecordIoAdditions(unittest.TestCase):
     def setUp(self):

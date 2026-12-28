@@ -12,11 +12,17 @@ from pathlib import Path
 if __package__:
     from .messages import localized_cli, tr
     from .check_feature_records import Context as RecordContext, clean, questions, verification_entry_problems
-    from .record_io import PLACEHOLDER, entry_refs, load_locale, locate_entry, parse_record, parse_table, parse_today
+    from .record_io import (
+        PLACEHOLDER, entry_refs, evidence_sanity_warning, load_locale,
+        locate_entry, parse_record, parse_table, parse_today,
+    )
 else:
     from check_feature_records import Context as RecordContext, clean, questions, verification_entry_problems
     from messages import localized_cli, tr
-    from record_io import PLACEHOLDER, entry_refs, load_locale, locate_entry, parse_record, parse_table, parse_today
+    from record_io import (
+        PLACEHOLDER, entry_refs, evidence_sanity_warning, load_locale,
+        locate_entry, parse_record, parse_table, parse_today,
+    )
 
 
 class Context(RecordContext):
@@ -521,13 +527,13 @@ def delivery_inline(ctx, note, where):
         return []
     scoped = parse_record(text[match.start():], ctx.names, ctx.log_fields)
     verification_keys = {ctx.F[key] for key in ('command', 'output', 'full_output')}
-    inline = [entry['fields'] for entry in ctx.entries(scoped, name) or []
+    inline = [(entry['head'], entry['fields']) for entry in ctx.entries(scoped, name) or []
               if verification_keys.intersection(entry['fields'])]
-    inline.extend(entry['fields'] for entry in ctx.entries(scoped, verified) or [])
+    inline.extend((entry['head'], entry['fields']) for entry in ctx.entries(scoped, verified) or [])
     fields = scoped['fields']
     if ctx.F['command'] in fields or ctx.F['output'] in fields:
-        inline.append(fields)
-    return [(fields, path.parent) for fields in inline]
+        inline.append((fields.get(name, ''), fields))
+    return [(head, fields, path.parent) for head, fields in inline]
 
 
 def linked_delivery_evidence(ctx, note, where):
@@ -554,7 +560,7 @@ def linked_delivery_evidence(ctx, note, where):
             if not selected:
                 ctx.err('C4', tr('{0} 的交付说明链接 {1} 未指向验证条目', where, ref['dest']))
             entries = selected
-        evidence.extend((entry['fields'], doc['path'].parent) for entry in entries)
+        evidence.extend((entry['head'], entry['fields'], doc['path'].parent) for entry in entries)
     return evidence, unverifiable, external_verification
 
 
@@ -586,9 +592,18 @@ def check_delivery_note(ctx):
         linked, unverifiable, external_verification = linked_delivery_evidence(ctx, note, where)
         evidence.extend(linked)
         if evidence:
-            for fields, base in evidence:
+            for number, (head, fields, base) in enumerate(evidence, 1):
                 for problem in verification_entry_problems(ctx, fields, base):
                     ctx.err('C4', tr('{0} 的交付说明验证条目{1}', where, problem))
+                cmd = fields.get(F['command'], '')
+                out = fields.get(F['output'], '')
+                mismatch = evidence_sanity_warning(head, cmd, out)
+                if mismatch:
+                    label = head[:12] or tr('第 {0} 条', number)
+                    ctx.warn('C4', tr(
+                        '任务 {0} 已验证「{1}」声称浏览器/截图/QA验证（命中：{2}），但「{3}」仅运行静态/隐私检查（{4}），请核对是否贴错命令',
+                        tid, label, mismatch, F['command'], cmd[:60],
+                    ))
         elif len(ctx.errs['C4']) != errors_before or unverifiable:
             continue
         elif external_verification or any(ctx.entries(doc, F['verified']) for doc in docs if doc != note) or any(
@@ -649,6 +664,10 @@ def print_results(ctx):
             print(tr('通过｜{0} {1}（检查 {2} 项）', rule, label, ctx.counts[rule]))
         else:
             print(tr('跳过｜{0} {1}（没有适用的记录）', rule, label))
+    for rule, messages in ctx.warnings.items():
+        print(tr('提醒｜{0} {1}', rule, tr('验证证据一致性提示')))
+        for message in messages:
+            print(f'  - {message}')
     for message in ctx.absent:
         print(tr('缺席｜{0}', message))
 

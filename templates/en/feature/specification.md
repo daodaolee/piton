@@ -1,3 +1,5 @@
+> Thin-pointer mode: if an authoritative spec already exists (such as `openspec/changes/.../spec.md` or an ADR), keep only `Material version`, `Specification change`, `Canonical spec = [Name](rel-path)`, and `Acceptance scenarios = [Name](rel-path)` to avoid copy-pasting the body.
+
 Material version = v1
 Specification change = Increment
 Related scope = <TODO: affected entry points and existing behavior>

@@ -12,7 +12,7 @@ Each row corresponds to a script check in the L0 or L1 rules. The project suppli
 | C6 | Length, nesting, and duplication | Project gate | Project CI or hook | Piton records the rule and scope of exceptions. |
 | C7 | Modified files against declared scope | Project gate | Project CI or hook | Scope is declared in the task or review request. |
 | C8 | Backup before an operation | Project gate | Project CI or hook | Piton records the backup evidence link. |
-| C9 (update) | Status updated on delivery | Project gate | Project CI or hook | Piton checks current task and overview agreement. |
+| C9 (update) | Status updated on delivery | Project gate | Project CI or hook; optional `--base` diff gate in `piton.py` / `check_feature_records.py` / `check_small_change.py` | Pass `--base <git-ref>` to fail loudly when substantive code changes lack a `piton/status.md` task update. |
 | C9 (to do) | Valid to-do ID for temporary code | Project gate | Project CI or hook | The task records a uniquely addressable to-do ID. |
 | C10 | Swallowed exceptions and skipped or disabled checks | Project gate | Project CI or hook | Verification records document failed, skipped, or unavailable checks. |
 | C11 | Secret leaks, dependency vulnerabilities, timeouts, and limits | Project gate | Project CI or hook | Scan code and verify effective configuration with project tools. |
@@ -25,12 +25,12 @@ Each row corresponds to a script check in the L0 or L1 rules. The project suppli
 | F4 | Small change record and before/after reproduction | Implemented | `check_small_change.py` | |
 | F5 | Incident, urgency, prior notice, rollback, and recovery | Implemented | `check_hotfix_records.py` | |
 | F6 | Backfill items, recovery and due times, and overdue warnings | Partial | `check_hotfix_records.py` | Uses the recorded deadline. Concurrent states and the appropriateness of adjustments report unavailable. |
-| F7 | One gate references the current specification and scenarios | Partial | `check_feature_records.py` | With acceptance scenarios in a PRD, checks its version and reports the standalone scenario check unavailable. |
+| F7 | One gate references the current specification and scenarios | Partial | `check_feature_records.py` | Supports thin-pointer `Canonical spec` / `Acceptance scenarios` links to non-empty external specs (such as `openspec/changes/*/spec.md`). With PRD scenarios, reports standalone scenario check unavailable. |
 | F8 | Three project gates plus feature links to project confirmation and verification | Partial | `check_feature_records.py` | Checks recorded feature links. With no link, feature membership in the project reports unavailable. |
 | F9 | One index row per task, valid links, and required sections | Implemented | `check_small_change.py`, `check_feature_records.py`, `check_hotfix_records.py` | |
 | F10 | Tier and status agreement and backfill provenance | Implemented | `check_small_change.py`, `check_feature_records.py`, `check_hotfix_records.py` | |
-| F11 | Commands, output, full logs, and issue handling status | Implemented | `check_small_change.py`, `check_feature_records.py`, `check_hotfix_records.py` | Use the Small change checker for that tier. Feature and Hotfix checkers share verification rules. |
-| F12 | Pending state and human reply links | Implemented | `check_feature_records.py`, `check_hotfix_records.py` | Requires every asked question at a confirmed gate to have a human reply link. |
+| F11 | Commands, output, full logs, and issue handling status | Implemented | `check_small_change.py`, `check_feature_records.py`, `check_hotfix_records.py` | Use the Small change checker for that tier. Also emits a low-false-positive sanity warning when browser/WebGL/screenshot claims pair with a static/privacy-only command. |
+| F12 | Pending state and human reply links | Implemented | `check_feature_records.py`, `check_hotfix_records.py` | `check_hotfix_records.py` scopes F12 to Hotfix tasks only. Supports `Waived post-hoc` with explicit human owner waiver fields (never backdated) while blocking unwaived gaps. |
 | F14 | Links and versions for changes to approvals | Partial | `check_feature_records.py` | Checks original and applicable reply links and locates individual materials. Version comparisons report unavailable. |
 | F15 | Review inputs and delivered version agree | Implemented | `check_feature_records.py` | Rejects mutable labels such as `latest`; literal agreement reports absent coverage instead of a misleading pass. |
 | F16 | Conclusion links and dispositions | Implemented | `check_feature_records.py` | |
@@ -38,7 +38,7 @@ Each row corresponds to a script check in the L0 or L1 rules. The project suppli
 | F18 | PRD sections, upstream IDs, scenarios, and confirmation | Implemented | `check_discovery_records.py` | |
 | F19 | Overview sections, matching pending decisions, and PRD link | Partial | `check_discovery_records.py` | The link check reports unavailable when there is no PRD. |
 | F20 | Scale, cost, skills, and alternative | Implemented | `check_discovery_records.py` | Checks the decisions explicitly supplied by the caller. |
-| F21 | Main goal, milestone, and evidence for completed milestones | Partial | `check_feature_records.py` | Requirement ID validation without a PRD reports unavailable. |
+| F21 | Main goal, milestone, and evidence for completed milestones | Partial | `check_feature_records.py` | Passes cleanly for explicit lightweight delta specs (`openspec/changes/...`, thin pointers, or declared no standalone PRD); unannotated non-PRD links still report unavailable. |
 
 Checker paths are relative to `tooling/` in a checkout and `scripts/` in a Skill.
 

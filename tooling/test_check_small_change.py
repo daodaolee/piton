@@ -578,6 +578,24 @@ class SmallChangeChecks(unittest.TestCase):
         code_f, failed_f, out_f = run(fenced)
         self.assertEqual((code_f, failed_f), (0, set()), out_f)
 
+    def test_v050_evidence_sanity_hint_in_small_change(self):
+        mismatch = base()
+        sub(mismatch, REC,
+            '- 改后：侧栏显示新图标\n  最小复现 = 是\n  命令 = python3 -m pytest tests/test_sidebar.py\n  输出 = 1 passed',
+            '- 改后：Playwright 截图验证侧栏图标\n  最小复现 = 是\n  命令 = npx eslint src/\n  输出 = Playwright screenshot ok')
+        code, failed, out = run(mismatch)
+        self.assertEqual((code, failed), (0, set()), out)
+        self.assertIn('提醒｜F11 验证证据一致性提示', out)
+        self.assertIn('npx eslint src/', out)
+
+        clean = base()
+        sub(clean, REC,
+            '  命令 = python3 -m pytest tests/test_sidebar.py\n  输出 = 1 passed',
+            '  命令 = node scripts/check-privacy.mjs\n  输出 = PRIVACY_HITS=0')
+        code_ok, failed_ok, out_ok = run(clean)
+        self.assertEqual((code_ok, failed_ok), (0, set()), out_ok)
+        self.assertNotIn('验证证据一致性提示', out_ok)
+
 
 if __name__ == '__main__':
     unittest.main()

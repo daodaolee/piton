@@ -17,16 +17,20 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 if __package__:
+    from .diff_gate import add_diff_gate_args, print_diff_gate_result, run_diff_gate
     from .messages import localized_cli, tr
     from .record_io import (
-        LINK, PLACEHOLDER, current_tier, entry_refs, link_targets, load_locale, locate_entry,
-        parse_record, parse_today, read_status, read_tasks, ref_items, tier_prefix, valid_stamp,
+        LINK, PLACEHOLDER, current_tier, entry_refs, evidence_sanity_warning, link_targets,
+        load_locale, locate_entry, locate_markdown_heading, parse_record, parse_today,
+        read_status, read_tasks, ref_items, tier_prefix, valid_stamp,
     )
 else:
+    from diff_gate import add_diff_gate_args, print_diff_gate_result, run_diff_gate
     from messages import localized_cli, tr
     from record_io import (
-        LINK, PLACEHOLDER, current_tier, entry_refs, link_targets, load_locale, locate_entry,
-        parse_record, parse_today, read_status, read_tasks, ref_items, tier_prefix, valid_stamp,
+        LINK, PLACEHOLDER, current_tier, entry_refs, evidence_sanity_warning, link_targets,
+        load_locale, locate_entry, locate_markdown_heading, parse_record, parse_today,
+        read_status, read_tasks, ref_items, tier_prefix, valid_stamp,
     )
 
 LABELS = (
@@ -53,17 +57,22 @@ def clean(value):
 class Context:
     '''一次检查用到的项目目录、locale、已读记录与累计结果。'''
 
-    def __init__(self, root, loc, today):
+    def __init__(self, root, loc, today, *, gate_tiers=None):
         self.root, self.loc, self.today = root, loc, today
+        self.gate_tiers = set(gate_tiers) if gate_tiers is not None else None
         self.F, self.E = loc['field'], loc['empty']
         self.tiers = loc['tier']
         self.names = set(self.F.values())
         self.log_fields = {self.F['command'], self.F['output']}
         self.errs = defaultdict(list)
+        self.warnings = defaultdict(list)
         self.absent = []
         self.counts = Counter()
+        self.waived_gates = set()
+        self.f21_delta_tasks = set()
         self.docs = {}
         self.doc_lines = {}
+        self.doc_texts = {}
         self.gates = {}
         self.verification = {}
         self.spec_seen = set()
@@ -80,6 +89,9 @@ class Context:
 
     def err(self, rule, message):
         self.errs[rule].append(message)
+
+    def warn(self, rule, message):
+        self.warnings[rule].append(message)
 
     def miss(self, rule, message):
         self.absent.append(f'{rule} {message}')
@@ -108,6 +120,7 @@ class Context:
             else:
                 self.docs[path] = dict(parse_record(text, self.names, self.log_fields), path=path)
                 self.doc_lines[path] = text.splitlines()
+                self.doc_texts[path] = text
         return self.docs[path]
 
     def entries(self, rec, name):
@@ -410,6 +423,14 @@ def check_verification(ctx):
             label = entry['head'][:12] or tr('第 {0} 条', number)
             for problem in verification_entry_problems(ctx, entry['fields'], entry['base']):
                 ctx.err('F11', tr('任务 {0} 已验证「{1}」{2}', tid, label, problem))
+            cmd = entry['fields'].get(F['command'], '')
+            out = entry['fields'].get(F['output'], '')
+            mismatch = evidence_sanity_warning(entry['head'], cmd, out)
+            if mismatch:
+                ctx.warn('F11', tr(
+                    '任务 {0} 已验证「{1}」声称浏览器/截图/QA验证（命中：{2}），但「{3}」仅运行静态/隐私检查（{4}），请核对是否贴错命令',
+                    tid, label, mismatch, F['command'], cmd[:60],
+                ))
         baseline = False
         for entry in sections['known_issues'] or []:
             if phase_of(entry['head']) == phase['baseline']:
@@ -482,6 +503,38 @@ def material_kind(ctx, path):
     return None
 
 
+def check_canonical_links(ctx, rule, where, doc, field_key):
+    '''核对薄指针（权威规格 / 验收场景）指向的本地文件存在、非空且片段可定位。'''
+    name = ctx.F[field_key]
+    raw_items = [item for item in ref_items(doc, name) if not ctx.blank(item)]
+    if not raw_items:
+        return False
+    refs = entry_refs('\n'.join(raw_items), doc['path'].parent, ctx.root)
+    label = tr('{0}的「{1}」', where, name)
+    if not refs:
+        ctx.err(rule, tr('{0}没有可解析的链接', label))
+        return False
+    ok = True
+    for ref in refs:
+        target = ctx.local_target(ref, rule, label)
+        if target is None:
+            ok = False
+            continue
+        tdoc = ctx.doc(target, rule)
+        if tdoc is None:
+            ok = False
+            continue
+        raw_text = ctx.doc_texts.get(target, '')
+        if not raw_text.strip():
+            ctx.err(rule, tr('{0}：{1} 是空文件', label, ctx.rel(target)))
+            ok = False
+            continue
+        if ref['fragment'] and not (locate_entry(tdoc, ref['fragment']) or locate_markdown_heading(raw_text, ref['fragment'])):
+            ctx.err(rule, tr('{0}：在 {1} 里找不到条目「{2}」', label, ctx.rel(target), ref['fragment']))
+            ok = False
+    return ok
+
+
 def check_material_refs(ctx, rule, where, doc, tid, need_declared=('specification', 'scenarios')):
     '''逐份核对确认文件「材料版本」下的引用：能打开、片段能定位、所列版本与目标「材料版本」一致。'''
     F = ctx.F
@@ -513,6 +566,12 @@ def check_material_refs(ctx, rule, where, doc, tid, need_declared=('specificatio
             ctx.err(rule, tr('{0}：目标 {1} 缺「{2}」', label, ctx.rel(target), F['material_version']))
         if kind == 'specification' and tdoc is not None:
             check_spec_change(ctx, target, tdoc)
+            if check_canonical_links(ctx, rule, ctx.rel(target), tdoc, 'canonical_spec'):
+                kinds.add('canonical_spec')
+                if check_canonical_links(ctx, rule, ctx.rel(target), tdoc, 'acceptance_scenarios'):
+                    kinds.add('scenarios')
+        if kind == 'scenarios' and tdoc is not None:
+            check_canonical_links(ctx, rule, ctx.rel(target), tdoc, 'canonical_spec')
         if kind == 'prd' and actual and target in prd_places(ctx, tid):
             kinds.add('prd_material')
     return kinds
@@ -605,13 +664,17 @@ def check_project_confirmations(ctx):
                     continue
                 present.add(gate)
                 check_material_refs(ctx, 'F8', where, doc, tid, need_declared=())
+                confirmed = ctx.loc['gate_status']['confirmed']
+                waived = ctx.loc['gate_status']['waived_post_hoc']
+                status = clean(doc['fields'].get(F['gate_status'], ''))
+                if status == waived:
+                    check_post_hoc_waiver(ctx, doc, 'F8', where)
+                    continue
                 asked = questions(ctx, doc)
                 if not asked:
                     ctx.err('F8', tr('{0}没有「{1}」条目，缺答复入口', where, F['question']))
                 for number, q in enumerate(asked, 1):
                     check_reply_links(ctx, doc, q, 'F8', tr('{0}的{1}', where, q['id'] or number))
-                confirmed = ctx.loc['gate_status']['confirmed']
-                status = clean(doc['fields'].get(F['gate_status'], ''))
                 if ctx.stage(rec) and status != confirmed:
                     ctx.err('F8', tr('{0}的项目关口在送审前须{1}', where, confirmed))
                 if (ctx.stage(rec) or status == confirmed) and not any(answered(ctx, q) for q in asked):
@@ -690,18 +753,84 @@ def open_backfill_item(ctx, head):
     return not any(text.startswith(marks[key]) or text.endswith(marks[key]) for key in ('done', 'void'))
 
 
+SELF_WAIVER_CONFIRMER = frozenset({
+    'ai', 'agent', 'assistant', 'self', 'bot', 'auto', 'system', 'none', 'n/a',
+    '自动', '自豁免', '机器人', '无', '自己',
+})
+
+WAIVER_REQUIRED = (
+    'missing_gate', 'waiver_date', 'confirmer', 'source_type',
+    'reply_link', 'original_message', 'waived_scope', 'residual_risk', 'no_backdate_statement',
+)
+
+
+def waiver_entries(ctx, doc):
+    '''读取「事后补录与风险豁免」小节条目或顶层字段。'''
+    F = ctx.F
+    section_name = F['post_hoc_waiver']
+    entries = [e['fields'] for e in doc['sections'].get(section_name, []) if e['fields'] or not ctx.blank(e['head'])]
+    if entries:
+        return entries
+    if any(F[k] in doc['fields'] for k in ('missing_gate', 'waiver_date', 'waived_scope', 'residual_risk', 'no_backdate_statement')):
+        return [doc['fields']]
+    return []
+
+
+def check_post_hoc_waiver(ctx, doc, rule, where):
+    '''核对事后补录与风险豁免记录：须含人类负责人来源、有效日期、原消息、范围、残余风险与未倒填声明。'''
+    F, loc = ctx.F, ctx.loc
+    human = loc['source_type']['human_reply']
+    entries = waiver_entries(ctx, doc)
+    if not entries:
+        ctx.err(rule, tr('{0}标为「{1}」，但缺「{2}」记录', where, loc['gate_status']['waived_post_hoc'], F['post_hoc_waiver']))
+        return False
+    before = len(ctx.errs[rule])
+    for number, fields in enumerate(entries, 1):
+        label = tr('{0}的「{1}」第 {2} 条', where, F['post_hoc_waiver'], number)
+        missing = [F[k] for k in WAIVER_REQUIRED if ctx.blank(fields.get(F[k], ''))]
+        if missing:
+            ctx.err(rule, tr('{0}缺「{1}」', label, tr('、').join(missing)))
+        waiver_date = fields.get(F['waiver_date'], '')
+        if not ctx.blank(waiver_date) and not valid_stamp(waiver_date):
+            ctx.err(rule, tr('{0}的「{1}」应写成 YYYY-MM-DD 或 YYYY-MM-DD HH:MM', label, F['waiver_date']))
+        confirmer = clean(fields.get(F['confirmer'], ''))
+        if confirmer and confirmer.lower() in SELF_WAIVER_CONFIRMER:
+            ctx.err(rule, tr('{0}的「{1}」不得为 AI 或静默自豁免：{2}', label, F['confirmer'], confirmer))
+        source = clean(fields.get(F['source_type'], ''))
+        if source and source != human:
+            ctx.err(rule, tr('{0}的「{1}」须为「{2}」，不得用自动回执或自豁免代替', label, F['source_type'], human))
+        reply = fields.get(F['reply_link'], '')
+        if not ctx.blank(reply):
+            refs = entry_refs(reply, doc['path'].parent, ctx.root)
+            if not refs:
+                ctx.err(rule, tr('{0}的「{1}」没有可解析的链接', label, F['reply_link']))
+            for ref in refs:
+                if ctx.link_ok(ref, rule, tr('{0}的「{1}」', label, F['reply_link'])) == 'local':
+                    target = ctx.doc(ref['target'], rule)
+                    if target is not None:
+                        ctx.locate(target, ref['fragment'], rule, tr('{0}的「{1}」', label, F['reply_link']))
+    return len(ctx.errs[rule]) == before
+
+
 def check_gate(ctx):
-    '''F12：等待项与状态一致；标为已确认的关口有人工答复记录且链接可解析。'''
+    '''F12：等待项与状态一致；标为已确认的关口有人工答复记录且链接可解析；支持负责人事后豁免（未倒填）。'''
     F, loc = ctx.F, ctx.loc
     human, receipt = loc['source_type']['human_reply'], loc['source_type']['system_receipt']
     confirmed, pending = loc['gate_status']['confirmed'], loc['status']['pending_confirm']
+    waived = loc['gate_status']['waived_post_hoc']
     for tid, rec in ctx.recs.items():
+        if ctx.gate_tiers is not None and ctx.tier(rec) not in ctx.gate_tiers:
+            continue
         files, problems = ctx.gate_files(tid, rec)
         waiting = [t for t in ref_items(rec, F['pending_decisions']) if not ctx.blank(t)]
+        rec_has_waiver = bool(waiver_entries(ctx, rec))
         state = ctx.state(rec)
-        if not (files or problems or waiting or state == pending):
+        if not (files or problems or waiting or state == pending or rec_has_waiver):
             continue
         ctx.counts['F12'] += 1
+        if rec_has_waiver:
+            if check_post_hoc_waiver(ctx, rec, 'F12', tr('任务 {0}', tid)):
+                ctx.waived_gates.add((tid, ctx.rel(rec['path'])))
         for problem in problems:
             ctx.err('F12', tr('任务 {0} 的「{1}」：{2}', tid, F['confirmation_record'], problem))
         open_gates = {}
@@ -711,8 +840,14 @@ def check_gate(ctx):
             if not gate_value(ctx, doc):
                 ctx.err('F12', tr('{0}缺「{1}」', where, F['current_gate']))
             status = clean(doc['fields'].get(F['gate_status'], ''))
-            if status not in (confirmed, pending):
-                ctx.err('F12', tr('{0}的「{1}」须是「{2}」或「{3}」，现为 {4}', where, F['gate_status'], confirmed, pending, f'{status!r}'))
+            if status not in (confirmed, pending, waived):
+                ctx.err('F12', tr('{0}的「{1}」须是「{2}」「{3}」或「{4}」，现为 {5}', where, F['gate_status'], confirmed, pending, waived, f'{status!r}'))
+            if status == waived:
+                if check_post_hoc_waiver(ctx, doc, 'F12', where):
+                    ctx.waived_gates.add((tid, ctx.rel(item['path'])))
+                continue
+            if waiver_entries(ctx, doc):
+                check_post_hoc_waiver(ctx, doc, 'F12', where)
             asked = questions(ctx, doc)
             humans = 0
             for number, q in enumerate(asked, 1):
@@ -987,6 +1122,23 @@ def check_small_loops(ctx):
                         ctx.locate(tdoc, ref['fragment'], 'F21', tr('{0}的「{1}」', where, F['verification_evidence']))
 
 
+LIGHTWEIGHT_DELTA_RE = re.compile(
+    r'无独立\s*prd|轻量规格增量|no\s+standalone\s+prd|lightweight\s+delta\s+spec',
+    re.I,
+)
+
+
+def is_lightweight_delta_spec(ctx, target, tdoc, text):
+    rel_posix = ctx.rel(target).replace('\\', '/')
+    if rel_posix.startswith('openspec/') or '/openspec/' in rel_posix:
+        return True
+    if LIGHTWEIGHT_DELTA_RE.search(text or ''):
+        return True
+    if material_kind(ctx, target) == 'specification' and bool(ctx.refs_of(tdoc, ctx.F['canonical_spec'])):
+        return True
+    return False
+
+
 def check_main_goal(ctx, tid, rec, text):
     F = ctx.F
     refs = entry_refs(text, rec['path'].parent, ctx.root)
@@ -998,11 +1150,19 @@ def check_main_goal(ctx, tid, rec, text):
         tdoc = ctx.doc(target, 'F21') if target is not None else None
         if tdoc is None:
             continue
-        ctx.locate(tdoc, ref['fragment'], 'F21', where)
+        raw_text = ctx.doc_texts.get(target, '')
         if material_kind(ctx, target) == 'prd':
+            ctx.locate(tdoc, ref['fragment'], 'F21', where)
             if not re.search(r'R\d+', text):
                 ctx.err('F21', tr('{0}链接了 PRD，须含需求编号 R<n>', where))
+        elif is_lightweight_delta_spec(ctx, target, tdoc, text):
+            if not raw_text.strip():
+                ctx.err('F21', tr('{0}：{1} 是空文件', where, ctx.rel(target)))
+            elif ref['fragment'] and not (locate_entry(tdoc, ref['fragment']) or locate_markdown_heading(raw_text, ref['fragment'])):
+                ctx.err('F21', tr('{0}：在 {1} 里找不到条目「{2}」', where, ctx.rel(target), ref['fragment']))
+            ctx.f21_delta_tasks.add(tid)
         else:
+            ctx.locate(tdoc, ref['fragment'], 'F21', where)
             ctx.miss('F21', tr('任务 {0}：「{1}」链接的 {2} 不是 PRD（无 PRD），「含需求编号」有歧义，本脚本未判', tid, F['main_goal'], ctx.rel(target)))
 
 
@@ -1026,6 +1186,7 @@ def main(argv=None):
     parser.add_argument('project', nargs='?', default='.', help=tr('用户项目目录，默认当前目录'))
     parser.add_argument('--locale', help=tr('locale 文件。默认依次找项目内 piton/locales/zh.json、locales/zh.json，都没有则用套件自带的。缺的键用套件自带的值补上'))
     parser.add_argument('--today', help=tr('按这一天判断时间类检查（YYYY-MM-DD），默认取系统日期'))
+    add_diff_gate_args(parser)
     args = parser.parse_args(argv)
     try:
         today = parse_today(args.today)
@@ -1043,6 +1204,11 @@ def main(argv=None):
     except (KeyError, TypeError) as error:
         print(tr('失败｜locale {0} 缺少键或值类型不对：{1}，请与套件自带的 locales/zh.json 对照补齐', locale_path, error))
         return 2
+    diff_result = None
+    if args.base:
+        diff_result = run_diff_gate(
+            root, args.base, code_globs=args.code_glob, allow_untracked=args.allow_untracked,
+        )
     absent_rules = {message.split(' ', 1)[0] for message in ctx.absent}
     for rule, label in LABELS:
         label = tr(label)
@@ -1053,12 +1219,24 @@ def main(argv=None):
         elif rule == 'F15' and rule in absent_rules:
             continue
         elif ctx.counts[rule]:
-            print(tr('通过｜{0} {1}（检查 {2} 项）', rule, label, ctx.counts[rule]))
+            if rule == 'F12' and ctx.waived_gates:
+                print(tr('通过｜{0} {1}（检查 {2} 项；含负责人事后豁免，未倒填）', rule, label, ctx.counts[rule]))
+            elif rule == 'F21' and ctx.f21_delta_tasks and 'F21' not in absent_rules:
+                print(tr('通过｜{0} {1}（检查 {2} 项；轻量增量规格，已跳过独立 PRD 需求编号检查）', rule, label, ctx.counts[rule]))
+            else:
+                print(tr('通过｜{0} {1}（检查 {2} 项）', rule, label, ctx.counts[rule]))
         else:
             print(tr('跳过｜{0} {1}（没有适用的记录）', rule, label))
+    for rule, messages in ctx.warnings.items():
+        print(tr('提醒｜{0} {1}', rule, tr('验证证据一致性提示')))
+        for message in messages:
+            print(f'  - {message}')
+    if diff_result is not None:
+        print_diff_gate_result(diff_result)
     for message in ctx.absent:
         print(tr('缺席｜{0}', message))
-    return 1 if any(ctx.errs[rule] for rule, _ in LABELS) else 0
+    has_err = any(ctx.errs[rule] for rule, _ in LABELS) or (diff_result is not None and diff_result['status'] == 'fail')
+    return 1 if has_err else 0
 
 
 if __name__ == '__main__':

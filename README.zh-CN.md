@@ -14,7 +14,18 @@
 
 这套规则帮一个人借助 AI 把想法整理成需求，再开发和交付。没有产品或开发经验也能用，AI 会调整问法，项目决定始终由你做出。
 
-> **状态：v0.4.0。** 详见[项目状态](#项目状态)与 [CHANGELOG](CHANGELOG.md)。
+> **状态：v0.5.0。** 详见[项目状态](#项目状态)与 [CHANGELOG](CHANGELOG.md)。
+
+## 轻量模式：四杠杆快车道
+
+实际项目接入时不必堆叠冗余文档，聚焦四个最高信噪比杠杆即可（安装后同步落盘至 `piton/README.md`）：
+
+1. **一行人工确认**：改动行为、权限或发布前冻结范围；事后补审用 `已事后豁免` 与 `事后补录与风险豁免`，绝不倒填。
+2. **红绿反例测试 + 真实运行/浏览器实证**：保留可重跑命令与输出，脚本自动提示浏览器/截图声称与纯静态/隐私命令明显不匹配的情况。
+3. **独立上下文 / 跨模型对抗评审（最高 ROI 杠杆）**：通过 `piton.py review-bundle` 锁定不可变版本标识，交由全新只读上下文挑错复核。
+4. **`--base` 变更触发 CI 门禁**：运行 `piton.py check <项目目录> --base origin/main`，若实质代码路径改动但 `piton/status.md` 未登记任务则显式失败，彻底防静默跳过。
+
+已有 `openspec/changes/*/spec.md` 或 ADR 时，在 `specification.md` 使用 `权威规格` 薄指针即可满足 F7/C12/F15，零双录、无冗余 PRD 噪声。
 
 ## 它能帮你做什么
 
@@ -185,8 +196,9 @@ decisions.md             决策日志
 
 | 记录 | 命令 |
 |---|---|
-| 小改动 | `python3 -B tooling/check_small_change.py <项目目录>` |
-| 新功能 | `python3 -B tooling/check_feature_records.py <项目目录>` |
+| 一键全量 + 防静默跳过变更门禁 | `python3 -B tooling/piton.py check <项目目录> --base main` |
+| 小改动 | `python3 -B tooling/check_small_change.py <项目目录> [--base main]` |
+| 新功能 | `python3 -B tooling/check_feature_records.py <项目目录> [--base main]` |
 | 紧急修复 | `python3 -B tooling/check_hotfix_records.py <项目目录>` |
 | 需求前半段 | `python3 -B tooling/check_discovery_records.py <项目目录>` |
 

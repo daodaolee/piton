@@ -461,6 +461,46 @@ class HotfixRecordChecks(unittest.TestCase):
         out = run(files)[2]
         self.assertIn('跳过｜F5 ', out)
 
+    def test_v050_f12_does_not_duplicate_feature_tier_gate_failures(self):
+        files = {
+            STA: (
+                '| 任务编号 | 当前档位 | 当前状态 | 任务记录链接 |\n'
+                '| --- | --- | --- | --- |\n'
+                '| 1 | 新功能 | 已交付 | [某功能](tasks/1.md) |\n'
+            ),
+            H + 'tasks/1.md': (
+                '任务编号 = 1\n'
+                '当前状态 = 已交付\n'
+                '待决定项 = 无\n'
+                '档位与理由 = 新功能。扩展能力\n'
+                '确认记录 = [实现前确认](1/confirmations/1.md)\n'
+                '做了什么 = 完成功能\n'
+                '验证结果 = [验证](1/verification.md)\n'
+                '例外登记 = 无\n'
+                '待办 = 无\n'
+            ),
+            H + 'tasks/1/confirmations/1.md': (
+                '当前关口 = 新功能实现前确认\n'
+                '关口状态 = 待确认\n'
+                '所问事项\n'
+                '- Q1 是否同意？\n'
+            ),
+            H + 'tasks/1/verification.md': VERIFICATION,
+        }
+        # check_feature_records reports the Feature F12 failure
+        with tempfile.TemporaryDirectory() as tmp:
+            write(tmp, files)
+            feat = subprocess.run(
+                [sys.executable, '-B', str(Path(__file__).with_name('check_feature_records.py')), tmp, '--today', TODAY],
+                capture_output=True, text=True, encoding='utf-8',
+            )
+            self.assertEqual(feat.returncode, 1, feat.stdout)
+            self.assertIn('失败｜F12', feat.stdout)
+        # check_hotfix_records scopes F12 to Hotfix only and does NOT duplicate the Feature F12 failure
+        code, failed, out = run(files)
+        self.assertEqual((code, failed), (0, set()), out)
+        self.assertIn('跳过｜F12 等待项与关口状态（仅紧急修复补确认；新功能/新项目由 check_feature_records.py 核对）', out)
+
     def test_missing_input_is_readable_not_traceback(self):
         for name, files in {
             '空任务目录': {STA: STATUS, H + 'tasks/.keep': ''},

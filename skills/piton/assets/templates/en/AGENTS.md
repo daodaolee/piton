@@ -26,6 +26,10 @@ Choose a tier using `piton/flow/tiers.md` and record the evidence. Read the matc
 - Implementation and delivery. Read F21 for milestones, F9–F11 for evidence, and F15/F16 for independent review. Use the relevant task, verification, review request, and review outcome guides.
 - Hotfix follow-up. Read the recovery report guide. For a MUST exception or missing upstream ID, consult the exception or traceability guide.
 
+## Lean mode (4-lever fast path)
+
+Keep ceremony low and SNR high (see `piton/README.md`): (1) one-line human confirmation before behavior/permission/release changes (use `Waived post-hoc` for retroactive audits—never backdate); (2) red-green counterexample tests + real runtime/browser proof; (3) clean-context / cross-model adversarial review; (4) `--base` diff-triggered CI gate so code changes cannot silently skip task registration. If the repo already has `openspec/` or ADR specs, link them via `Canonical spec` thin pointers in `specification.md` with zero copy-paste.
+
 ## Implementation and review
 
 Omit unnecessary additions. Reuse project code before using standard-library or platform features, then installed dependencies, and write the smallest maintainable change. Preserve validation, data integrity, safety, accessibility, and user requirements. For bugs, find affected callers and tests before implementing. Independent review checks callers outside the diff, expected load, and concrete counterexamples. Give the location, issue, smallest fix, and consequence, and list unexamined scope.
@@ -40,7 +44,7 @@ Set `PITON_SCRIPTS` to the source checkout's `tooling/` or the installed Skill's
 
 ```sh
 export PYTHONDONTWRITEBYTECODE=1
-python3 -B "$PITON_SCRIPTS/piton.py" check .
+python3 -B "$PITON_SCRIPTS/piton.py" check . --base main
 python3 -B "$PITON_SCRIPTS/check_small_change.py" .
 python3 -B "$PITON_SCRIPTS/check_feature_records.py" .
 python3 -B "$PITON_SCRIPTS/check_hotfix_records.py" .

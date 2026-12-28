@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_FILES = (
     'piton.py',
     'install.py',
+    'diff_gate.py',
     'record_io.py',
     'messages.py',
     'messages.en.json',

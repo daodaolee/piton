@@ -115,7 +115,7 @@ def read_manifest(workspace):
     return data
 
 
-def write_manifest(workspace, lang, profiles, managed_hashes, constitution_version):
+def write_manifest(workspace, lang, profiles, managed_hashes, constitution_version, diff_gate=None):
     payload = {
         'kit_version': read_kit_version(),
         'constitution_version': constitution_version,
@@ -123,6 +123,8 @@ def write_manifest(workspace, lang, profiles, managed_hashes, constitution_versi
         'profiles': sorted(set(profiles)),
         'managed_files': dict(sorted(managed_hashes.items())),
     }
+    if isinstance(diff_gate, dict):
+        payload['diff_gate'] = diff_gate
     encoded = (json.dumps(payload, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
     atomic_replace(encoded, workspace / MANIFEST_NAME)
 
@@ -209,11 +211,14 @@ def collect_install_files(lang, profile_files):
     profiles_dir = content_root / 'profiles'
     user_files = [(templates / 'status.md', Path('status.md'))]
     managed_files = [(locale, Path('locales') / locale.name)]
+    readme_tpl = templates / 'README.md'
+    if readme_tpl.is_file():
+        managed_files.append((readme_tpl, Path('README.md')))
     directories = [(templates, 'templates')]
     directories.extend((content_root / name, name) for name in RULE_DIRECTORIES)
     for directory, name in directories:
         for source in source_files(directory):
-            if source != templates / 'status.md':
+            if source not in (templates / 'status.md', readme_tpl):
                 managed_files.append((source, Path(name) / source.relative_to(directory)))
     for source in profile_files:
         managed_files.append((source, Path('profiles') / source.relative_to(profiles_dir)))
@@ -377,7 +382,8 @@ def main(argv=None):
             merged_profiles = profile_names
         else:
             merged_profiles = ['all'] if ('all' in existing_profiles or 'all' in profile_names) else sorted(set(existing_profiles) | set(profile_names))
-        write_manifest(workspace, args.lang, merged_profiles, new_hashes, read_constitution_version(content_root))
+        old_diff_gate = old_manifest.get('diff_gate') if old_manifest and isinstance(old_manifest.get('diff_gate'), dict) else None
+        write_manifest(workspace, args.lang, merged_profiles, new_hashes, read_constitution_version(content_root), diff_gate=old_diff_gate)
     except OSError as error:
         parser.exit(1, tr('安装失败：{0}\n', error))
 
