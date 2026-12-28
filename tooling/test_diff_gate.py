@@ -286,6 +286,102 @@ class DiffGateTests(unittest.TestCase):
         lines = (TOOLING / 'diff_gate.py').read_text(encoding='utf-8').splitlines()
         self.assertLessEqual(len(lines), 300, f'diff_gate.py has {len(lines)} lines (> 300 C6 cap)')
 
+    def test_n1_status_column_swap_fails_and_non_zero_id_col_passes(self):
+        git(self.repo, 'checkout', '-q', 'main')
+        status_path = self.repo / 'piton/status.md'
+        status_path.write_text(
+            '| Task ID | Current tier | Current status | Task record link |\n'
+            '| --- | --- | --- | --- |\n'
+            '| 1 | Small change | Delivered | [Initial](tasks/1.md) |\n',
+            encoding='utf-8',
+        )
+        (self.repo / 'piton/tasks/1.md').write_text(
+            'Task ID = 1\nCurrent status = Delivered\n'
+            'Tier and rationale = Small change. Initial seed\n'
+            'Completion criteria = ok\nWork completed = init\n'
+            'Verification results\nVerified\n- After: ok\n  Command = echo ok\n  Output = ok\n'
+            'Unverified\n- None\nKnown issues\n- None\nExceptions = None\nTo do = None\n',
+            encoding='utf-8',
+        )
+        git(self.repo, 'add', '.')
+        git(self.repo, 'commit', '-q', '-m', 'chore: seed task 1 for n1')
+        git(self.repo, 'checkout', '-q', '-b', 'feat/n1-col-swap')
+
+        # N1a: swapping columns 2 and 3 with unregistered src/ edit must FAIL DIFF
+        (self.repo / 'src/app.py').write_text('def run():\n    return 42\n', encoding='utf-8')
+        status_path.write_text(
+            '| Task ID | Current status | Current tier | Task record link |\n'
+            '| --- | --- | --- | --- |\n'
+            '| 1 | Delivered | Small change | [Initial](tasks/1.md) |\n',
+            encoding='utf-8',
+        )
+        res_swap = run_py('check_feature_records.py', self.repo, '--base', 'main')
+        self.assertEqual(res_swap.returncode, 1, res_swap.stdout + res_swap.stderr)
+        self.assertIn('FAIL | DIFF Base diff gate', res_swap.stdout)
+
+        # N1b: non-zero-index Task ID column with genuinely added task 2 must PASS DIFF
+        status_path.write_text(
+            '| Current status | Task ID | Current tier | Task record link |\n'
+            '| --- | --- | --- | --- |\n'
+            '| Delivered | 1 | Small change | [Initial](tasks/1.md) |\n'
+            '| In progress | 2 | New feature | [Real task](tasks/2.md) |\n',
+            encoding='utf-8',
+        )
+        (self.repo / 'piton/tasks/2.md').write_text(
+            'Task ID = 2\nCurrent status = In progress\nPending decisions = None\n'
+            'Tier and rationale = New feature. Update run return\n'
+            'Work completed = Updated src/app.py\nVerification results = None\n'
+            'Exceptions = None\nTo do = None\n',
+            encoding='utf-8',
+        )
+        res_ok = run_py('check_feature_records.py', self.repo, '--base', 'main')
+        self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
+        self.assertIn('PASS | DIFF Base diff gate', res_ok.stdout)
+
+    def test_n3_merge_waiver_clean_merge_laundering_and_evil_merge(self):
+        # N3a: clean git merge main into a waived branch must PASS (SKIP | DIFF)
+        git(self.repo, 'checkout', '-q', 'main')
+        git(self.repo, 'checkout', '-q', '-b', 'feat/n3-clean-merge')
+        (self.repo / 'src/app.py').write_text('def run():\n    return 20\n', encoding='utf-8')
+        git(self.repo, 'add', 'src/app.py')
+        git(self.repo, 'commit', '-q', '-m', 'chore: fmt tweak\n\nPiton-Waive: formatting only')
+
+        git(self.repo, 'checkout', '-q', 'main')
+        (self.repo / 'src/other.py').write_text('other = 1\n', encoding='utf-8')
+        git(self.repo, 'add', 'src/other.py')
+        git(self.repo, 'commit', '-q', '-m', 'feat: main advances')
+
+        git(self.repo, 'checkout', '-q', 'feat/n3-clean-merge')
+        git(self.repo, 'merge', '-q', '--no-edit', 'main')
+        res_clean = run_py('check_feature_records.py', self.repo, '--base', 'main')
+        self.assertEqual(res_clean.returncode, 0, res_clean.stdout + res_clean.stderr)
+        self.assertIn('SKIP | DIFF Base diff gate', res_clean.stdout)
+
+        # N3b: unwaived side-branch commit merged --no-ff with Piton-Waive on merge commit must FAIL
+        git(self.repo, 'checkout', '-q', 'main')
+        git(self.repo, 'checkout', '-q', '-b', 'feat/n3-side')
+        (self.repo / 'src/backdoor.py').write_text('x = 1\n', encoding='utf-8')
+        git(self.repo, 'add', 'src/backdoor.py')
+        git(self.repo, 'commit', '-q', '-m', 'feat: unwaived side branch change')
+
+        git(self.repo, 'checkout', '-q', 'main')
+        git(self.repo, 'checkout', '-q', '-b', 'feat/n3-launder')
+        git(self.repo, 'merge', '-q', '--no-ff', 'feat/n3-side', '-m', 'merge side\n\nPiton-Waive: laundered')
+        res_launder = run_py('check_feature_records.py', self.repo, '--base', 'main')
+        self.assertEqual(res_launder.returncode, 1, res_launder.stdout + res_launder.stderr)
+        self.assertIn('FAIL | DIFF Base diff gate', res_launder.stdout)
+
+        # N3c: evil-merge edit touching code without Piton-Waive must FAIL
+        git(self.repo, 'checkout', '-q', 'feat/n3-clean-merge')
+        git(self.repo, 'reset', '-q', '--hard', 'HEAD~1')
+        git(self.repo, 'merge', '-q', '--no-commit', '--no-ff', 'main')
+        (self.repo / 'src/evil.py').write_text('evil = True\n', encoding='utf-8')
+        git(self.repo, 'add', 'src/evil.py')
+        git(self.repo, 'commit', '-q', '-m', 'merge main with sneaky edit')
+        res_evil = run_py('check_feature_records.py', self.repo, '--base', 'main')
+        self.assertEqual(res_evil.returncode, 1, res_evil.stdout + res_evil.stderr)
+        self.assertIn('FAIL | DIFF Base diff gate', res_evil.stdout)
+
 
 if __name__ == '__main__':
     unittest.main()

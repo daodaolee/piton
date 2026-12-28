@@ -541,6 +541,10 @@ def check_canonical_links(ctx, rule, where, doc, field_key, *, tid=None):
         if tdoc is None:
             ok = False
             continue
+        if any(not ctx.blank(item) for item in ref_items(tdoc, ctx.F['canonical_spec'])):
+            ctx.err(rule, tr('{0}指向的 {1} 仍是薄指针，须直接指向最终权威规格', label, ctx.rel(target)))
+            ok = False
+            continue
         raw_text = ctx.doc_texts.get(target, '')
         if not raw_text.strip():
             ctx.err(rule, tr('{0}：{1} 是空文件', label, ctx.rel(target)))

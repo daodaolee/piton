@@ -415,5 +415,6 @@
   "{0}包含「{1}」，「{2}」须标为「{3}」，不得与事前确认混用": "{0} includes \"{1}\"; \"{2}\" must be \"{3}\" and must not mix with pre-implementation confirmation",
   "{0}的「{1}」{2} 晚于检查日期 {3}，不得填写未来日期": "\"{1}\" ({2}) in {0} is after check date {3}; future dates are not allowed",
   "{0}的「{1}」{2} 晚于「{3}」{4}，时间顺序矛盾": "\"{1}\" ({2}) in {0} is after \"{3}\" ({4}); timestamps contradict chronology",
-  "{0}不得指向确认记录自身": "{0} must not point to the confirmation record itself"
+  "{0}不得指向确认记录自身": "{0} must not point to the confirmation record itself",
+  "{0}指向的 {1} 仍是薄指针，须直接指向最终权威规格": "{0} points to {1}, which is still a thin pointer; link the terminal canonical spec directly"
 }

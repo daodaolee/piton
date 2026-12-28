@@ -127,16 +127,23 @@ def _changed_files(root, base):
 
 
 def _numeric_status_rows(text):
-    """Parse piton/status.md via record_io.parse_table into {tid: [normalized_row_tuples]}."""
+    """Parse piton/status.md via record_io.parse_table into column-order-independent {tid: sorted_sigs}."""
     header, rows = parse_table(text)
-    if not header:
+    if not header or not rows:
         return {}
+    id_col = next(
+        (c for c in header
+         if all(not r.get(c, '').strip() or r.get(c, '').strip().isdigit() for r in rows)
+         and any(r.get(c, '').strip().isdigit() for r in rows)),
+        header[0],
+    )
     by_id = {}
     for row in rows:
-        cells = tuple(row.get(col, '').strip() for col in header)
-        if cells and cells[0].isdigit():
-            by_id.setdefault(cells[0], []).append((cells[0], cells))
-    return by_id
+        tid = row.get(id_col, '').strip()
+        if tid.isdigit():
+            sig = tuple(sorted((col.strip(), row.get(col, '').strip()) for col in header))
+            by_id.setdefault(tid, []).append(sig)
+    return {tid: sorted(sigs) for tid, sigs in by_id.items()}
 
 
 def _status_has_task_update(root, merge_base, prefix):
@@ -164,12 +171,21 @@ def _commit_waiver_reason(root, merge_base, worktree_code, include_globs, exclud
     """Honor Piton-Waive only when worktree has no code edits and every code-touching commit waives."""
     if worktree_code:
         return ''
-    revs = _run_git(root, 'rev-list', '--first-parent', f'{merge_base}..HEAD')
+    revs = _run_git(root, 'rev-list', '--parents', f'{merge_base}..HEAD')
     if revs.returncode != 0:
         return ''
     reasons = []
-    for sha in (line.strip() for line in revs.stdout.splitlines() if line.strip()):
-        touched = _run_git(root, 'diff-tree', '-m', '--first-parent', '--no-commit-id', '--name-only', '-r', '--relative', '--root', sha)
+    for line in revs.stdout.splitlines():
+        parts = line.split()
+        if not parts:
+            continue
+        sha = parts[0]
+        diff_args = (
+            ('diff-tree', '--cc', '--no-commit-id', '--name-only', '-r', '--relative', sha)
+            if len(parts) > 2 else
+            ('diff-tree', '--no-commit-id', '--name-only', '-r', '--relative', '--root', sha)
+        )
+        touched = _run_git(root, *diff_args)
         if touched.returncode != 0:
             return ''
         if not any(_is_code_file(p, include_globs, exclude_globs) for p in _collect_paths(touched.stdout)):

@@ -978,6 +978,29 @@ class FeatureRecordChecks(unittest.TestCase):
         self.assertIn('F21', failed_b)
         self.assertNotIn('通过｜F21', out_b)
 
+    def test_n2_thin_pointer_blocks_two_hop_cycle(self):
+        files = base()
+        files[SPEC] = (
+            '材料版本 = s1\n'
+            '规格变更 = 增量\n'
+            '权威规格 = [Stub B](stub-b.md)\n'
+            '验收场景 = [Stub B](stub-b.md)\n'
+        )
+        files[D + 'stub-b.md'] = '权威规格 = [Back to A](specification.md)\n'
+        files.pop(SCEN)
+        files[CONF] = files[CONF].replace('- [行为场景](../scenarios.md)，c1\n', '')
+        files[REQ] = files[REQ].replace('- [行为场景](../scenarios.md)，c1\n', '')
+        files[TASK] = files[TASK].replace(
+            '- 主线目标 = R1，见[需求文档](1/prd.md#R1)',
+            '- 主线目标 = 见[规格增量](1/specification.md)',
+        )
+        code, failed, out = run(files)
+        self.assertEqual(code, 1, out)
+        self.assertIn('F7', failed)
+        self.assertIn('F21', failed)
+        self.assertIn('仍是薄指针', section(out, 'F7'))
+        self.assertIn('仍是薄指针', section(out, 'F21'))
+
 
 class RecordIoAdditions(unittest.TestCase):
     def setUp(self):
