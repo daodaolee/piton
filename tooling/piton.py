@@ -21,7 +21,10 @@ if __package__:
     from . import install as installer
     from .diff_gate import add_diff_gate_args
     from .messages import localized_cli, tr, use_language
-    from .record_io import LINK, WORKSPACE_DIR, load_locale, parse_record, parse_table, read_locale
+    from .record_io import (
+        LINK, WORKSPACE_DIR, detect_status_lang, load_locale, manifest_lang,
+        parse_record, parse_table, read_locale,
+    )
 else:
     import check_discovery_records
     import check_feature_records
@@ -30,7 +33,10 @@ else:
     import install as installer
     from diff_gate import add_diff_gate_args
     from messages import localized_cli, tr, use_language
-    from record_io import LINK, WORKSPACE_DIR, load_locale, parse_record, parse_table, read_locale
+    from record_io import (
+        LINK, WORKSPACE_DIR, detect_status_lang, load_locale, manifest_lang,
+        parse_record, parse_table, read_locale,
+    )
 
 
 TIER_KEY_MAP = {
@@ -59,14 +65,17 @@ def detect_project_lang(root, explicit=None):
     manifest_path = workspace / installer.MANIFEST_NAME
     if manifest_path.is_file():
         try:
-            manifest = read_locale(manifest_path)
-            if manifest.get('lang') in ('en', 'zh'):
-                return manifest['lang']
+            detected = manifest_lang(read_locale(manifest_path))
+            if detected:
+                return detected
         except (OSError, UnicodeError, ValueError):
             pass
     for candidate in ('en', 'zh'):
         if (workspace / 'locales' / f'{candidate}.json').is_file():
             return candidate
+    status_lang = detect_status_lang(workspace)
+    if status_lang:
+        return status_lang
     available = installer.available_languages()
     return available[0] if len(available) == 1 else 'en'
 
@@ -109,17 +118,21 @@ def substitute_task_id(text, tid, tier, lang):
     return text
 
 
-def template_root_for(workspace, lang):
+def template_root_for(workspace, lang, tier=None):
     installed = workspace / 'templates'
-    if (installed / 'small-change' / 'task-record.md').is_file():
+    marker = (installed / tier / 'task-record.md') if tier else (installed / 'small-change' / 'task-record.md')
+    if marker.is_file():
         return installed
     _, bundled, _ = installer.resolve_layout(lang)
     return bundled
 
 
-def append_status_row(status_path, template_root, tid, tier_label, initial_status, title):
+def append_status_row(status_path, template_root, tid, tier_label, initial_status, title, lang='en'):
     if not status_path.is_file():
         status_tpl = template_root / 'status.md'
+        if not status_tpl.is_file():
+            _, bundled, _ = installer.resolve_layout(lang)
+            status_tpl = bundled / 'status.md'
         status_path.parent.mkdir(parents=True, exist_ok=True)
         status_path.write_text(status_tpl.read_text(encoding='utf-8'), encoding='utf-8')
     safe_title = title.replace('|', '/').strip()
@@ -136,7 +149,7 @@ def cmd_new_task(args):
     lang = detect_project_lang(root, args.lang)
     use_language(lang)
     workspace = root / WORKSPACE_DIR
-    locale_path, loc = load_locale(root, args.locale, cli=True)
+    locale_path, loc = load_locale(root, args.locale, cli=True, lang=lang)
     if loc is None:
         return 2
     if args.id is not None:
@@ -152,7 +165,7 @@ def cmd_new_task(args):
         print(tr('失败｜任务记录已存在：{0}', task_file.relative_to(root)))
         return 1
 
-    tpl_root = template_root_for(workspace, lang)
+    tpl_root = template_root_for(workspace, lang, args.tier)
     tier_dir = tpl_root / args.tier
     if not (tier_dir / 'task-record.md').is_file():
         print(tr('失败｜找不到档位模板：{0}', tier_dir))
@@ -194,7 +207,7 @@ def cmd_new_task(args):
 
     tier_label = loc['tier'][TIER_KEY_MAP[args.tier]]
     initial_status = loc['status']['pending_confirm'] if args.tier == 'project' else loc['status']['in_progress']
-    append_status_row(workspace / 'status.md', tpl_root, tid, tier_label, initial_status, args.title)
+    append_status_row(workspace / 'status.md', tpl_root, tid, tier_label, initial_status, args.title, lang=lang)
 
     print(tr('已创建任务 {0}（{1}）', tid, tier_label))
     for path in created:
@@ -240,7 +253,7 @@ def cmd_review_bundle(args):
         return 2
     lang = detect_project_lang(root, args.lang)
     use_language(lang)
-    _, loc = load_locale(root, args.locale, cli=True)
+    _, loc = load_locale(root, args.locale, cli=True, lang=lang)
     if loc is None:
         return 2
     workspace = root / WORKSPACE_DIR
@@ -353,13 +366,15 @@ def cmd_check(args):
     if not root.is_dir():
         print(tr('失败｜项目目录 {0} 不存在', root))
         return 2
-    locale_path, loc = load_locale(root, args.locale, cli=True)
+    locale_path, loc = load_locale(root, args.locale, cli=True, lang=args.lang)
     if loc is None:
         return 2
 
     common = [str(root)]
     if args.locale:
         common.extend(['--locale', args.locale])
+    elif args.lang:
+        common.extend(['--locale', str(locale_path)])
     if args.today:
         common.extend(['--today', args.today])
 
@@ -453,6 +468,7 @@ def main(argv=None):
 
     p_chk = sub.add_parser('check', help=tr('一键运行全部 4 支记录校验脚本并输出项目门禁缺席清单'))
     p_chk.add_argument('project', nargs='?', default='.', help=tr('用户项目目录，默认当前目录'))
+    p_chk.add_argument('--lang', choices=('en', 'zh'), default=None, help=tr('记录语言，默认从项目清单自动识别'))
     p_chk.add_argument('--locale', default=None, help=tr('覆盖项目 locale 文件'))
     p_chk.add_argument('--today', default=None, help=tr('检查日期（YYYY-MM-DD），默认系统日期'))
     p_chk.add_argument('--selection', action='append', default=[], help=tr('需要核对 F20 的选型决策相对路径，可重复'))

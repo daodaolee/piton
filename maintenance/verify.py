@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SEMVER_RE = re.compile(r'^\d+\.\d+\.\d+$')
 SKILL_VERSION_RE = re.compile(r'^\s*version:\s*"([^"]+)"\s*$', re.M)
+PYPROJECT_VERSION_RE = re.compile(r'^version\s*=\s*"([^"]+)"\s*$', re.M)
 LANDING_VERSION_RE = re.compile(r'\bv(\d+\.\d+\.\d+)\b')
 
 
@@ -27,6 +28,12 @@ def check_versions(expected_tag=None):
     match = SKILL_VERSION_RE.search(skill_md.read_text(encoding='utf-8'))
     if not match or match.group(1) != version:
         return f'{skill_md.relative_to(ROOT)} must set metadata.version to {version}'
+
+    pyproject = ROOT / 'pyproject.toml'
+    if pyproject.is_file():
+        py_match = PYPROJECT_VERSION_RE.search(pyproject.read_text(encoding='utf-8'))
+        if not py_match or py_match.group(1) != version:
+            return f'pyproject.toml must set project.version to {version}'
 
     zh_const = re.search(r'^版本 (\d+\.\d+\.\d+)$', (ROOT / 'zh/constitution/constitution.md').read_text(encoding='utf-8'), re.M)
     en_const = re.search(r'^Version (\d+\.\d+\.\d+)$', (ROOT / 'en/constitution/constitution.md').read_text(encoding='utf-8'), re.M)

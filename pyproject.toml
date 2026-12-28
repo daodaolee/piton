@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "piton"
+version = "0.6.0"
+description = "Pure-stdlib workflow record checkers and CLI for AI-assisted software delivery"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/daodaolee/piton"
+Repository = "https://github.com/daodaolee/piton"
+
+[project.scripts]
+piton = "piton_kit.tooling.piton:main"
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
+
+[tool.hatch.build.targets.wheel.force-include]
+"VERSION" = "piton_kit/VERSION"
+"locales" = "piton_kit/locales"
+"templates/en" = "piton_kit/templates/en"
+"templates/zh" = "piton_kit/templates/zh"
+"en" = "piton_kit/en"
+"zh" = "piton_kit/zh"
+"tooling/piton.py" = "piton_kit/tooling/piton.py"
+"tooling/install.py" = "piton_kit/tooling/install.py"
+"tooling/diff_gate.py" = "piton_kit/tooling/diff_gate.py"
+"tooling/record_io.py" = "piton_kit/tooling/record_io.py"
+"tooling/messages.py" = "piton_kit/tooling/messages.py"
+"tooling/messages.en.json" = "piton_kit/tooling/messages.en.json"
+"tooling/check_small_change.py" = "piton_kit/tooling/check_small_change.py"
+"tooling/check_feature_records.py" = "piton_kit/tooling/check_feature_records.py"
+"tooling/check_hotfix_records.py" = "piton_kit/tooling/check_hotfix_records.py"
+"tooling/check_discovery_records.py" = "piton_kit/tooling/check_discovery_records.py"
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/pyproject.toml",
+  "/README.md",
+  "/LICENSE",
+  "/VERSION",
+  "locales/*.json",
+  "templates/en/**",
+  "templates/zh/**",
+  "en/**",
+  "zh/**",
+  "tooling/*.py",
+  "tooling/messages.en.json",
+]
+exclude = [
+  "tooling/export_skill.py",
+  "tooling/test_*.py",
+  "tooling/fixtures/**",
+  "**/__pycache__",
+  "**/*.pyc",
+  "**/.DS_Store",
+]

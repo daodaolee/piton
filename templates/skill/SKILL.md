@@ -15,7 +15,7 @@ license: MIT
 compatibility: Requires Python 3 (standard library only) and git.
 metadata:
   author: daodaolee
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Piton
@@ -68,15 +68,19 @@ Set `PITON` to `<this-skill-dir>/scripts/piton.py` and run from any working dire
 export PYTHONDONTWRITEBYTECODE=1
 # Install project records (pass --lang en or --lang zh on fresh install):
 python3 -B "$PITON" install --lang en "$PROJECT"
+# Or initialize a thin-state repo (project state only; pair with external engine / CI action):
+python3 -B "$PITON" install --external --lang en "$PROJECT"
 # Add technology profiles after selection (--profiles react,nodejs or --profiles all):
 python3 -B "$PITON" install --lang en --profiles react,nodejs "$PROJECT"
 # Safely upgrade managed files (auto-inherits language; add --strict to exit 3 on skipped edits):
 python3 -B "$PITON" install --upgrade "$PROJECT"
-# Scaffold a task from tier templates and update piton/status.md:
+# Scaffold a task from tier templates (falls back to built-in templates in thin-state repos):
 python3 -B "$PITON" new-task "$PROJECT" --tier feature --title "Short task title"
-# Run all four record checkers + anti-silent-skip diff gate against main:
+# Run all four record checkers + anti-silent-skip diff gate against main (optional --lang en|zh):
 python3 -B "$PITON" check "$PROJECT" --base main
 ```
+
+For multi-repo / CI setups without vendoring rules or scripts, call the external engine directly via GitHub Actions (`uses: daodaolee/piton@v0.6.0` with `fetch-depth: 0` when using `base:`) or `uvx --from git+https://github.com/daodaolee/piton.git@v0.6.0 piton check . --base origin/main`.
 
 After first install, copy `<PROJECT>/piton/templates/AGENTS.md` to the project root (or merge its pointers into an existing `AGENTS.md`). For F20 technology choices or C1 additions, pass `--selection <rel-path>` or `--decision <object> <rel-path>` to `check`. Use `--code-glob` or `--allow-untracked` to customize the `--base` diff gate.
 

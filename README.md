@@ -49,6 +49,42 @@ python3 -B tooling/piton.py new-task /path/to/project --tier feature --title "Sh
 python3 -B tooling/piton.py review-bundle /path/to/project --task 1
 ```
 
+## External engine (recommended for multi-repo / CI)
+
+Downstream repositories do not need to vendor `piton/scripts/`, `piton/flow/`, `piton/paradigms/`, `piton/locales/`, or generic templates. Keep a **thin-state** `piton/` directory containing only project state:
+
+```text
+piton/
+  .piton-manifest.json   # kit_version, lang/language, engine_mode: "external", optional diff_gate
+  constitution.md        # project constitution snapshot
+  status.md              # task index table
+  tasks/                 # task records and confirmations
+  README.md              # optional workspace guide
+  templates/delta-spec.md  # optional project-specific template
+```
+
+Run checks in GitHub Actions with the built-in composite action (`action.yml`, zero third-party action dependencies, requires runner `python3 >= 3.9`). **When using `base:`, check out with `fetch-depth: 0`** (or fetch the base ref first):
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0
+- uses: daodaolee/piton@v0.6.0
+  with:
+    path: .
+    base: ${{ github.base_ref && format('origin/{0}', github.base_ref) || '' }}
+```
+
+Run locally or in any CI without cloning Piton using `uvx` (or `pipx` / `pip install git+...`):
+
+```sh
+uvx --from git+https://github.com/daodaolee/piton.git@v0.6.0 piton check . --base origin/main
+uvx --from git+https://github.com/daodaolee/piton.git@v0.6.0 piton install --external --lang en .
+uvx --from git+https://github.com/daodaolee/piton.git@v0.6.0 piton new-task . --tier feature --title "Short title"
+```
+
+Full vendoring via `install.py` remains 100% supported for offline or single-repo setups.
+
 ## Lean Mode: 4-Lever Fast Path
 
 Piton keeps ceremony low and signal-to-noise high (also shipped in installed `piton/README.md`):

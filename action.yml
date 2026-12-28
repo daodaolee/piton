@@ -1,0 +1,72 @@
+name: Piton Check
+description: >-
+  Run Piton pure-stdlib record checkers and optional --base anti-silent-skip
+  diff gate against a repository without vendoring Piton rules or scripts.
+branding:
+  icon: check-circle
+  color: orange
+
+inputs:
+  path:
+    description: Target repository or subdirectory path containing piton/.
+    required: false
+    default: "."
+  base:
+    description: >-
+      Optional git base ref for the anti-silent-skip diff gate (for example
+      origin/main or origin/<base-branch>). Callers using base MUST checkout
+      with fetch-depth: 0 (or fetch the base ref first).
+    required: false
+    default: ""
+  today:
+    description: Optional check date (YYYY-MM-DD) passed to --today.
+    required: false
+    default: ""
+  lang:
+    description: Optional record language override (en or zh) passed to --lang.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Run Piton record checks
+      shell: bash
+      env:
+        PYTHONDONTWRITEBYTECODE: "1"
+        PITON_ACTION_PATH: ${{ github.action_path }}
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_BASE: ${{ inputs.base }}
+        INPUT_TODAY: ${{ inputs.today }}
+        INPUT_LANG: ${{ inputs.lang }}
+      run: |
+        set -euo pipefail
+
+        if ! command -v python3 >/dev/null 2>&1; then
+          echo "ERROR: python3 (>= 3.9) is required to run Piton." >&2
+          exit 2
+        fi
+
+        python3 -B -c '
+        import sys
+        if sys.version_info < (3, 9):
+            sys.stderr.write(
+                f"ERROR: Piton requires Python >= 3.9; found {sys.version.split()[0]}.\n"
+            )
+            raise SystemExit(2)
+        '
+
+        target_path="${INPUT_PATH:-.}"
+        args=(check)
+        if [[ -n "$INPUT_BASE" ]]; then
+          args+=(--base "$INPUT_BASE")
+        fi
+        if [[ -n "$INPUT_TODAY" ]]; then
+          args+=(--today "$INPUT_TODAY")
+        fi
+        if [[ -n "$INPUT_LANG" ]]; then
+          args+=(--lang "$INPUT_LANG")
+        fi
+        args+=(-- "$target_path")
+
+        PYTHONDONTWRITEBYTECODE=1 python3 -B "$PITON_ACTION_PATH/tooling/piton.py" "${args[@]}"
