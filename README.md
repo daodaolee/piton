@@ -8,7 +8,7 @@
 
 # piton
 
-English · [简体中文](README.zh-CN.md)
+English · [简体中文](README.zh-CN.md) · [Interactive guide](https://daodaolee.cn/piton/)
 
 Piton is a workflow and Agent Skill for shipping software with AI. It helps you turn an idea into requirements, agree on what success looks like, and verify the result before delivery. You retain control over scope, trade-offs, and release decisions.
 

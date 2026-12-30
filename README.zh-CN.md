@@ -8,7 +8,7 @@
 
 # piton
 
-[English](README.md) · 简体中文
+[English](README.md) · 简体中文 · [交互展示页](https://daodaolee.cn/piton/)
 
 > 岩钉（piton）——攀岩时每爬一段先打下可靠的保护点。让 AI 跑得快，但关键关口绝不脱手。
 
