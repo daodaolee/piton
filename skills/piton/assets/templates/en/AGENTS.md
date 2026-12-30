@@ -32,7 +32,7 @@ Keep ceremony low and SNR high (see `piton/README.md`): (1) one-line human confi
 
 ## Implementation and review
 
-Omit unnecessary additions. Reuse project code before using standard-library or platform features, then installed dependencies, and write the smallest maintainable change. Preserve validation, data integrity, safety, accessibility, and user requirements. For bugs, find affected callers and tests before implementing. Independent review checks callers outside the diff, expected load, and concrete counterexamples. Give the location, issue, smallest fix, and consequence, and list unexamined scope.
+Omit unnecessary additions. Reuse project code before using standard-library or platform features, then installed dependencies, and write the smallest maintainable change. Preserve validation, data integrity, safety, accessibility, and user requirements. For bugs, find affected callers and tests before implementing; after fixing a bug or replacing an old architecture/pattern, check for stale bad patterns or deprecated examples elsewhere in the repo that future agents might copy, and clean them up or mark an explicit retention exception. When the same class of defect recurs a second time or more, assess encoding it as a static rule, lint check, unit test, or validation script rather than piling verbal reminders into `AGENTS.md` or docs (M1). Independent review checks callers outside the diff, stale bad patterns, recurring-issue hard-check candidates, expected load, and concrete counterexamples. Give the location, issue, smallest fix, and consequence, and list unexamined scope.
 
 ## Records and checks
 

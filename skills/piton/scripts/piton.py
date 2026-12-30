@@ -315,7 +315,7 @@ def cmd_review_bundle(args):
         f'# Independent Review Bundle — Task {args.task}',
         '',
         '> Read-only review request. Exclude superseded/void drafts and implementer self-assessment.',
-        '> Check affected callers outside the diff, match depth to expected load, report only concrete counterexamples (P1/P2...), and list unexamined scope.',
+        '> Check affected callers outside the diff, stale bad patterns or deprecated examples left to be copied, recurring defects that should become hard checks (lint/test/script), and expected load; report only concrete counterexamples (P1/P2...) and list unexamined scope.',
         '',
         '## Metadata',
         f'- Task ID: `{args.task}`',
