@@ -114,6 +114,8 @@ class PitonCliTests(unittest.TestCase):
         bundle_text = out_file.read_text(encoding='utf-8')
         self.assertRegex(bundle_text, r'Change version: `worktree-diff:[0-9a-f]{12}@[0-9a-f]+`')
         self.assertIn('`app.py`', bundle_text)
+        self.assertIn('stale bad patterns', bundle_text)
+        self.assertIn('hard checks', bundle_text)
 
     def test_p2_1_review_bundle_expands_canonical_spec_thin_pointers(self):
         installed = run_cli('install', '--lang', 'en', self.project)

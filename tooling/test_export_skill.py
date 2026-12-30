@@ -224,6 +224,11 @@ class ExportSkillTests(unittest.TestCase):
     def test_derived_entrypoints_keep_core_invariants(self):
         """派生入口哨兵校验：确保业务项目模板、统一 Skill 入口与速查未丢失源规则关键不变量。"""
         agents_tpl = (ROOT / 'templates/zh/AGENTS.md').read_text(encoding='utf-8')
+        en_agents_tpl = (ROOT / 'templates/en/AGENTS.md').read_text(encoding='utf-8')
+        zh_review_tpl = (ROOT / 'templates/zh/feature/review-outcome.md').read_text(encoding='utf-8')
+        en_review_tpl = (ROOT / 'templates/en/feature/review-outcome.md').read_text(encoding='utf-8')
+        zh_recovery_tpl = (ROOT / 'templates/zh/hotfix/recovery-report.md').read_text(encoding='utf-8')
+        en_recovery_tpl = (ROOT / 'templates/en/hotfix/recovery-report.md').read_text(encoding='utf-8')
         skill_md = (ROOT / 'templates/skill/SKILL.md').read_text(encoding='utf-8')
         checklist = (ROOT / 'templates/skill/record-checklist.md').read_text(encoding='utf-8')
         discovery = (ROOT / 'zh/flow/discovery.md').read_text(encoding='utf-8')
@@ -231,6 +236,7 @@ class ExportSkillTests(unittest.TestCase):
         gates = (ROOT / 'zh/flow/gates.md').read_text(encoding='utf-8')
 
         self.assertLessEqual(len(agents_tpl.splitlines()), 100, 'templates/zh/AGENTS.md 应保持约 100 行以内（D12/D16）')
+        self.assertLessEqual(len(en_agents_tpl.splitlines()), 100, 'templates/en/AGENTS.md should stay within ~100 lines')
         self.assertIn('**F22 ', discovery)
         self.assertIn('**F15 ', gates)
         for tier in ('小改动', '紧急修复', '新功能', '新项目'):
@@ -240,7 +246,27 @@ class ExportSkillTests(unittest.TestCase):
         shared_invariants = {
             'templates/zh/AGENTS.md': (
                 agents_tpl,
-                ('F22', 'packOptions.ignore', '复用', '调用方', '无具体触发反例不提问题', '未检查范围'),
+                ('F22', 'packOptions.ignore', '复用', '调用方', '旧错误样板', '复发转硬规则', '无具体触发反例不提问题', '未检查范围'),
+            ),
+            'templates/en/AGENTS.md': (
+                en_agents_tpl,
+                ('F22', 'stale bad patterns', 'static rule, lint check, unit test, or validation script', 'concrete counterexamples', 'unexamined scope'),
+            ),
+            'templates/zh/feature/review-outcome.md': (
+                zh_review_tpl,
+                ('旧错误样板', '第 2 次及以上'),
+            ),
+            'templates/en/feature/review-outcome.md': (
+                en_review_tpl,
+                ('stale bad patterns', 'second time or more'),
+            ),
+            'templates/zh/hotfix/recovery-report.md': (
+                zh_recovery_tpl,
+                ('旧错误样板', '第 2 次及以上'),
+            ),
+            'templates/en/hotfix/recovery-report.md': (
+                en_recovery_tpl,
+                ('stale bad patterns', 'second time or more'),
             ),
             'templates/skill/SKILL.md': (
                 skill_md,
@@ -248,7 +274,7 @@ class ExportSkillTests(unittest.TestCase):
             ),
             'templates/skill/record-checklist.md': (
                 checklist,
-                ('Omit unnecessary additions', 'Reuse project code', 'Non-negotiable floor', 'Look beyond the diff', 'expected load', 'Concrete counterexamples', 'Unexamined scope'),
+                ('Omit unnecessary additions', 'Reuse project code', 'Non-negotiable floor', 'Look beyond the diff', 'expected load', 'Stale bad-pattern cleanup', 'Encode recurring fixes as hard checks', 'Concrete counterexamples', 'Unexamined scope'),
             ),
         }
         for label, (text, phrases) in shared_invariants.items():

@@ -33,6 +33,8 @@ After confirmation, stop at the first option that solves the whole problem:
 2. **Review in a fresh, read-only context**: If the host cannot launch an independent subagent, hand the bundle to a human-opened new session—never self-review.
    - **Look beyond the diff**: Whenever an interface, return value, schema, or state flow changes, search callers, tests, and configuration outside the diff.
    - **Match depth to expected load**: Prioritize logic/boundary bugs → safety & data integrity → concurrency & scaling → missing failure tests → clear performance bottlenecks → dead code or premature abstractions.
+   - **Stale bad-pattern cleanup**: After a bug fix or architecture/pattern replacement, check whether obsolete anti-patterns or deprecated examples remain elsewhere in the repo for future agents to copy; clean them up or mark an explicit retention exception.
+   - **Encode recurring fixes as hard checks**: When the same class of defect or incident occurs a second time or more, assess encoding it as a static rule, lint check, unit test, or validation script rather than piling verbal reminders into `AGENTS.md` or docs (M1).
    - **Concrete counterexamples only**: Every finding needs a stable ID (`P1`, `P2`, ...), location & role, reproducible trigger/counterexample, smallest fix, and consequence. End with an explicit **Unexamined scope** section.
 3. **Disposition and recheck**: Preserve original findings and reproductions, record per-issue dispositions (`Pending`, `Rechecked`, `Confirmed`, `Withdrawn`), fix blockers, and obtain an independent recheck covering the final delivered version before marking `Delivered`.
 

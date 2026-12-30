@@ -15,6 +15,7 @@ Report recovery immediately after a Hotfix (F5) and follow up until closeout (F6
 - Start the 24-hour backfill clock from **Recovery time** (not the time the report is drafted), and use ISO 8601 timestamps with timezone (or `YYYY-MM-DD HH:MM`) consistently across **Recovery time** and every **Deadline**.
 - Keep the task's **Current status** as `Pending backfill` in both the task record and `piton/status.md` while any **Missing items** entry remains open; move to `Delivered` only after every missing item is closed with evidence.
 - When a Hotfix hits F2 risks, link the prior notice in the initial report and append the backfilled confirmation links afterward rather than delaying the recovery report.
+- During post-incident follow-up, clean up or mark explicit retention exceptions for any remaining stale bad patterns or deprecated examples; when the same class of incident recurs a second time or more, assess encoding prevention as a static rule, lint check, unit test, or validation script instead of piling verbal reminders into `AGENTS.md` or docs (M1).
 
 ## Minimal example
 
@@ -40,3 +41,4 @@ Check incident evidence and follow-up deadlines and status agreement [Script]. R
 - Start the backfill clock at the time the record is written. (Scenario 36)
 - Omit the time, affected scope, or status of a regression. (Scenario 37)
 - Delay the first report while awaiting confirmation or enter a reply link before the reply exists. (Scenario 38)
+- Pile verbal reminders into docs after repeated incidents instead of assessing a static rule, lint check, unit test, or validation script. (Scenario 88)

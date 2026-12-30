@@ -14,6 +14,7 @@ Record the independent review result, issues, and recheck evidence (F15–F16).
 - Never overwrite an earlier review outcome or finding when rechecking; append the recheck outcome with its new **Change version** and keep the original `P1/P2...` finding and reproduction intact.
 - Use exact **Disposition status** values (`Pending`, `Rechecked`, `Confirmed`, `Withdrawn`). Marking an issue `Rechecked` requires a resolvable **Recheck evidence** link; marking it `Confirmed` requires a resolvable human ruling link.
 - Keep **Change version** identical to **Delivered version** in the task's Delivery record, and never use mutable placeholders like `latest` or `HEAD`.
+- After a bug fix or architecture/pattern replacement, check whether stale bad patterns or deprecated examples remain elsewhere in the repo for future agents to copy; clean them up or mark an explicit retention exception. When the same class of defect recurs a second time or more, assess encoding it as a static rule, lint check, unit test, or validation script instead of piling verbal reminders into `AGENTS.md` or docs (M1).
 
 ## Minimal example
 
@@ -40,3 +41,4 @@ Scripts check the result link, status, and evidence links and compare the delive
 - Record a disagreement without the disputed scenario, evidence, or human ruling. (Scenario 31)
 - Link a review request without recording that it is waiting or timed out. (Scenario 32)
 - Omit a remaining blocker when the outcome returns. (Scenario 33)
+- Fix only the immediate failure while leaving stale bad patterns or deprecated examples in the repo for future agents to copy. (Scenario 87)
